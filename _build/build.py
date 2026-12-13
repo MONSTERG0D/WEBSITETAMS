@@ -385,7 +385,7 @@ def footer(p):
         </div>
       </div>
       <div class="col"><p class="label">Chapters</p><ul class="mt-s foot-list">{pages}</ul></div>
-      <div class="col"><p class="label">Elsewhere</p><ul class="mt-s foot-list"><li><a href="{GITHUB}" rel="me noopener" target="_blank">{ico("code-xml")} GitHub</a></li>{"".join(f'<li><a href="{u}" rel="me noopener" target="_blank">{ico("instagram")} @{h}</a></li>' for h, u in INSTAGRAM)}<li><a href="{p}90-day-progress/">{ico("trophy")} 90 Day Progress</a></li><li><a href="{p}sundown-trail/">{ico("gamepad-2")} Play Sundown Trail</a></li><li><a href="{p}play.html">{ico("lighthouse")} Lighthouse game</a></li><li><a href="{p}account.html" data-acct-link>{ico("user-round")} <span class="acct-t">Sign in</span></a></li><li><a href="{p}order.html#feedback">{ico("star")} Leave feedback</a></li><li><a href="{p}credits.html">{ico("award")} Credits</a></li><li><a href="{p}privacy.html">{ico("shield-check")} Privacy</a></li><li><button type="button" data-panel-open class="foot-btn">{ico("accessibility")} Accessibility</button></li></ul></div>
+      <div class="col"><p class="label">Elsewhere</p><ul class="mt-s foot-list"><li><a href="{GITHUB}" rel="me noopener" target="_blank">{ico("code-xml")} GitHub</a></li>{"".join(f'<li><a href="{u}" rel="me noopener" target="_blank">{ico("instagram")} @{h}</a></li>' for h, u in INSTAGRAM)}<li><a href="{p}90-day-progress/">{ico("trophy")} 90 Day Progress</a></li><li><a href="{p}sundown-trail/">{ico("gamepad-2")} Play Sundown Trail</a></li><li><a href="{p}sundown-trail/download/">{ico("smartphone")} Sundown Trail for Android</a></li><li><a href="{p}play.html">{ico("lighthouse")} Lighthouse game</a></li><li><a href="{p}account.html" data-acct-link>{ico("user-round")} <span class="acct-t">Sign in</span></a></li><li><a href="{p}order.html#feedback">{ico("star")} Leave feedback</a></li><li><a href="{p}credits.html">{ico("award")} Credits</a></li><li><a href="{p}privacy.html">{ico("shield-check")} Privacy</a></li><li><button type="button" data-panel-open class="foot-btn">{ico("accessibility")} Accessibility</button></li></ul></div>
     </div>
     <div class="foot-base label">
       <span>© <span data-year>2026</span> {BRAND}</span>
@@ -762,9 +762,9 @@ def build_work():
         '<img src="assets/img/sundown-trail-pause.webp" alt="Sundown Trail’s paper-journal pause menu: Resume, Save game, Load game, Settings, Quit to title" loading="lazy" decoding="async" width="780" height="1040">', "",
         "Sundown Trail", "gamepad-2", "A western, built one system at a time",
         "RDR2 made me want to build a world, not a level. Press Esc — this site’s menu is modelled on the game’s.",
-        [("flame", "Status", '<span class="badge-live">Playable in the browser</span>'), ("layers", "Focus", "Game design · UI · Blender environments"), ("globe", "Platform", "Browser now · Android &amp; iOS app next"),
-         ("gamepad-2", "Latest", "Parts 0–16: open world, horse, gunfights, towns, hunting, ranch, story missions, photo mode")],
-        [f'<a class="btn btn--solid" href="sundown-trail/">{ico("gamepad-2")} Play in your browser</a>'], False)   # v3.12: the game itself, at /sundown-trail/
+        [("flame", "Status", '<span class="badge-live">Playable in the browser</span>'), ("layers", "Focus", "Game design · UI · Blender environments"), ("globe", "Platform", "Browser · Android app (APK)"),
+         ("gamepad-2", "Latest", "Parts 0–29: open world, horse, gunfights, towns, hunting, ranch, story missions, winter woods, a 3D map")],
+        [f'<a class="btn btn--solid" href="sundown-trail/">{ico("gamepad-2")} Play in your browser</a>', f'<a class="btn" href="sundown-trail/download/">{ico("smartphone")} Download for Android</a>'], False)   # v3.12: the game itself, at /sundown-trail/; v3.13: the Android app
     rest = mission("echo-balancer", "robotics software", "04", art("echo"), "art-night", "Echo Balancer", "bot", "e-Yantra Robotics Competition 2026–27",
         "Keep an unstable robot upright. PID first, then LQR — in CoppeliaSim.",
         [("flame", "Status", '<span class="badge-live">In progress</span>'), ("code-xml", "Stack", "Python · CoppeliaSim"), ("award", "Competition", "eYRC · IIT Bombay")], [], True)
@@ -1202,6 +1202,73 @@ def build_privacy():
 </section>'''
     page("privacy.html", "Privacy", "What theaamirsheikh.com keeps about you, why, and how to have it deleted.", body, current="privacy.html")
 
+# ================================================================= SUNDOWN TRAIL FOR ANDROID (v3.13)
+# The signed APK is a GitHub Release asset on this repo (Cloudflare Pages takes files up to 25 MB; the APK is ~140 MB).
+# For a new version: build the signed APK, upload it to a new release tagged sundown-trail-<version> with the file
+# name below, then change version, date, size and sha256 here and run the build. Strings: _build/i18n_download.py.
+DOWNLOAD = {
+    "version": "1.3.0", "date": ("2026-12-13", "13 Dec 2026"),
+    "file": "SundownTrail-1.3.0.apk", "tag": "sundown-trail-1.3.0",
+    "size": "142 MB",  # 142,120,612 bytes
+    "sha256": "f33f5b7e9feab04098f16a985aed2e28e46104ce1587c01b33a8a930713b16a7",
+    "android": "8.0",
+}
+DOWNLOAD["url"] = f"{GITHUB}/WEBSITETAMS/releases/download/{DOWNLOAD['tag']}/{DOWNLOAD['file']}"
+
+def build_download():
+    d, p = DOWNLOAD, "../../"
+    ready = bool(d["size"] and d["sha256"])
+    facts = [("sparkles", "Version", f'<span data-no-i18n>{d["version"]}</span>'),
+             ("clock", "Released", f'<time datetime="{d["date"][0]}" data-fmt-date data-no-i18n>{d["date"][1]}</time>'),
+             ("download", "Size", f'<span data-no-i18n>{d["size"] or "—"}</span>'),
+             ("smartphone", "Needs", f'<span data-no-i18n>Android {d["android"]}+</span>')]
+    dl = "".join(f"<dt>{ico(i)} {k}</dt><dd>{v}</dd>" for i, k, v in facts)
+    get = (f'<a class="btn btn--solid dl-btn" href="{d["url"]}" rel="noopener">{ico("download")} Download the APK</a>' if ready
+           else f'<span class="btn dl-btn" aria-disabled="true">{ico("clock")} The download is being prepared</span>')
+    steps = [("download", "Download", "Tap Download the APK. If Chrome asks whether to keep the file, tap Download anyway."),
+             ("shield-check", "Allow", "Open the file. Android asks to allow installs from your browser: tap Settings, turn on Allow from this source, then go back."),
+             ("smartphone", "Install", "Tap Install. If Play Protect says it doesn’t know the app, tap More details, then Install anyway."),
+             ("gamepad-2", "Ride", "Open Sundown Trail, turn your phone sideways and ride.")]
+    shtml = "".join(f'<div class="rv"><span class="st-i">{ico(i)}</span><p class="label">Step {k+1}</p><h3>{t}</h3><p>{x}</p></div>' for k, (i, t, x) in enumerate(steps))
+
+    def card(icon, heading, lines, more=""):
+        items = "".join(f"<li>{l}</li>" for l in lines)
+        return f'<section class="prv-s rv"><h2 class="prv-h">{ico(icon)} {heading}</h2><ul class="prv-l">{items}</ul>{more}</section>'
+
+    sha = f'<p class="dl-sha" data-no-i18n dir="ltr"><code>{d["sha256"]}</code></p>' if d["sha256"] else ""
+    new = card("sparkles", "What’s new", ["Run like in Free Fire: push the joystick up onto the lock and let go, and you keep running.",
+                                          "Hold Fire to aim, let go to shoot.", "A 3D map you can turn, tilt and zoom. Tap the minimap to open it.",
+                                          "Smoother on phones, with the same graphics."])
+    phone = card("smartphone", "Your phone", [f"Android {d['android']} or newer.", "A phone with 6 GB of memory or more plays best.",
+                                              "If it runs hot or slow, open Settings, then Graphics, and pick Medium or Low."])
+    upd = card("rotate-ccw", "Updating", ["Download the new APK and install it over the old one. Your saves stay.",
+                                          "If you installed a test copy before, uninstall it first. Test copies are signed differently."])
+    chk = card("shield-check", "Check the file", ["Only download Sundown Trail from this page.", "The file’s SHA-256 checksum:"], sha)
+    prv = card("lock", "Privacy", ["Your saves stay on your phone. The game has no account and no analytics.", "This version shows Google’s test ads only. They earn nothing."],
+               f'<p class="m-links"><a class="btn btn--small" href="{p}sundown-trail/privacy.html">{ico("shield-check")} Privacy policy</a></p>')
+    body = page_head("✦", "Download", "Sundown Trail <em>for Android.</em>", "A western in your pocket. Free, plays offline, no account.", "smartphone")
+    body += f'''<section class="wrap prv dl">
+  <div class="prv-s dl-hero rv">
+    <dl class="facts">{dl}</dl>
+    <div class="m-links">{get}<a class="btn" href="{p}sundown-trail/">{ico("gamepad-2")} Play in your browser</a></div>
+    <p class="mini muted">Not on Google Play yet. This is the same game, signed by THE AAMIR SHEIKH.</p>
+  </div>
+</section>
+<section class="wrap section dl-steps">
+  <div class="s-head"><p class="label">{ico("layers")} Install</p><h2 class="h-l split-words">Four steps, two minutes.</h2></div>
+  <div class="steps">{shtml}</div>
+</section>
+<section class="wrap prv" style="padding-bottom:clamp(48px,8vw,120px)">
+  {new}
+  {phone}
+  {upd}
+  {chk}
+  {prv}
+</section>'''
+    page("sundown-trail/download/index.html", "Sundown Trail for Android",
+         f"Download Sundown Trail {d['version']} for Android: a free western by THE AAMIR SHEIKH. Install steps, what’s new, and the file’s checksum.",
+         body, current="projects.html", depth=2)
+
 # ================================================================= ACCOUNT + SIGN-IN
 # Google's "G" mark, unaltered, as its sign-in branding guidelines require.
 G_LOGO = ('<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
@@ -1519,7 +1586,7 @@ def build_404():
     build_game("play.html", "")
 
 def write_sitemap():
-    pages = ["", "purpose.html", "struggles.html", "skills.html", "projects.html", "inspirations.html", "services.html", "order.html", "credits.html", "privacy.html", "play.html", "90-day-progress/", "sundown-trail/"] + [f"skills/{s[0]}.html" for s in SKILLS]
+    pages = ["", "purpose.html", "struggles.html", "skills.html", "projects.html", "inspirations.html", "services.html", "order.html", "credits.html", "privacy.html", "play.html", "90-day-progress/", "sundown-trail/", "sundown-trail/download/"] + [f"skills/{s[0]}.html" for s in SKILLS]
     urls = "".join(f"<url><loc>{SITE}/{p}</loc></url>" for p in pages)
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 
@@ -1536,8 +1603,8 @@ def write_i18n():
     if miss2: print("WARNING missing zh/ko:", miss2[:10])
     for i, code in enumerate(("zh", "ko")):
         data[code] = {k: v[i] for k, v in i18n_cjk.C.items()}
-    import i18n_p0, i18n_acct, i18n_admin, i18n_shop, i18n_privacy, i18n_polish, i18n_game   # v3.4, account/sign-in, admin, shop (v3.8), privacy (v3.10), polish (v3.11) and the playable game (v3.12), all 8 languages in one row
-    for row in i18n_p0.P + i18n_acct.P + i18n_admin.P + i18n_shop.P + i18n_privacy.P + i18n_polish.P + i18n_game.P:
+    import i18n_p0, i18n_acct, i18n_admin, i18n_shop, i18n_privacy, i18n_polish, i18n_game, i18n_download   # v3.4, account/sign-in, admin, shop (v3.8), privacy (v3.10), polish (v3.11) and the playable game (v3.12), all 8 languages in one row
+    for row in i18n_p0.P + i18n_acct.P + i18n_admin.P + i18n_shop.P + i18n_privacy.P + i18n_polish.P + i18n_game.P + i18n_download.P:
         assert len(row) == 9, row[0]
         for code, val in zip(("de", "fr", "ja", "es", "ru", "ar", "zh", "ko"), row[1:]):
             data[code][row[0]] = val
@@ -1551,4 +1618,4 @@ def write_i18n():
 
 if __name__ == "__main__":
     write_i18n(); write_catalog()
-    build_home(); build_story(); build_struggles(); build_skills(); build_work(); build_inspirations(); build_services(); build_order(); build_credits(); build_privacy(); build_account(); build_admin(); build_404(); write_sitemap()
+    build_home(); build_story(); build_struggles(); build_skills(); build_work(); build_inspirations(); build_services(); build_order(); build_credits(); build_privacy(); build_download(); build_account(); build_admin(); build_404(); write_sitemap()

@@ -1762,3 +1762,14 @@ form[aria-busy="true"] .send-row { pointer-events: none; }
 .st-film .play-ico { left: 50%; top: 50%; bottom: auto; width: 64px; height: 64px; transform: translate(-50%, -50%); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
 .st-film .play-ico .i { width: 24px; height: 24px; }
 .st-film .clip-a:hover .play-ico { transform: translate(-50%, -50%) scale(1.1); }
+
+/* =====================================================================
+   v3.13 — Sundown Trail for Android (sundown-trail/download/)
+   ===================================================================== */
+.dl-hero .facts { margin-top: 0; }
+.dl-hero .m-links { margin-top: 6px; }
+.dl-btn { font-size: 1.05rem; }
+.dl-btn[aria-disabled="true"] { opacity: .65; cursor: default; }
+.dl-sha code { font-family: var(--f-mono); font-size: .8rem; word-break: break-all; color: var(--fg-2); }
+.dl-steps { padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(16px, 3vw, 32px); }
+@media (max-width: 520px) { .dl-steps .steps { grid-template-columns: 1fr; } }
