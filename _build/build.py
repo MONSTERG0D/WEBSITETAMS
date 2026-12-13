@@ -156,6 +156,23 @@ def art(name):
 <circle cx="316" cy="120" r="6" style="fill:var(--a-red)"><animate attributeName="r" values="5;8;5" dur="1.6s" repeatCount="indefinite"/></circle>
 <g font-family="ui-monospace, Menlo, monospace" font-size="9" style="fill:var(--a-mute)" letter-spacing=".08em">
 <text x="30" y="34">SMART BIN · SIH 2026 · TEAM LUMOS</text><text x="88" y="262">FILL 82%</text><text x="230" y="262">ROUTE → DRIVER APP</text></g></svg>'''
+    if name == "flood":   # v3.13: FLOODGAME, a town under water (a domed pavilion, houses, a tree) and the waterline moving
+        wa = "M0 196 C 30 190, 50 202, 80 196 S 130 190, 160 196 S 210 202, 240 196 S 290 190, 320 196 S 370 202, 400 196"
+        wb = "M0 196 C 30 202, 50 190, 80 196 S 130 202, 160 196 S 210 190, 240 196 S 290 202, 320 196 S 370 190, 400 196"
+        return f'''<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Line drawing of a town half under water, with a domed pavilion and a moving waterline">
+<defs><pattern id="fg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" style="stroke:var(--a-grid)"/></pattern></defs>
+<rect width="400" height="300" style="fill:var(--a-bg)"/><rect width="400" height="300" fill="url(#fg)"/>
+<g fill="none" style="stroke:var(--a-ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60 232 V152 h46 v80"/><path d="M54 154 L83 128 L112 154"/><rect x="70" y="166" width="10" height="14"/><rect x="88" y="166" width="10" height="14"/>
+<path d="M120 232 V118 h40 v114"/><rect x="129" y="132" width="8" height="12"/><rect x="143" y="132" width="8" height="12"/><rect x="129" y="156" width="8" height="12"/><rect x="143" y="156" width="8" height="12"/>
+<path d="M204 232 V176 h92 v56"/><path d="M214 176 V150 M238 176 V150 M262 176 V150 M286 176 V150"/><path d="M206 150 h88"/>
+<path d="M214 150 C 216 116, 284 116, 286 150"/><path d="M250 117 V104"/><circle cx="250" cy="100" r="3"/>
+<path d="M332 232 V170"/><circle cx="332" cy="157" r="16"/></g>
+<path style="fill:var(--a-bg)" fill-opacity=".88" d="{wa} V300 H0 Z"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="{wa} V300 H0 Z;{wb} V300 H0 Z;{wa} V300 H0 Z"/></path>
+<path fill="none" style="stroke:var(--a-red)" stroke-width="2" d="{wa}"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="{wa};{wb};{wa}"/></path>
+<g fill="none" style="stroke:var(--a-mute)" stroke-dasharray="6 8"><line x1="24" y1="222" x2="376" y2="222"/><line x1="44" y1="246" x2="356" y2="246"/><line x1="74" y1="268" x2="326" y2="268"/></g>
+<g font-family="ui-monospace, Menlo, monospace" font-size="9" style="fill:var(--a-mute)" letter-spacing=".08em">
+<text x="30" y="34">FLOODGAME · UNREAL ENGINE 5 · PC + MOBILE</text><text x="30" y="286">WATER ▲</text></g></svg>'''
     if name == "ninety":
         dots = "".join(f'<circle cx="{52 + (i % 15) * 21}" cy="{78 + (i // 15) * 25}" r="5.5"/>' for i in range(90))
         return ('<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A grid of ninety days, filled up to today" data-days-start="2026-09-23">'
@@ -539,7 +556,7 @@ def build_home():
     body = hero() + f'''
 <section class="wrap feat-strip" aria-labelledby="feat-h">
   <p class="who rv">Motion designer, 3D artist and game developer — a computer science student at Tezpur University, Assam.</p>
-  <p class="now-b rv"><i class="now-dot" aria-hidden="true"></i><span>Currently building:</span> <a class="link" href="projects.html#sundown-trail">Sundown Trail</a> · <a class="link" href="projects.html#robotic-arm">Arm Control Suite</a> · <a class="link" href="projects.html#echo-balancer">Echo Balancer</a></p>
+  <p class="now-b rv"><i class="now-dot" aria-hidden="true"></i><span>Currently building:</span> <a class="link" href="projects.html#sundown-trail">Sundown Trail</a> · <a class="link" href="projects.html#floodgame">FLOODGAME</a> · <a class="link" href="projects.html#robotic-arm">Arm Control Suite</a> · <a class="link" href="projects.html#echo-balancer">Echo Balancer</a></p>
   <h2 class="label feat-h" id="feat-h">{ico("sparkles")} Featured</h2>
   <ul class="feat">{feat_html}</ul>
 </section>
@@ -588,7 +605,7 @@ def build_story():
     body = page_head("I", "Origin", "Every game starts with a <em>tutorial</em>. This is mine.",
         "A log of what I can do, what I’m building and where I’m headed.", "flame")
     facts = [("graduation-cap", "B.Tech CSE", "Tezpur University, Assam"), ("clapperboard", "Editor & animator", "Premiere · After Effects · Resolve"),
-             ("box", "3D", "Blender"), ("gamepad-2", "Game dev", "Godot · Unreal"), ("bot", "Robotics", "Python · C++ · Arduino")]
+             ("box", "3D", "Blender"), ("gamepad-2", "Game dev", "Three.js · Unreal · Godot"), ("bot", "Robotics", "Python · C++ · Arduino")]
     fact_html = "".join(f'<li class="rv">{ico(i if i != "graduation-cap" else "award")}<b>{t}</b><span>{d}</span></li>' for i, t, d in facts)
     body += f'''
 <section class="wrap cv"><ul class="id-card">{fact_html}</ul></section>
@@ -616,13 +633,17 @@ def build_story():
     <li class="rv"><span class="when">Jun – Aug</span><div><h3>{ico("clapperboard")} Went deep on motion design</h3></div></li>
     <li class="rv"><span class="when">Sep 2026</span><div><h3>{ico("trophy")} SIH 2026 + the 90-day challenge</h3></div></li>
     <li class="rv"><span class="when">Oct 2026</span><div><h3>{ico("zap")} Robots, a western and a 4K ad</h3></div></li>
+    <li class="rv"><span class="when">Nov 2026</span><div><h3>{ico("gamepad-2")} Sundown Trail, playable on this site</h3></div></li>
+    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("box")} A western cast, built in Blender</h3></div></li>
+    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("smartphone")} Sundown Trail on Android</h3></div></li>
   </ol>
 </section>
 
 <section class="wrap section cv" style="padding-top:0">
   <div class="s-head"><p class="label">{ico("arrow-right")} Next quests</p></div>
   <ul class="quests">
-    <li class="rv">{ico("gamepad-2")}<h3>Ship Sundown Trail</h3></li>
+    <li class="rv">{ico("gamepad-2")}<h3>Sundown Trail on Google Play</h3></li>
+    <li class="rv">{ico("wind")}<h3>Build FLOODGAME in Unreal Engine 5</h3></li>
     <li class="rv">{ico("code-xml")}<h3>Get strong at C++ &amp; DSA</h3></li>
     <li class="rv">{ico("bot")}<h3>Finish eYRC strong</h3></li>
     <li class="rv">{ico("shopping-bag")}<h3>Take on real clients</h3></li>
@@ -639,6 +660,9 @@ def build_struggles():
         ("eye", "Self-doubt", "The voice that says I’m not good enough.", "I keep receipts. This site is one."),
         ("cpu", "Resources", "Hardware is expensive. Renders are slow.", "Free tools first. Simulate before buying."),
         ("sun-dim", "Balance", "Too many tabs open in life.", "Clear goals. Ask for help. No wolf hunts alone."),
+        ("credit-card", "Paying the store", "My cards couldn’t pay Google Play’s US$25 fee.", "Ship it free on my own site first. The store can wait."),
+        ("smartphone", "Phones", "My own game ran hot and slow on my phone.", "Measure first. Cut the work nobody sees."),
+        ("shield-check", "Licences", "Not every asset can go everywhere.", "Read the licence before the download."),
     ]
     rows = ""
     for i, (icon, name, h, camp) in enumerate(trials, 1):
@@ -660,9 +684,9 @@ SKILLS = [
     ("video-editing", "Video Editing", "scissors", 4, "Confident", "Cuts on the beat. Colour that sets the mood.",
      ["Premiere Pro", "After Effects", "DaVinci Resolve"], ["Rotoscoping", "Tracking", "Masking"],
      ["Colour grading", "Compositing", "Transitions", "Motion graphics"], ["money-follows", "drift-grade", "drift-tracking", "chalamet-edit", "liquid-death", "coca-cola-doc"], []),
-    ("modeling-3d", "3D Modelling", "box", 2, "Learning", "Props and scenes in Blender, lit until they feel real.",
-     ["Blender", "Cascadeur", "Unreal Engine"], ["Modelling", "Texturing", "Lighting", "Rendering"],
-     ["Hard-surface", "Sculpting", "Shading", "Depth of field"], ["blind-justice"], [b[0] for b in BLENDER]),
+    ("modeling-3d", "3D Modelling", "box", 3, "Working", "Props, scenes and whole casts in Blender, lit until they feel real.",
+     ["Blender", "MPFB (MakeHuman)", "Cascadeur", "Unreal Engine"], ["Modelling", "Texturing", "Lighting", "Rendering", "Baking"],
+     ["Hard-surface", "Sculpting", "Shading", "Depth of field", "Characters (MPFB)", "Game-ready LODs"], ["blind-justice"], [b[0] for b in BLENDER]),
     ("graphic-design", "Graphic Design", "pen-tool", 3, "Working", "Layout, type and image, working together.",
      ["Illustrator", "Photoshop", "Figma"], ["Masking", "Recompositing"],
      ["Colour grading", "Compositing", "Text composition"], ["create-blue", "lego-engineering"], []),
@@ -675,9 +699,9 @@ SKILLS = [
     ("animation", "Animation", "sparkles", 2, "Learning", "Frame by frame or keyframed — making things feel alive.",
      ["OpenToonz", "Adobe Animate", "Blender", "Cascadeur"], ["Interpolation", "Principles", "Upscaling"],
      ["Frame by frame", "2D", "3D"], ["ink-reveal", "meant-to-be-felt", "design-is-a-game", "this-is-my", "physics-robotics"], []),
-    ("game-dev", "Game Development", "gamepad-2", 2, "Learning", "Systems, feel and atmosphere — all into Sundown Trail.",
-     ["Godot", "Unreal Engine", "Unity", "Blender"], ["C++", "Collision", "Physics"],
-     ["Game logic", "UI / menus"], [], []),
+    ("game-dev", "Game Development", "gamepad-2", 3, "Working", "Systems, feel and atmosphere — all into Sundown Trail.",
+     ["Three.js", "Unreal Engine", "Android Studio", "Blender", "Godot"], ["JavaScript", "C++", "WebGL", "Physics"],
+     ["Game logic", "UI / menus", "Touch controls", "Performance"], [], []),
     ("programming-robotics", "Programming & Robotics", "bot", 2, "Learning", "C++ from the ground up. Hardware that talks back.",
      ["Python", "C++", "CoppeliaSim", "Arduino IDE"], ["PID", "LQR", "ESP32 · LoRa"],
      ["Simulate first", "Daily practice"], [], []),
@@ -762,7 +786,8 @@ def build_work():
         '<img src="assets/img/sundown-trail-pause.webp" alt="Sundown Trail’s paper-journal pause menu: Resume, Save game, Load game, Settings, Quit to title" loading="lazy" decoding="async" width="780" height="1040">', "",
         "Sundown Trail", "gamepad-2", "A western, built one system at a time",
         "RDR2 made me want to build a world, not a level. Press Esc — this site’s menu is modelled on the game’s.",
-        [("flame", "Status", '<span class="badge-live">Playable in the browser</span>'), ("layers", "Focus", "Game design · UI · Blender environments"), ("globe", "Platform", "Browser · Android app (APK)"),
+        [("flame", "Status", '<span class="badge-live">Playable · browser and Android</span>'), ("layers", "Focus", "Game design · UI · Blender environments"),
+         ("box", "Made in Blender", "People, Somna, horses, a castle, steam vehicles, winter trees"), ("globe", "Platform", "Browser · Android app (APK)"),
          ("gamepad-2", "Latest", "Parts 0–29: open world, horse, gunfights, towns, hunting, ranch, story missions, winter woods, a 3D map")],
         [f'<a class="btn btn--solid" href="sundown-trail/">{ico("gamepad-2")} Play in your browser</a>', f'<a class="btn" href="sundown-trail/download/">{ico("smartphone")} Download for Android</a>'], False)   # v3.12: the game itself, at /sundown-trail/; v3.13: the Android app
     rest = mission("echo-balancer", "robotics software", "04", art("echo"), "art-night", "Echo Balancer", "bot", "e-Yantra Robotics Competition 2026–27",
@@ -779,6 +804,9 @@ def build_work():
         "Big plans, small daily tasks, no overload. Saved on your own device.",
         [("zap", "Status", "Live"), ("code-xml", "Stack", "React · TypeScript")],
         [f'<a class="btn btn--solid" href="90-day-progress/">{ico("arrow-up-right")} Open the app</a>'], False)
+    rest += mission("floodgame", "games", "08", art("flood"), "art-night", "FLOODGAME", "wind", "A flooded world, in Unreal Engine 5",
+        "My next game: a third-person adventure in a drowned world. Unreal Engine 5, for PC and phones.",
+        [("flame", "Status", '<span class="badge-live">Pre-production</span>'), ("cpu", "Engine", "Unreal Engine 5 · C++"), ("globe", "Platform", "PC · Android")], [], True)
 
     figs = "".join(f'<figure class="{"big" if k == 0 else ("sq" if k == 1 else "")} rv"><img src="{B}{f}" alt="{esc(alt)}" loading="lazy" decoding="async" width="1600" height="900"><figcaption>{esc(cap)}</figcaption></figure>' for k, (f, cap, alt) in enumerate(BLENDER))
 
@@ -790,6 +818,7 @@ def build_work():
         ("05", "Arm Control Suite", "cpu", "Robotics · software", "In dev", "#robotic-arm", "assets/img/art-arm.webp"),
         ("06", "Smart Bin", "trees", "IoT · SIH 2026", "2026", "#smart-bin", "assets/img/art-bin.webp"),
         ("07", "90 Day Progress", "trophy", "Software · React", "Live", "#ninety-days", "assets/img/art-ninety.webp"),
+        ("08", "FLOODGAME", "wind", "Game · Unreal", "Next", "#floodgame", "assets/img/art-flood.webp"),
     ]
     ptable = "".join(f'<li class="rv"><a href="{h}" data-peek="{img}"><span class="n">{n}</span><span class="t">{ico(ic)} <bdi>{t}</bdi></span><span class="k">{k}</span><span class="y">{y}</span><span class="ar">{ico("arrow-right")}</span></a></li>' for n, t, ic, k, y, h, img in index_rows)
     filters = [("all", "All", "layers"), ("motion", "Motion", "film"), ("3d", "3D", "box"), ("games", "Games", "gamepad-2"), ("robotics", "Robotics", "bot"), ("software", "Software", "code-xml")]
@@ -798,7 +827,7 @@ def build_work():
     # v3.11: when each mission happened, from the facts above only (years, competitions, status)
     tl = [("Earlier", "", [("#reel", "Edits, grades & 3D", "")]),
           ("2026", "", [("#reel", "Motion Reel 2026", "14 films"), ("#blender", "Blender Studies", "3D"), ("#smart-bin", "Smart Bin", "SIH 2026"), ("#ninety-days", "90 Day Progress", "Live")]),
-          ("Now", " mtl-now", [("#sundown-trail", "Sundown Trail", "In development"), ("#robotic-arm", "Arm Control Suite", "In development"), ("#echo-balancer", "Echo Balancer", "eYRC 2026–27")])]
+          ("Now", " mtl-now", [("#sundown-trail", "Sundown Trail", "In development"), ("#robotic-arm", "Arm Control Suite", "In development"), ("#echo-balancer", "Echo Balancer", "eYRC 2026–27"), ("#floodgame", "FLOODGAME", "Pre-production")])]
     tl_html = "".join(f'''<li class="mtl-y{cls} rv"><span class="mtl-k">{k}</span><ul>{"".join(f'<li><a href="{h}"><b><bdi>{esc(t)}</bdi></b>{f"<span>{esc(st)}</span>" if st else ""}</a></li>' for h, t, st in items)}</ul></li>'''
                       for k, cls, items in tl)
     # v3.11: the missions as a small terminal: type help, ls, open 2 … (main.js); without JavaScript it is a plain list
@@ -821,7 +850,7 @@ def build_work():
   {m_sundown}
   {st_gal}
   <article class="mission mission--full" id="blender" data-tags="3d">
-    <div class="s-head"><p class="label">Mission 03</p><h2 class="h-xl split-words">Blender <em>Studies</em></h2><p class="muted rv">The donut, a mug, a walnut table — and one lamp moved a hundred times.</p></div>
+    <div class="s-head"><p class="label">Mission 03</p><h2 class="h-xl split-words">Blender <em>Studies</em></h2><p class="muted rv">The donut, a mug, a walnut table — and one lamp moved a hundred times.</p><p class="muted rv">Since then: a whole cast of people, Somna, horses, a castle and steam vehicles for Sundown Trail (Mission 02).</p></div>
     <div class="bgal">{figs}</div>
   </article>
   {rest}
@@ -1603,8 +1632,8 @@ def write_i18n():
     if miss2: print("WARNING missing zh/ko:", miss2[:10])
     for i, code in enumerate(("zh", "ko")):
         data[code] = {k: v[i] for k, v in i18n_cjk.C.items()}
-    import i18n_p0, i18n_acct, i18n_admin, i18n_shop, i18n_privacy, i18n_polish, i18n_game, i18n_download   # v3.4, account/sign-in, admin, shop (v3.8), privacy (v3.10), polish (v3.11) and the playable game (v3.12), all 8 languages in one row
-    for row in i18n_p0.P + i18n_acct.P + i18n_admin.P + i18n_shop.P + i18n_privacy.P + i18n_polish.P + i18n_game.P + i18n_download.P:
+    import i18n_p0, i18n_acct, i18n_admin, i18n_shop, i18n_privacy, i18n_polish, i18n_game, i18n_download, i18n_update   # v3.4, account/sign-in, admin, shop (v3.8), privacy (v3.10), polish (v3.11) and the playable game (v3.12), all 8 languages in one row
+    for row in i18n_p0.P + i18n_acct.P + i18n_admin.P + i18n_shop.P + i18n_privacy.P + i18n_polish.P + i18n_game.P + i18n_download.P + i18n_update.P:
         assert len(row) == 9, row[0]
         for code, val in zip(("de", "fr", "ja", "es", "ru", "ar", "zh", "ko"), row[1:]):
             data[code][row[0]] = val
