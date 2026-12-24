@@ -4,24 +4,24 @@
 
 # Old addresses, some in capitals, from the first version of the site
 /INDEX.HTML          /                      301
-/PURPOSE.HTML        /purpose     X1
+/PURPOSE.HTML        /purpose             301
 /SERVICES.HTML       /services.html         301
 /PROJECTS.HTML       /projects.html         301
 /INSPIRATIONS.HTML   /inspirations.html     301
 /INSPIRATIONS.html   /inspirations.html     301
-/S-KILLS.HTML        /purpose     X1
-/s-kills.html        /purpose     X1
-/STRUGGLES.HTML      /purpose     X1
+/S-KILLS.HTML        /purpose             301
+/s-kills.html        /purpose             301
+/STRUGGLES.HTML      /purpose             301
 /style.css           /assets/css/style.css  301
 
 # Struggles and Skills became part of the About page (version 4)
-/about               /purpose     X1
-/struggles           /purpose     X1
-/struggles.html      /purpose     X1
-/skills              /purpose     X1
-/skills.html         /purpose     X1
-/skills/*            /purpose     X1
-/SKILLS/*            /purpose     X1
+/about               /purpose             301
+/struggles           /purpose             301
+/struggles.html      /purpose             301
+/skills              /purpose             301
+/skills.html         /purpose             301
+/skills/*            /purpose             301
+/SKILLS/*            /purpose             301
 
 # What the site is built from is not part of the site. Status 200 shows another page in its place: one that does not exist, so a plain 404.
 # This is tidiness, not secrecy: the repository is public, and nothing in it is a secret.
