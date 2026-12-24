@@ -26,6 +26,7 @@ var names = {
   menuOpen: menuOpen, panelOpen: panelOpen, playerOpen: playerOpen, introOpen: introOpen,
   openPause: openPause, closePause: closePause, openPanel: openPanel, openPlayer: openPlayer,   // the menu, the settings panel, the player (openPlayer(element with data-play))
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
+  backCloses: backCloses,                      // Android's Back closes a layer: var letGo = backCloses(close) when it opens, letGo() when it closes
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
   wholeFilm: wholeFilm,                        // wholeFilm(video, address, then): fetches a film whole and hands it over from memory

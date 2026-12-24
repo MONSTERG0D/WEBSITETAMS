@@ -1,5 +1,5 @@
 /* The video player: HLS for the 4K originals, plain files for the rest. Any link or button with data-play opens it. */
-var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null, playerNo = 0;
+var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null, playerNo = 0, playerBack = null;
 function loadHlsJs(cb) {
   if (window.Hls) return cb();
   var s = doc.createElement("script"); s.src = ROOT + "assets/js/vendor/hls.light.min.js"; s.onload = function () { cb(); }; s.onerror = function () { cb(true); }; doc.head.appendChild(s);
@@ -7,7 +7,7 @@ function loadHlsJs(cb) {
 function openPlayer(t) {
   if (!player) return;
   var mp4 = t.getAttribute("data-play"), m3u8 = t.getAttribute("data-hls"), title = t.getAttribute("data-ptitle") || t.getAttribute("data-title"), ori = t.getAttribute("data-ori") || "h";
-  if (!playerOpen()) playerLast = doc.activeElement;
+  if (!playerOpen()) { playerLast = doc.activeElement; playerBack = backCloses(closePlayer); }
   var no = ++playerNo, stale = function () { return no !== playerNo; };      // closed, or another film was opened, while this one was still on its way
   if (hls) { hls.destroy(); hls = null; }
   player.classList.remove("v", "h"); player.classList.add(ori);
@@ -35,7 +35,7 @@ function openPlayer(t) {
 function playerOpen() { return !!player && player.classList.contains("open"); }
 function closePlayer() {
   if (!playerOpen()) return;
-  playerNo++; pv.onerror = null; pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
+  playerBack(); playerNo++; pv.onerror = null; pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
   player.classList.remove("open"); player.setAttribute("aria-hidden", "true"); root.style.overflow = "";
   duck(1, .8);
   sfx("close"); if (playerLast && playerLast.focus) playerLast.focus();

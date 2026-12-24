@@ -1,7 +1,7 @@
 /* The menu (Esc, or the button in the header). */
-var pause = $("#pause"), lastFocus = null;
+var pause = $("#pause"), lastFocus = null, menuBack = null;
 function openPause() {
-  if (!pause) return; lastFocus = doc.activeElement;
+  if (!pause || menuOpen()) return; lastFocus = doc.activeElement; menuBack = backCloses(closePause);
   pause.classList.add("open"); pause.setAttribute("aria-hidden", "false");
   $$(".menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; sfx("open");
@@ -9,7 +9,7 @@ function openPause() {
 }
 function menuOpen() { return !!pause && pause.classList.contains("open"); }
 function closePause(silent) {
-  if (!menuOpen()) return;
+  if (!menuOpen()) return; menuBack();
   pause.classList.remove("open"); pause.setAttribute("aria-hidden", "true");
   $$(".menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
   root.style.overflow = ""; if (!silent) { sfx("close"); if (lastFocus) lastFocus.focus(); }
