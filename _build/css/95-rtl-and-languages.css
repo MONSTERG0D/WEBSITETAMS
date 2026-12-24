@@ -30,7 +30,7 @@ html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animati
 
 /* ---------- Arabic letters must join: no letter-spacing on text that can be Arabic ---------- */
 /* Arabic letters must join — no letter-spacing on any UI text that can hold Arabic */
-:root[lang="ar"] :is(.pill, .btn, .chip > span, .facts dt, .pause-list a, .lh-rank span, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
+:root[lang="ar"] :is(.pkg-p, .os-total, .pill, .btn, .chip > span, .facts dt, .pause-list a, .lh-rank span, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
 
 /* Arabic: monospace fonts rarely join Arabic letters, so prices and labels in the new parts use the body font */
  :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }

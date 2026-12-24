@@ -512,7 +512,7 @@ $$("[data-days-start]").forEach(function (svg) {
 });
 $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 $$("time[data-fmt-date]").forEach(function (t) {
-  try { t.textContent = new Date(t.getAttribute("datetime") + "T00:00:00").toLocaleDateString(S.lang, { year: "numeric", month: "long", day: "numeric" }); } catch (e) {}
+  try { t.textContent = new Date(t.getAttribute("datetime") + "T00:00:00").toLocaleDateString(S.lang === "en" ? "en-GB" : S.lang, { year: "numeric", month: "long", day: "numeric" }); } catch (e) {}
 });
 
 /* Small effects on every page: the soft light behind the pointer (Noir), a cut or a leaf where you click (Riot, Village),

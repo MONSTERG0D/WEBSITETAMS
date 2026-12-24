@@ -53,7 +53,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .tile-kind { flex: 1 1 0; min-width: 9em; color: var(--fg-2); font-size: var(--fs-2); line-height: 1.4; }
 .want { font-size: var(--fs-2); line-height: 1.4; color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; transition: color .2s, text-decoration-color .2s; }
 .want:hover { color: var(--accent); text-decoration-color: currentColor; }
-@media (pointer: coarse) { .want { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (pointer: coarse) { .tile-cap { align-items: center; } .want { display: inline-flex; align-items: center; min-height: 44px; } }
 [data-ui="riot"] .clip-a { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 
 /* ---------- A picture that opens larger (its script is js/work/20-pictures.js); without JavaScript the file itself opens ---------- */

@@ -55,7 +55,7 @@ TAS.ready(function () {
     box.innerHTML = '<div class="lbox-bar"><span class="lbox-n" data-no-i18n></span><button type="button" class="pill lbox-x"></button></div><div class="lbox-stage"><img alt=""></div><p class="lbox-cap" aria-live="polite"></p>' +
       '<button type="button" class="pill icon-pill lbox-go lbox-prev">' + arrow("m15 18-6-6 6-6") + '</button><button type="button" class="pill icon-pill lbox-go lbox-next">' + arrow("m9 18 6-6-6-6") + "</button>";
     img = $("img", box); cap = $(".lbox-cap", box); num = $(".lbox-n", box);
-    $(".lbox-x", box).textContent = T("Close"); $(".lbox-prev", box).setAttribute("aria-label", T("Previous picture")); $(".lbox-next", box).setAttribute("aria-label", T("Next picture"));
+    var x = $(".lbox-x", box); x.innerHTML = arrow("M18 6 6 18M6 6l12 12"); x.appendChild(doc.createTextNode(" " + T("Close"))); $(".lbox-prev", box).setAttribute("aria-label", T("Previous picture")); $(".lbox-next", box).setAttribute("aria-label", T("Next picture"));
     box.addEventListener("click", function (e) {
       if (e.target.closest(".lbox-prev")) go(-1); else if (e.target.closest(".lbox-next")) go(1); else if (e.target.closest(".lbox-x") || e.target.closest(".lbox-stage") && e.target !== img) close();
     });

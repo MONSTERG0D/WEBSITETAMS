@@ -24,6 +24,7 @@
 .rot > .on { opacity: 1; transform: none; }
 .rot > .out { opacity: 0; transform: translateY(-.5em); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 2.2vw, 32px); }
+@media (min-width: 381px) { .hero-start { display: none; } }      /* the header has the same button; on very small phones it has no room for it */
 
 /* ---------- The arch ---------- */
 .show { position: relative; }

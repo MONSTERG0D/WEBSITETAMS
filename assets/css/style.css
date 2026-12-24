@@ -450,7 +450,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .tile-kind { flex: 1 1 0; min-width: 9em; color: var(--fg-2); font-size: var(--fs-2); line-height: 1.4; }
 .want { font-size: var(--fs-2); line-height: 1.4; color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; transition: color .2s, text-decoration-color .2s; }
 .want:hover { color: var(--accent); text-decoration-color: currentColor; }
-@media (pointer: coarse) { .want { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (pointer: coarse) { .tile-cap { align-items: center; } .want { display: inline-flex; align-items: center; min-height: 44px; } }
 [data-ui="riot"] .clip-a { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 
 /* ---------- A picture that opens larger (its script is js/work/20-pictures.js); without JavaScript the file itself opens ---------- */
@@ -510,6 +510,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
 .head-r { display: flex; align-items: center; gap: 8px; }
 .head-r .btn { min-height: 44px; padding-inline: 18px; font-size: var(--fs-2); white-space: nowrap; }
+.head-r .btn[aria-current="page"] { display: none; }      /* on Start a project itself */
 .menu-btn { display: none; }
 
 /* ---------- Language menu ---------- */
@@ -676,6 +677,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .rot > .on { opacity: 1; transform: none; }
 .rot > .out { opacity: 0; transform: translateY(-.5em); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 2.2vw, 32px); }
+@media (min-width: 381px) { .hero-start { display: none; } }      /* the header has the same button; on very small phones it has no room for it */
 
 /* ---------- The arch ---------- */
 .show { position: relative; }
@@ -838,7 +840,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .offer a { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(14px, 2vw, 28px); align-items: baseline; padding-block: clamp(16px, 2vw, 28px); }
 .of-n { grid-column: 1 / span 6; font-family: var(--f-display); font-style: var(--d-style); font-weight: var(--d-weight); text-transform: var(--d-case); letter-spacing: var(--d-track); font-size: var(--fs-5); line-height: 1.05; transition: color .2s; }
 .of-w { grid-column: 7 / span 4; color: var(--fg-2); }
-.of-p { grid-column: 11 / -1; justify-self: end; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); font-weight: 600; white-space: nowrap; }
+.of-p { grid-column: 11 / -1; justify-self: end; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .offer .i { color: var(--accent); transition: transform .3s var(--ease); }
 .offer a:hover .of-n { color: var(--accent); }
 .offer a:hover .i { transform: translateX(4px); }
@@ -1234,9 +1236,11 @@ a.arch-in:not([data-zoom]) { cursor: pointer; }
    Order (70-order.css) uses the price lines' small print too. The account page uses .os-total. */
 
 /* Big prices. The display fonts have no ₹, so the sign comes from the text font and not from whatever the computer has. */
-:root { --f-price: "Instrument Serif", "Space Grotesk", var(--f-display); }
+/* The serif has no rupee sign, Space Grotesk lends it one. It is called italic here so that no browser slants it into the first digit. */
+@font-face { font-family: "Rupee"; src: url("../fonts/space-grotesk-var.woff2?v=573adb66ea") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; unicode-range: U+20B9; }
+:root { --f-price: "Instrument Serif", "Rupee", "Space Grotesk", var(--f-display); }
 :root[data-ui="riot"] { --f-price: "Anton", "Space Grotesk", var(--f-display); }
-.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); font-weight: 300; letter-spacing: var(--d-track); }
+.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); font-weight: 300; letter-spacing: .015em; }
 [data-ui="riot"] :is(.pkg-p, .os-total) { font-weight: 700; font-synthesis: none; }
 
 /* ---------- A package: its film or picture on one side, what it is and what it costs on the other ---------- */
@@ -1855,7 +1859,7 @@ html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animati
 
 /* ---------- Arabic letters must join: no letter-spacing on text that can be Arabic ---------- */
 /* Arabic letters must join — no letter-spacing on any UI text that can hold Arabic */
-:root[lang="ar"] :is(.pill, .btn, .chip > span, .facts dt, .pause-list a, .lh-rank span, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
+:root[lang="ar"] :is(.pkg-p, .os-total, .pill, .btn, .chip > span, .facts dt, .pause-list a, .lh-rank span, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
 
 /* Arabic: monospace fonts rarely join Arabic letters, so prices and labels in the new parts use the body font */
  :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }

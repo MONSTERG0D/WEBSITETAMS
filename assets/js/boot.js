@@ -6,7 +6,7 @@
   var d = document.documentElement, me = document.currentScript, s = {};
   try { s = JSON.parse(localStorage.getItem("tas") || "{}") || {}; } catch (e) {}
   window.TAS_ROOT = (me && me.getAttribute("data-root")) || "";
-  window.TAS_I18V = {"de":"774dfc0dd9","fr":"080f121cf7","ja":"04a8456cb5","es":"ec6462967b","ru":"e54677baf3","ar":"07c598a106","zh":"dc4ee8708e","ko":"88a315bdd5"};
+  window.TAS_I18V = {"de":"f8d8ea3080","fr":"64e3ad3c05","ja":"0f6cfe2db2","es":"afcbc63d2e","ru":"ea71dfd6ac","ar":"da459355d2","zh":"6f51e336f3","ko":"54860b1bdd"};
   var ui = s.uiPicked && /^(riot|noir|village)$/.test(s.ui) ? s.ui : "noir";
   d.setAttribute("data-ui", ui);
   if (/^(protan|deutan|tritan|mono|contrast)$/.test(s.cvd)) d.setAttribute("data-cvd", s.cvd);

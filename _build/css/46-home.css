@@ -54,7 +54,7 @@
 .offer a { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(14px, 2vw, 28px); align-items: baseline; padding-block: clamp(16px, 2vw, 28px); }
 .of-n { grid-column: 1 / span 6; font-family: var(--f-display); font-style: var(--d-style); font-weight: var(--d-weight); text-transform: var(--d-case); letter-spacing: var(--d-track); font-size: var(--fs-5); line-height: 1.05; transition: color .2s; }
 .of-w { grid-column: 7 / span 4; color: var(--fg-2); }
-.of-p { grid-column: 11 / -1; justify-self: end; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); font-weight: 600; white-space: nowrap; }
+.of-p { grid-column: 11 / -1; justify-self: end; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .offer .i { color: var(--accent); transition: transform .3s var(--ease); }
 .offer a:hover .of-n { color: var(--accent); }
 .offer a:hover .i { transform: translateX(4px); }

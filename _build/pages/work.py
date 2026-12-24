@@ -62,7 +62,7 @@ def build_work():
   <article class="game" id="sundown-trail">
     <a class="game-m" href="work/sundown-trail.html" aria-hidden="true" tabindex="-1">{picture(SD + "falkenrath-bridge", "", 1600, 900, "(max-width: 1360px) 94vw, 1296px")}</a>
     <div class="game-t">
-      <div><h3 class="h-l" data-no-i18n>Sundown Trail</h3><p>An open world western I’m building part by part. There is a castle above a waterfall, a steam railroad, and someone who visits at night.</p></div>
+      <div><h3 class="h-l" data-no-i18n>Sundown Trail</h3><p>An open-world western I’m building part by part. There is a castle above a waterfall, a steam railroad, and someone who visits at night.</p></div>
       <div class="game-go"><div class="m-links"><a class="btn btn--solid" href="sundown-trail/download/">Get it for Android</a><a class="btn" href="sundown-trail/">Play the early version</a></div>
       <p class="mini muted">{EARLY_BUILD}</p>{more("work/sundown-trail.html", "See the whole game")}</div>
     </div>
@@ -105,7 +105,7 @@ def build_work():
   </div>
 </section>
 ''' + closing("")
-    page("projects.html", "Work", "Films, games, 3D and robots by THE AAMIR SHEIKH: a 2026 motion reel, the western Sundown Trail, FLOODGAME, Blender models, and robotics projects.", body)
+    page("projects.html", "Work", "Films, games, 3D and robots by THE AAMIR SHEIKH: motion graphics and edits, the western Sundown Trail, FLOODGAME, Blender models and robotics projects.", body)
 
 # ================================================================= SUNDOWN TRAIL
 def next_page(href, text):
@@ -134,7 +134,7 @@ def build_sundown():
 </section>'''
     body = f'''{title_card(p)}
 <section class="wrap tcard-t">
-  <p class="lead">An open world western with a castle on a cliff, a temple in the bamboo and a railroad through the desert.</p>
+  <p class="lead">An open-world western with a castle on a cliff, a temple in the bamboo and a railroad through the desert.</p>
   <div><div class="m-links"><a class="btn btn--solid" href="{p}sundown-trail/download/">Get it for Android</a><a class="btn" href="{p}sundown-trail/">Play the early version</a></div>
   <p class="mini muted">{EARLY_BUILD}</p></div>
 </section>
@@ -183,7 +183,7 @@ def build_sundown():
 </section>
 {next_page("floodgame.html", "Next: FLOODGAME")}
 ''' + closing(p)
-    page("work/sundown-trail.html", "Sundown Trail", f"Sundown Trail, an open world western by THE AAMIR SHEIKH: Falkenrath castle, the temple of Jade Hollow, winter woods, steam trains and Somna. Free for Android, version {DOWNLOAD['version']}.",
+    page("work/sundown-trail.html", "Sundown Trail", f"Sundown Trail, an open-world western by THE AAMIR SHEIKH: Falkenrath castle, the temple of Jade Hollow, winter woods, steam trains and Somna. Free for Android, version {DOWNLOAD['version']}.",
          body, scripts=("work.js",), og="assets/img/og-sundown.jpg")
 
 # ================================================================= FLOODGAME
@@ -196,7 +196,7 @@ def build_floodgame():
 </div>
 <section class="wrap section" id="safed" aria-labelledby="safed-h">
   <div class="place-t"><h2 class="h-l" id="safed-h" data-no-i18n>Safed</h2><p class="lead">A white fox with a grey scarf. I modelled, rigged and animated him in Blender, and he has 17 moves.</p></div>
-  <figure class="shot sheet"><a class="zoom" href="{p}{D3}safed-sheet.webp" data-zoom><picture><source media="(max-width: 620px)" srcset="{p}{D3}safed-sheet-tall-sm.webp 800w, {p}{D3}safed-sheet-tall.webp 1200w" sizes="92vw">{picture(p + D3 + "safed-sheet", "Safed from the front, from the side, from behind and from the back", 2400, 1000, "(max-width: 1360px) 92vw, 1296px")}</picture></a></figure>
+  <figure class="shot sheet"><a class="zoom" href="{p}{D3}safed-sheet.webp" data-zoom><picture><source media="(max-width: 620px)" srcset="{p}{D3}safed-sheet-tall-sm.webp 800w, {p}{D3}safed-sheet-tall.webp 1200w" sizes="92vw">{picture(p + D3 + "safed-sheet", "Safed from the front, from the side, diagonally from behind and from the back", 2400, 1000, "(max-width: 1360px) 92vw, 1296px")}</picture></a></figure>
 </section>
 <div class="runner" data-runner aria-hidden="true"><i></i></div>
 <section class="wrap section" id="rides" aria-labelledby="rides-h">
@@ -231,10 +231,10 @@ def build_3d():
   <div class="d3-t"><h1 class="h-xl">3D</h1><p class="lead">Vehicles, people, a fox and a castle. I model them in Blender, most of them for my games.</p><p class="mini muted turn-hint">Drag a model to turn it.</p></div>
   {turn("turn-engine", ALT["engine"], "Steam traction engine", eager=True, sizes="(max-width: 860px) 92vw, 860px")}
 </section>
-<section class="wrap section section--flush" id="vehicles" aria-labelledby="veh-h">
-  <div class="s-head"><h2 class="h-l" id="veh-h">Vehicles</h2></div>
-  <div class="halves">{turn("turn-coach", ALT["coach"], "Stagecoach")}{turn("turn-car", ALT["car"], "Steam car")}
-  {D("covered-wagon", "Covered wagon with a canvas top and red sides", "Covered wagon")}{D("surrey", "Black buggy with red wheels and a fringed canopy", "Buggy")}</div>
+<section class="wrap section section--flush" id="places" aria-labelledby="places-h">
+  <div class="s-head"><h2 class="h-l" id="places-h">Places in the game</h2>{more("sundown-trail.html", "See Sundown Trail")}</div>
+  <div class="mosaic mosaic--flip">{shot(p, SD + "falkenrath-dusk", "Falkenrath against a pink evening sky, the first windows lit")}
+  <div class="two two--col">{shot(p, SD + "jade-dusk", "The temple of Jade Hollow at dusk, its lanterns lit", sizes=THIRD)}{shot(p, SD + "falkenrath-square", "Falkenrath’s town square by day, with half-timbered houses and people walking", sizes=THIRD)}</div></div>
 </section>
 <section class="wrap section section--flush" id="people" aria-labelledby="people-h">
   <div class="cast"><div class="cast-t"><h2 class="h-l" id="people-h">People</h2><p>Eli and Lottie from Sundown Trail, and Juniper the horse.</p></div>
@@ -248,18 +248,18 @@ def build_3d():
   <div class="s-head"><h2 class="h-l" id="safed-h" data-no-i18n>Safed</h2>{more("floodgame.html", "Meet him in FLOODGAME")}</div>
   <div class="halves">{D("safed", "Safed, three-quarter view")}{D("safed-side", "Safed from the side, his scarf hanging down")}</div>
 </section>
+<section class="wrap section section--flush" id="vehicles" aria-labelledby="veh-h">
+  <div class="s-head"><h2 class="h-l" id="veh-h">Vehicles</h2></div>
+  <div class="halves">{turn("turn-coach", ALT["coach"], "Stagecoach")}{turn("turn-car", ALT["car"], "Steam car")}
+  {D("covered-wagon", "Covered wagon with a canvas top and red sides", "Covered wagon")}{D("surrey", "Black buggy with red wheels and a fringed canopy", "Buggy")}</div>
+</section>
 <section class="wrap section section--flush" id="props" aria-labelledby="props-h">
   <div class="solo solo--wide"><div class="solo-t"><h2 class="h-l" id="props-h">The revolver</h2><p>Dark steel, brass and a wooden grip.</p></div>{D("revolver", "Dark revolver with brass parts and a wooden grip")}</div>
 </section>
-<section class="wrap section section--flush" id="places" aria-labelledby="places-h">
-  <div class="s-head"><h2 class="h-l" id="places-h">Places in the game</h2>{more("sundown-trail.html", "See Sundown Trail")}</div>
-  <div class="mosaic mosaic--flip">{shot(p, SD + "falkenrath-dusk", "Falkenrath against a pink evening sky, the first windows lit")}
-  <div class="two two--col">{shot(p, SD + "jade-dusk", "The temple of Jade Hollow at dusk, its lanterns lit", sizes=THIRD)}{shot(p, SD + "falkenrath-square", "Falkenrath’s town square by day, with half-timbered houses and people walking", sizes=THIRD)}</div></div>
-</section>
 <section class="wrap section section--flush" id="first-steps" aria-labelledby="first-h">
-  <div class="first"><div><h2 class="h-m" id="first-h">First steps</h2><p class="muted">A donut, a mug and a walnut table. This is where it started, this spring.</p></div>{first}</div>
+  <div class="first"><div><h2 class="h-m" id="first-h">First steps</h2><p class="muted">A donut, a mug and a walnut table. This is where it started, in spring 2026.</p></div>{first}</div>
 </section>
-<p class="wrap next">{more("../projects.html", "Back to all work")}</p>
+<p class="wrap next">{more("../projects.html", "See all work")}</p>
 ''' + closing(p)
     page("work/3d.html", "3D", "3D work by THE AAMIR SHEIKH, modelled in Blender: steam engines, a stagecoach, Eli and Juniper, Somna, Safed the fox, and the places of Sundown Trail.",
          body, scripts=("work.js",), og="assets/img/og-3d.jpg")
