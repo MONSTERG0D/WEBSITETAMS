@@ -68,7 +68,7 @@
 
 /* ---------- Sundown ride: a canvas game; the colours are the game's own sunset, in every interface ---------- */
 .ride { padding-top: clamp(20px, 3vw, 40px); padding-bottom: clamp(40px, 6vw, 80px); }
-.ride-stage { position: relative; isolation: isolate; aspect-ratio: 16 / 7; min-height: 340px; max-height: 78svh; border-radius: var(--r-img); overflow: hidden;
+.ride-stage { position: relative; isolation: isolate; height: clamp(510px, 40vw, 590px); border-radius: var(--r-img); overflow: hidden;
   background: #2a1424; direction: ltr; touch-action: manipulation; -webkit-user-select: none; user-select: none; outline-offset: 4px; }
 .ride-stage.on { cursor: pointer; }
 .ride-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -92,7 +92,7 @@
 .ride-more .i { width: 16px; height: 16px; color: var(--accent); }
 /* the counters belong to the game, not to the page before it */
 .ride-stage:not(.on) .ride-hud, .lh-stage:not(.on) .lh-hud { visibility: hidden; }
-@media (max-width: 760px) { .ride-stage { aspect-ratio: auto; height: clamp(500px, 72svh, 640px); max-height: none; }
+@media (max-width: 760px) { .ride-stage { height: clamp(500px, 72svh, 640px); }
   .ride-panel { background: linear-gradient(180deg, rgba(14, 7, 12, .88), rgba(14, 7, 12, .74) 62%, rgba(14, 7, 12, .2)); place-items: start; } }
 .ride-panel[hidden] { display: none; }
 .ride-stage.on:focus-visible { outline-color: rgba(255, 179, 107, .55); }

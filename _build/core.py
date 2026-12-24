@@ -345,7 +345,7 @@ def footer(p):
     pages = "".join(f'<li><a href="{p}{f}">{label}</a></li>' for f, label in PRIMARY)
     play = "".join(f'<li><a href="{p}{f}">{t}</a></li>' for f, t in [
         ("sundown-trail/", "Sundown Trail"), ("sundown-trail/download/", "Sundown Trail for Android"), ("play.html", "Lighthouse game"), ("90-day-progress/", "90 Day Progress")])
-    social = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank" data-no-i18n>@{h}</a></li>' for h, u in INSTAGRAM)
+    social = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank" data-no-i18n dir="ltr">@{h}</a></li>' for h, u in INSTAGRAM)
     return f'''<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -355,7 +355,7 @@ def footer(p):
       </div>
       <nav aria-label="Pages"><h2>Pages</h2><ul class="foot-list">{pages}</ul></nav>
       <nav aria-label="Games and apps"><h2>Games and apps</h2><ul class="foot-list">{play}</ul></nav>
-      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{social}<li><a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a></li><li><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:{EMAIL}" data-no-i18n>{EMAIL}</a></li></ul></nav>
+      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{social}<li><a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a></li><li><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:{EMAIL}" data-no-i18n dir="ltr">{EMAIL}</a></li></ul></nav>
     </div>
     <div class="foot-base">
       <span>© <span data-year>2026</span> {BRAND}</span>

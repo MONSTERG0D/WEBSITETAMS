@@ -98,7 +98,6 @@ def build_ride404():
         <div class="m-links">
           <button type="button" class="btn btn--solid" data-ride-go>{ico("play")} Ride</button>
           <a class="btn" href="{p}index.html">Back to the home page</a>
-          <a class="btn" href="{p}work/sundown-trail.html">About Sundown Trail</a>
         </div>
         <p class="mini" id="ride-help">Space, the up arrow or a tap jumps. Hold it to jump higher.</p>
       </div>
@@ -143,7 +142,7 @@ def build_download():
     d, p = DOWNLOAD, "../../"
     ready = bool(d["size"] and d["sha256"])
     facts = [("Version", f'<span data-no-i18n>{d["version"]}</span>'), ("Released", f'<time datetime="{d["date"][0]}" data-fmt-date data-no-i18n>{d["date"][1]}</time>'),
-             ("Size", f'<span data-no-i18n>{d["size"] or "—"}</span>'), ("Needs", f'<span data-no-i18n>Android {d["android"]}+</span>')]
+             ("Size", f'<bdi data-no-i18n dir="ltr">{d["size"] or "—"}</bdi>'), ("Needs", f'<bdi data-no-i18n dir="ltr">Android {d["android"]}+</bdi>')]
     dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
     get = (f'<a class="btn btn--solid" href="{d["url"]}" rel="noopener">{ico("download")} Download the APK</a>' if ready
            else '<span class="btn" aria-disabled="true">The download is being prepared</span>')
