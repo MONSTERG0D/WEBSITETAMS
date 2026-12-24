@@ -172,7 +172,7 @@ def art(name):
 <path fill="none" style="stroke:var(--a-red)" stroke-width="2" d="{wa}"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="{wa};{wb};{wa}"/></path>
 <g fill="none" style="stroke:var(--a-mute)" stroke-dasharray="6 8"><line x1="24" y1="222" x2="376" y2="222"/><line x1="44" y1="246" x2="356" y2="246"/><line x1="74" y1="268" x2="326" y2="268"/></g>
 <g font-family="ui-monospace, Menlo, monospace" font-size="9" style="fill:var(--a-mute)" letter-spacing=".08em">
-<text x="30" y="34">FLOODGAME · UNREAL ENGINE 5 · PC + MOBILE</text><text x="30" y="286">WATER ▲</text></g></svg>'''
+<text x="30" y="34">FLOODGAME · UNREAL ENGINE 5 · PC + CONSOLE</text><text x="30" y="286">WATER ▲</text></g></svg>'''
     if name == "ninety":
         dots = "".join(f'<circle cx="{52 + (i % 15) * 21}" cy="{78 + (i // 15) * 25}" r="5.5"/>' for i in range(90))
         return ('<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A grid of ninety days, filled up to today" data-days-start="2026-09-23">'
@@ -636,6 +636,7 @@ def build_story():
     <li class="rv"><span class="when">Nov 2026</span><div><h3>{ico("gamepad-2")} Sundown Trail, playable on this site</h3></div></li>
     <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("box")} A western cast, built in Blender</h3></div></li>
     <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("smartphone")} Sundown Trail on Android</h3></div></li>
+    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("wind")} FLOODGAME begins in Unreal Engine 5</h3></div></li>
   </ol>
 </section>
 
@@ -805,8 +806,8 @@ def build_work():
         [("zap", "Status", "Live"), ("code-xml", "Stack", "React · TypeScript")],
         [f'<a class="btn btn--solid" href="90-day-progress/">{ico("arrow-up-right")} Open the app</a>'], False)
     rest += mission("floodgame", "games", "08", art("flood"), "art-night", "FLOODGAME", "wind", "A flooded world, in Unreal Engine 5",
-        "My next game: a third-person adventure in a drowned world. Unreal Engine 5, for PC and phones.",
-        [("flame", "Status", '<span class="badge-live">Pre-production</span>'), ("cpu", "Engine", "Unreal Engine 5 · C++"), ("globe", "Platform", "PC · Android")], [], True)
+        "The game I’m building now: a third-person adventure in a drowned world. PC and console first, then Mac and phones.",
+        [("flame", "Status", '<span class="badge-live">In development</span>'), ("cpu", "Engine", "Unreal Engine 5 · C++"), ("globe", "Platform", "PC · console, then Mac · iPhone · Android")], [], True)
 
     figs = "".join(f'<figure class="{"big" if k == 0 else ("sq" if k == 1 else "")} rv"><img src="{B}{f}" alt="{esc(alt)}" loading="lazy" decoding="async" width="1600" height="900"><figcaption>{esc(cap)}</figcaption></figure>' for k, (f, cap, alt) in enumerate(BLENDER))
 
@@ -818,7 +819,7 @@ def build_work():
         ("05", "Arm Control Suite", "cpu", "Robotics · software", "In dev", "#robotic-arm", "assets/img/art-arm.webp"),
         ("06", "Smart Bin", "trees", "IoT · SIH 2026", "2026", "#smart-bin", "assets/img/art-bin.webp"),
         ("07", "90 Day Progress", "trophy", "Software · React", "Live", "#ninety-days", "assets/img/art-ninety.webp"),
-        ("08", "FLOODGAME", "wind", "Game · Unreal", "Next", "#floodgame", "assets/img/art-flood.webp"),
+        ("08", "FLOODGAME", "wind", "Game · Unreal", "In dev", "#floodgame", "assets/img/art-flood.webp"),
     ]
     ptable = "".join(f'<li class="rv"><a href="{h}" data-peek="{img}"><span class="n">{n}</span><span class="t">{ico(ic)} <bdi>{t}</bdi></span><span class="k">{k}</span><span class="y">{y}</span><span class="ar">{ico("arrow-right")}</span></a></li>' for n, t, ic, k, y, h, img in index_rows)
     filters = [("all", "All", "layers"), ("motion", "Motion", "film"), ("3d", "3D", "box"), ("games", "Games", "gamepad-2"), ("robotics", "Robotics", "bot"), ("software", "Software", "code-xml")]
@@ -827,7 +828,7 @@ def build_work():
     # v3.11: when each mission happened, from the facts above only (years, competitions, status)
     tl = [("Earlier", "", [("#reel", "Edits, grades & 3D", "")]),
           ("2026", "", [("#reel", "Motion Reel 2026", "14 films"), ("#blender", "Blender Studies", "3D"), ("#smart-bin", "Smart Bin", "SIH 2026"), ("#ninety-days", "90 Day Progress", "Live")]),
-          ("Now", " mtl-now", [("#sundown-trail", "Sundown Trail", "In development"), ("#robotic-arm", "Arm Control Suite", "In development"), ("#echo-balancer", "Echo Balancer", "eYRC 2026–27"), ("#floodgame", "FLOODGAME", "Pre-production")])]
+          ("Now", " mtl-now", [("#sundown-trail", "Sundown Trail", "In development"), ("#robotic-arm", "Arm Control Suite", "In development"), ("#echo-balancer", "Echo Balancer", "eYRC 2026–27"), ("#floodgame", "FLOODGAME", "In development")])]
     tl_html = "".join(f'''<li class="mtl-y{cls} rv"><span class="mtl-k">{k}</span><ul>{"".join(f'<li><a href="{h}"><b><bdi>{esc(t)}</bdi></b>{f"<span>{esc(st)}</span>" if st else ""}</a></li>' for h, t, st in items)}</ul></li>'''
                       for k, cls, items in tl)
     # v3.11: the missions as a small terminal: type help, ls, open 2 … (main.js); without JavaScript it is a plain list
