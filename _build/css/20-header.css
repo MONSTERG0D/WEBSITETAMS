@@ -12,6 +12,7 @@
 .nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
 .head-r { display: flex; align-items: center; gap: 8px; }
 .head-r .btn { min-height: 44px; padding-inline: 18px; font-size: var(--fs-2); white-space: nowrap; }
+.head-r .btn[aria-current="page"] { display: none; }      /* on Start a project itself */
 .menu-btn { display: none; }
 
 /* ---------- Language menu ---------- */

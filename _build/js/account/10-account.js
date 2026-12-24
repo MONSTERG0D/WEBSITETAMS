@@ -64,7 +64,7 @@ TAS.ready(function () {
     try { return new Intl.NumberFormat(S.lang, { style: "currency", currency: cur || "INR", maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100); }
     catch (e) { return (cur || "INR") + " " + (minor / 100); }
   }
-  function day(ts) { try { return new Date(ts * 1000).toLocaleDateString(S.lang, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
+  function day(ts) { try { return new Date(ts * 1000).toLocaleDateString(S.lang === "en" ? "en-GB" : S.lang, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
   /* v3.8: every order is a link to its own view (account.html?order=TAS-XXXXXX) */
   function listPrice(o) {
     if (o.due_minor) return inrMinor(o.due_minor);

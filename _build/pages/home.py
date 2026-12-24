@@ -71,7 +71,7 @@ def hero():
       <p class="hero-k"><span class="hero-ks"><span>Open for freelance</span> <span>Tezpur University, Assam</span></span></p>
       <h1 id="hero-t" class="hero-title"><span class="ht-the">THE</span> <span class="ht-a">AAMIR</span> <span class="ht-b">SHEIKH</span></h1>
       <p class="hero-line">I make things <em class="rot">{words}</em><br>pixels, players and robots.</p>
-      <div class="hero-cta"><a class="btn btn--solid" href="projects.html">See the work</a><a class="btn" href="order.html">Start a project</a></div>
+      <div class="hero-cta"><a class="btn btn--solid" href="projects.html">See the work</a><a class="btn hero-start" href="order.html">Start a project</a></div>
     </div>
     {show()}
   </div>

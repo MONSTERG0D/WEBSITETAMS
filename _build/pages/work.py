@@ -231,10 +231,10 @@ def build_3d():
   <div class="d3-t"><h1 class="h-xl">3D</h1><p class="lead">Vehicles, people, a fox and a castle. I model them in Blender, most of them for my games.</p><p class="mini muted turn-hint">Drag a model to turn it.</p></div>
   {turn("turn-engine", ALT["engine"], "Steam traction engine", eager=True, sizes="(max-width: 860px) 92vw, 860px")}
 </section>
-<section class="wrap section section--flush" id="vehicles" aria-labelledby="veh-h">
-  <div class="s-head"><h2 class="h-l" id="veh-h">Vehicles</h2></div>
-  <div class="halves">{turn("turn-coach", ALT["coach"], "Stagecoach")}{turn("turn-car", ALT["car"], "Steam car")}
-  {D("covered-wagon", "Covered wagon with a canvas top and red sides", "Covered wagon")}{D("surrey", "Black buggy with red wheels and a fringed canopy", "Buggy")}</div>
+<section class="wrap section section--flush" id="places" aria-labelledby="places-h">
+  <div class="s-head"><h2 class="h-l" id="places-h">Places in the game</h2>{more("sundown-trail.html", "See Sundown Trail")}</div>
+  <div class="mosaic mosaic--flip">{shot(p, SD + "falkenrath-dusk", "Falkenrath against a pink evening sky, the first windows lit")}
+  <div class="two two--col">{shot(p, SD + "jade-dusk", "The temple of Jade Hollow at dusk, its lanterns lit", sizes=THIRD)}{shot(p, SD + "falkenrath-square", "Falkenrath’s town square by day, with half-timbered houses and people walking", sizes=THIRD)}</div></div>
 </section>
 <section class="wrap section section--flush" id="people" aria-labelledby="people-h">
   <div class="cast"><div class="cast-t"><h2 class="h-l" id="people-h">People</h2><p>Eli and Lottie from Sundown Trail, and Juniper the horse.</p></div>
@@ -248,13 +248,13 @@ def build_3d():
   <div class="s-head"><h2 class="h-l" id="safed-h" data-no-i18n>Safed</h2>{more("floodgame.html", "Meet him in FLOODGAME")}</div>
   <div class="halves">{D("safed", "Safed, three-quarter view")}{D("safed-side", "Safed from the side, his scarf hanging down")}</div>
 </section>
+<section class="wrap section section--flush" id="vehicles" aria-labelledby="veh-h">
+  <div class="s-head"><h2 class="h-l" id="veh-h">Vehicles</h2></div>
+  <div class="halves">{turn("turn-coach", ALT["coach"], "Stagecoach")}{turn("turn-car", ALT["car"], "Steam car")}
+  {D("covered-wagon", "Covered wagon with a canvas top and red sides", "Covered wagon")}{D("surrey", "Black buggy with red wheels and a fringed canopy", "Buggy")}</div>
+</section>
 <section class="wrap section section--flush" id="props" aria-labelledby="props-h">
   <div class="solo solo--wide"><div class="solo-t"><h2 class="h-l" id="props-h">The revolver</h2><p>Dark steel, brass and a wooden grip.</p></div>{D("revolver", "Dark revolver with brass parts and a wooden grip")}</div>
-</section>
-<section class="wrap section section--flush" id="places" aria-labelledby="places-h">
-  <div class="s-head"><h2 class="h-l" id="places-h">Places in the game</h2>{more("sundown-trail.html", "See Sundown Trail")}</div>
-  <div class="mosaic mosaic--flip">{shot(p, SD + "falkenrath-dusk", "Falkenrath against a pink evening sky, the first windows lit")}
-  <div class="two two--col">{shot(p, SD + "jade-dusk", "The temple of Jade Hollow at dusk, its lanterns lit", sizes=THIRD)}{shot(p, SD + "falkenrath-square", "Falkenrath’s town square by day, with half-timbered houses and people walking", sizes=THIRD)}</div></div>
 </section>
 <section class="wrap section section--flush" id="first-steps" aria-labelledby="first-h">
   <div class="first"><div><h2 class="h-m" id="first-h">First steps</h2><p class="muted">A donut, a mug and a walnut table. This is where it started, in spring 2026.</p></div>{first}</div>
