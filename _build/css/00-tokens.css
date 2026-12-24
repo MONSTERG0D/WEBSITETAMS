@@ -1,19 +1,26 @@
 /* Tokens: sizes, fonts and colours. One set of colours per interface (Riot, Noir, Village), then the colour-vision modes. */
+/* ---------- What all three interfaces share ---------- */
 :root {
-  --gut: clamp(16px, 4vw, 48px);
-  --max: 1440px;
+  --gut: clamp(20px, 5vw, 72px);
+  --max: 1360px;
   --ease: cubic-bezier(.2, .7, .1, 1);
   --ease-io: cubic-bezier(.7, 0, .2, 1);
   --spd: 1;                       /* motion speed multiplier per interface */
-  --t-mega: clamp(3.2rem, 11vw, 11rem);
-  --t-xl: clamp(2.4rem, 6.4vw, 6rem);
-  --t-l: clamp(1.8rem, 3.6vw, 3.2rem);
-  --t-m: clamp(1.25rem, 2vw, 1.75rem);
-  --t-s: 1.0625rem;
-  --t-xs: .8rem;
-  --f-body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* The seven text sizes. Use these and nothing in between. */
+  --fs-1: .8125rem;                                    /* 13  captions, small print */
+  --fs-2: .9375rem;                                    /* 15  buttons, menus, second-line text */
+  --fs-3: 1.0625rem;                                   /* 17  body */
+  --fs-4: clamp(1.1875rem, 1.05rem + .55vw, 1.4375rem);/* 19–23 lead lines, card titles */
+  --fs-5: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);     /* 28–44 section titles */
+  --fs-6: clamp(2.5rem, 1.7rem + 3.6vw, 5rem);         /* 40–80 page titles */
+  --fs-7: clamp(3.6rem, 1.5rem + 9.2vw, 10rem);        /* the name on the home page */
+
+  --r-img: 16px;                  /* pictures and films */
+  --r-card: 20px;                 /* boxes */
+  --f-body: "Space Grotesk", "Space Grotesk Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
-  --f-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-serif: "Instrument Serif", "Instrument Serif Fallback", "Iowan Old Style", Georgia, serif;
   --f-hand: "Caveat", "Segoe Print", cursive;
 }
 
@@ -27,7 +34,8 @@
   --f-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
   --f-goth: "Cinzel", "Trajan Pro", "Iowan Old Style", Georgia, serif;
   --d-case: uppercase; --d-track: .01em; --d-weight: 400; --d-style: normal;
-  --radius: 0px; --cut: 14px;
+  --radius: 0px; --r-img: 0px; --r-card: 0px; --cut: 14px;
+  --l-case: uppercase; --l-track: .05em;
   --shadow: 6px 6px 0 var(--accent);
   --tex-op: .5;
   --a-bg: #11121a; --a-ink: #f1ece2; --a-mute: #8a857c; --a-grid: rgba(201,206,216,.08); --a-red: #ff7a1a;
@@ -40,9 +48,9 @@
   --fg: #f3e9d2; --fg-2: #c3b9a3; --fg-3: #8b846f;
   --rule: rgba(212, 162, 76, .26);
   --accent: #d4a24c; --accent-2: #e07a8a; --on-accent: #0e1424;
-  --f-display: "Instrument Serif", Georgia, serif;
+  --f-display: var(--f-serif);
   --d-case: none; --d-track: -.015em; --d-weight: 400; --d-style: italic;
-  --radius: 999px; --cut: 0px;
+  --radius: 999px; --cut: 0px;    /* 999px is for buttons and chips. Pictures use --r-img, boxes --r-card */
   --shadow: 0 18px 50px rgba(0, 0, 0, .45);
   --tex-op: .35; --spd: 1.6;
   --a-bg: #121a2e; --a-ink: #f3e9d2; --a-mute: #9b927c; --a-grid: rgba(212,162,76,.12); --a-red: #d4a24c;
@@ -55,9 +63,9 @@
   --fg: #2b2a26; --fg-2: #5a564c; --fg-3: #847e70;
   --rule: rgba(43, 42, 38, .16);
   --accent: #a84c26; --accent-2: #4a6a3a; --on-accent: #fbf6ea;
-  --f-display: "Instrument Serif", Georgia, serif;
+  --f-display: var(--f-serif);
   --d-case: none; --d-track: -.02em; --d-weight: 400; --d-style: normal;
-  --radius: 16px; --cut: 0px;
+  --radius: 14px; --r-img: 14px; --r-card: 16px; --cut: 0px;
   --shadow: 0 10px 30px rgba(80, 60, 30, .14);
   --tex-op: .55; --spd: 1.3;
   --a-bg: #e6dbc2; --a-ink: #2b2a26; --a-mute: #6e685b; --a-grid: rgba(43,42,38,.1); --a-red: #a84c26;

@@ -34,16 +34,17 @@ var UI = {
   noir: { name: "Noir", music: "Smooth Jazz", color: "#0e1424" },
   village: { name: "Village", music: "Ambient Village", color: "#efe6d2" }
 };
-var DEF = { ui: "riot", track: "riot", link: true, vol: 55, sfx: false, amb: false, cvd: "none", bright: 100, text: 100, motion: "", links: false, music: false, lang: "en", idle: true, uiPicked: false, intro: true, v: 2 };
+var DEF = { ui: "noir", track: "noir", link: true, vol: 55, sfx: false, amb: false, cvd: "none", bright: 100, text: 100, motion: "", links: false, music: false, lang: "en", idle: false, uiPicked: false, intro: false, v: 3 };
 var S = {};
 try { S = JSON.parse(localStorage.getItem("tas") || "{}"); } catch (e) { S = {}; }
 var oldSave = S.v;
 Object.keys(DEF).forEach(function (k) { if (S[k] === undefined) S[k] = DEF[k]; });
 if (oldSave === undefined) S.sfx = false;   /* v3.4: sound starts off; saves from before v3.4 had click sounds on by default */
-function timeUI() { var h = new Date().getHours(); return h >= 5 && h < 12 ? "village" : h >= 12 && h < 18 ? "riot" : "noir"; }
-if (!S.uiPicked) { S.ui = timeUI(); if (S.link) S.track = S.ui; }
-if (!UI[S.ui]) S.ui = "riot";
-if (!UI[S.track]) S.track = S.ui;
+/* Saves from before version 4: the look used to change with the clock, and the intro and the screensaver came by themselves.
+   Now everyone sees Noir until they pick another look, and those two wait to be switched on in Settings. */
+if (!(oldSave >= 3)) { S.idle = false; S.intro = false; S.v = 3; if (!S.uiPicked) S.ui = "noir"; }
+if (!UI[S.ui]) S.ui = "noir";
+if (S.link || !UI[S.track]) S.track = S.ui;
 function save() { try { localStorage.setItem("tas", JSON.stringify(S)); } catch (e) {} }
 function reduced() { return sysReduce || S.motion === "reduce"; }
 
@@ -239,8 +240,8 @@ function applyVisual() {
   syncPanel();
 }
 
-function setUI(u, silent, auto) {
-  if (!auto) S.uiPicked = true;
+function setUI(u, silent) {
+  S.uiPicked = true;
   if (!UI[u] || u === S.ui) { save(); syncPanel(); return; }
   S.ui = u; if (S.link) S.track = u; save();
   root.classList.add("ui-anim");
@@ -253,9 +254,6 @@ function setUI(u, silent, auto) {
 }
 function setTrack(k) { S.track = k; save(); if (playing) playMusic(); announce(T("Music") + ": " + T(UI[k].music)); }
 
-/* time of day: re-check every 10 minutes while the visitor hasn't picked an interface */
-setInterval(function () { if (!S.uiPicked && timeUI() !== S.ui) setUI(timeUI(), true, true); }, 600000);
-
 /* The settings panel (S), and reading the page aloud. */
 var panel = $("#panel"), panelLast = null;
 function syncPanel() {
@@ -265,7 +263,7 @@ function syncPanel() {
   var tk = $("[data-tracks]", panel); if (tk) tk.style.opacity = S.link ? .5 : 1;
   var f = function (n) { return $('input[name="' + n + '"]', panel); };
   f("link").checked = !!S.link; f("sfx").checked = !!S.sfx; f("amb").checked = !!S.amb; f("vol").value = S.vol;
-  f("motion").checked = S.motion === "reduce"; f("links").checked = !!S.links; if (f("idle")) f("idle").checked = S.idle !== false; if (f("intro")) f("intro").checked = S.intro !== false; if (f("auto")) f("auto").checked = !S.uiPicked;
+  f("motion").checked = S.motion === "reduce"; f("links").checked = !!S.links; if (f("idle")) f("idle").checked = S.idle !== false; if (f("intro")) f("intro").checked = S.intro !== false;
   f("bright").value = S.bright; $("#bright-v").textContent = S.bright + "%";
   f("text").value = S.text; $("#text-v").textContent = S.text + "%";
   $$('input[name="cvd"]', panel).forEach(function (i) { i.checked = i.value === (S.cvd || "none"); });
@@ -300,7 +298,6 @@ if (panel) {
     if (n === "lang") setLang(t.value);
     else if (n === "ui") setUI(t.value);
     else if (n === "track") setTrack(t.value);
-    else if (n === "auto") { S.uiPicked = !t.checked; save(); if (t.checked) setUI(timeUI(), false, true); syncPanel(); }
     else if (n === "link") { S.link = t.checked; if (S.link) S.track = S.ui; save(); syncPanel(); if (playing) playMusic(); announce(S.link ? T("Music now follows the interface") : T("Music and interface are now separate")); }
     else if (n === "sfx") { S.sfx = t.checked; save(); if (S.sfx) sfx("click"); }
     else if (n === "amb") { S.amb = t.checked; save(); if (S.amb) { unlock(); startAmb(); } else stopAmb(); }
@@ -432,7 +429,7 @@ doc.addEventListener("keydown", function (e) {
   if ($(".osheet.open, .adm-drawer.open")) return;
   if (e.key === "s" || e.key === "S") { e.preventDefault(); panelOpen() ? closePanel() : openPanel(); }
   else if (e.key === "m" || e.key === "M") { unlock(); toggleMusic(); }
-  else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["riot", "noir", "village"][+e.key - 1]); }
+  else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["noir", "riot", "village"][+e.key - 1]); }
 });
 
 /* The header: its border while scrolling, and the sign-in links (header, menu, footer). */

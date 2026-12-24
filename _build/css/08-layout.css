@@ -1,7 +1,8 @@
-/* Page layout: width, sections, background textures, page heads, section heads, the closing band. */
+/* Page layout: width, bands, background texture, page heads, section heads, cards, the arch, the closing band. */
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gut); }
-.section { padding-block: clamp(64px, 10vw, 140px); }
-.section--tight { padding-block: clamp(36px, 6vw, 80px); }
+.section { padding-block: clamp(56px, 8vw, 120px); }
+.section--tight { padding-block: clamp(32px, 5vw, 64px); }
+.section--flush { padding-top: 0; }
 .cv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .mt-s { margin-top: 14px; } .mt-m { margin-top: clamp(20px, 3vw, 34px); } .mt-l { margin-top: clamp(48px, 7vw, 96px); }
 
@@ -13,50 +14,59 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 6px 6px, 160px 160px; mix-blend-mode: soft-light;
 }
+/* Noir: a little film grain. It must not lift the navy, so it only ever darkens and lightens evenly (overlay). */
 [data-ui="noir"] .fx-tex {
-  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: normal; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 [data-ui="village"] .fx-tex { background: url("../img/insp/paper-sm.webp") center / 640px auto; mix-blend-mode: multiply; opacity: .35; }
 :root[data-cvd="contrast"] .fx-tex { display: none; }
 
-/* ---------- Page head: chapter number, title, lead ---------- */
-.page-head { position: relative; padding-top: clamp(48px, 9vw, 130px); padding-bottom: clamp(32px, 5vw, 64px); }
-.big-num { position: absolute; right: var(--gut); top: clamp(20px, 4vw, 50px); font-family: var(--f-display); font-style: var(--d-style); font-size: clamp(6rem, 20vw, 18rem); line-height: .8; color: transparent; -webkit-text-stroke: 1.5px var(--rule); pointer-events: none; user-select: none; }
-[data-ui="riot"] .big-num { -webkit-text-stroke-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.chapter { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.roman { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--accent); color: var(--accent); border-radius: var(--radius); }
-[data-ui="noir"] .roman { border-radius: 50%; }
-.roman .i { width: 20px; height: 20px; }
-.page-head h1 { max-width: 13em; position: relative; }
-.page-head .lead { margin-top: clamp(16px, 2.4vw, 26px); }
-[data-ui="riot"] .slash-in::after { content: ""; position: absolute; left: -2%; bottom: -.14em; width: 0; height: 6px; background: var(--accent); transform: skewX(-30deg); }
-[data-ui="riot"] .slash-in.in::after { animation: under .7s .4s var(--ease-io) forwards; }
-@keyframes under { to { width: 40%; } }
-.big-num { will-change: transform; }
-
-/* ---------- Riot: engraved numbers, a tapered blade under the title ---------- */
-/* page heads: engraved chapter numbers in steel blue, a tapered blade under the title */
-[data-ui="riot"] .big-num { font-family: var(--f-goth); font-weight: 700; font-size: clamp(4.6rem, 14vw, 12.5rem); letter-spacing: .02em; -webkit-text-stroke: 1.5px rgba(91, 140, 255, .42); }
-[data-ui="riot"] .slash-in::after { height: 8px; background: linear-gradient(90deg, var(--blood), var(--accent) 45%, var(--accent-2)); transform: none;
-  clip-path: polygon(0 30%, 93% 0, 100% 50%, 93% 100%, 0 70%); }
-[data-ui="riot"] .roman { position: relative; }
-[data-ui="riot"] .roman::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(201, 206, 216, .28); pointer-events: none; }
-[data-ui="riot"] .big-num { -webkit-text-stroke-color: rgba(255, 122, 26, .45); }
-[data-ui="riot"] .slash-in::after { background: linear-gradient(90deg, var(--blood), var(--crimson) 40%, var(--accent)); }
+/* ---------- Page head: a title and one line ---------- */
+.page-head { padding-top: clamp(40px, 6.5vw, 96px); padding-bottom: clamp(28px, 4vw, 56px); }
+.page-head h1 { max-width: 14em; position: relative; }
+.page-head .lead { margin-top: clamp(14px, 1.6vw, 22px); max-width: 38em; color: var(--fg-2); }
+/* links to the parts of a long page */
+.jump { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: clamp(18px, 2vw, 28px); font-size: var(--fs-2); }
+.jump a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg-2); border-bottom: 1px solid var(--rule); transition: color .2s, border-color .2s; }
+.jump a:hover { color: var(--accent); border-color: var(--accent); }
 
 /* ---------- Section heads ---------- */
-.s-head { display: grid; gap: 14px; margin-bottom: clamp(24px, 4vw, 52px); max-width: 60rem; }
+.s-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 32px; margin-bottom: clamp(20px, 2.6vw, 38px); }
+.s-head > * { flex: 0 1 auto; }
+.s-head h2 { max-width: 18em; }
+.s-head p { max-width: 38em; }
+.s-head .more { white-space: nowrap; }
+/* anchors stop below the header */
+[id] { scroll-margin-top: 88px; }
 
-/* section labels get a short orange rule, as in the references ("01 / PORTFOLIO ——") */
-[data-ui="riot"] .s-head > .label::after { content: ""; width: 56px; height: 1px; background: var(--accent); margin-inline-start: 6px; }
+/* ---------- Cards: a picture, a title, one line ---------- */
+.grid-2 { display: grid; gap: clamp(28px, 3vw, 44px) clamp(16px, 2vw, 28px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { display: grid; gap: clamp(26px, 2.6vw, 38px) clamp(14px, 1.7vw, 24px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { display: grid; gap: 14px; align-content: start; }
+.card-m { position: relative; display: block; overflow: hidden; border-radius: var(--r-img); background: var(--panel); aspect-ratio: 16 / 10; }
+.card-m img, .card-m video, .card-m svg { width: 100%; height: 100%; object-fit: cover; transition: transform calc(.7s * var(--spd)) var(--ease); }
+.card a:hover .card-m img, .card a:hover .card-m video, a.card:hover .card-m img, a.card:hover .card-m video { transform: scale(1.035); }
+.card h3 { font-size: var(--fs-4); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.card p { color: var(--fg-2); margin-top: 4px; max-width: 36em; }
+@media (max-width: 860px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); } .grid-3.keep-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- A smaller heading with a rule under it (Work, Inspirations) ---------- */
+/* ---------- The arch: the site's own shape. A picture in an arched window with a thin frame around it ---------- */
+.arch { position: relative; border-radius: 999px 999px var(--r-img) var(--r-img); }
+.arch::before { content: ""; position: absolute; inset: calc(-1 * var(--arch-gap, 9px)); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: inherit; pointer-events: none; }
+.arch > img, .arch > video, .arch > .arch-in { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* ---------- The closing band ---------- */
+.closing { background: var(--bg-2); border-top: 1px solid var(--rule); }
+.closing h2 { max-width: 13em; }
+.closing .m-links { margin-top: clamp(20px, 2.6vw, 34px); }
+.m-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Riot keeps its blade under the title ---------- */
+[data-ui="riot"] .slash-in::after { content: ""; position: absolute; left: -2%; bottom: -.14em; width: 0; height: 8px; background: linear-gradient(90deg, var(--blood), var(--crimson) 40%, var(--accent)); clip-path: polygon(0 30%, 93% 0, 100% 50%, 93% 100%, 0 70%); }
+[data-ui="riot"] .slash-in.in::after { animation: under .7s .4s var(--ease-io) forwards; }
+@keyframes under { to { width: 40%; } }
+
+/* ---------- A smaller heading with a rule under it ---------- */
 .cat-head { display: flex; align-items: baseline; gap: 16px; margin: clamp(36px, 5vw, 64px) 0 clamp(16px, 2vw, 24px); border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-.cat-head h2 { font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.4rem); }
-
-/* ---------- The closing band: transmission, title, buttons ---------- */
-.epilogue { background: var(--bg-2); border-top: 1px solid var(--rule); }
-.terminal { font-family: var(--f-mono); font-size: .85rem; color: var(--accent-2); line-height: 1.7; }
-.terminal .dim { opacity: .6; }
+.cat-head h2, .cat-head h3 { font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); font-weight: 400; font-size: var(--fs-5); line-height: 1.05; }

@@ -191,7 +191,8 @@ def build_download():
     chk = card("shield-check", "Check the file", ["Only download Sundown Trail from this page.", "The file’s SHA-256 checksum:"], sha)
     prv = card("lock", "Privacy", ["Your saves stay on your phone. The game has no account and no analytics.", "This version shows Google’s test ads only. They earn nothing."],
                f'<p class="m-links"><a class="btn btn--small" href="{p}sundown-trail/privacy.html">{ico("shield-check")} Privacy policy</a></p>')
-    body = page_head("✦", "Download", "Sundown Trail <em>for Android.</em>", "A western in your pocket. Free, plays offline, no account.", "smartphone")
+    body = page_head("Sundown Trail <em>for Android.</em>",
+        "A western in your pocket. Free, plays offline, no account.")
     body += f'''<section class="wrap prv dl">
   <div class="prv-s dl-hero rv">
     <dl class="facts">{dl}</dl>
@@ -212,4 +213,7 @@ def build_download():
 </section>'''
     page("sundown-trail/download/index.html", "Sundown Trail for Android",
          f"Download Sundown Trail {d['version']} for Android: a free western by THE AAMIR SHEIKH. Install steps, what’s new, and the file’s checksum.",
-         body, current="projects.html", depth=2)
+         body, current="projects.html")
+
+def build():
+    build_download(); build_404()

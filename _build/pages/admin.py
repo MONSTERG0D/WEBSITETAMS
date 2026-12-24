@@ -7,7 +7,8 @@ def build_admin():
     The HTML holds no data: its script (_build/js/admin/) asks /api/admin/* and the server refuses anyone but ADMIN_EMAIL."""
     tabs = "".join(f'<button type="button" data-tab="{k}" aria-pressed="{"true" if k == "users" else "false"}">{ico(i)} {t} <span class="adm-n" data-count="{k}"></span></button>'
                    for k, i, t in [("users", "users", "Users"), ("orders", "shopping-bag", "Orders"), ("payments", "credit-card", "Payments"), ("deletions", "trash-2", "Deletions")])
-    body = page_head("✦", "Admin", "The <em>back office.</em>", "Only you can see this page: everyone who signed up, every order and every payment.", "lock")
+    body = page_head("The <em>back office.</em>",
+        "Only you can see this page: everyone who signed up, every order and every payment.")
     body += f'''<section class="wrap acct adm" data-adm style="padding-bottom:clamp(48px,8vw,120px)">
   <noscript><p class="lead">This page needs JavaScript.</p></noscript>
   <p class="form-status acct-status" role="status" aria-live="polite" data-adm-status></p>
@@ -65,3 +66,6 @@ def build_admin():
 </div>
 '''
     page("admin.html", "Admin", "Owner-only admin page.", body, current="admin.html", noindex=True, scripts=("catalog.js", "shop.js", "admin.js"), extra=drawer)
+
+def build():
+    build_admin()

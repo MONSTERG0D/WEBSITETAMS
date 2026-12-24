@@ -1,5 +1,5 @@
 """Inspirations: one panel per game, film, anime and person (inspirations.html)."""
-from core import (ico, M, I, play_attrs, chapter_nav, page, page_head)
+from core import (ico, M, I, play_attrs, page, page_head)
 
 # ================================================================= INSPIRATIONS
 # key, title, meta, one-liner, image key (assets/img/insp/<key>.webp), size class, motion
@@ -65,7 +65,8 @@ def build_inspirations():
 <a class="ipanel w6 m-zoom rv" href="{M}chalamet-edit.mp4" {play_attrs("chalamet-edit")}><div class="ip-img"><img src="assets/img/chalamet.webp" alt="" loading="lazy" width="1200" height="800"></div><div class="ip-fx" aria-hidden="true"></div><div class="ip-cap"><p class="label">{ico("play")} Actor · watch my edit</p><h3>Timothée Chalamet</h3><p class="take">“More noise, more meaning.”</p></div></a>
 <article class="ipanel w12 m-slash rv solid"><div class="ip-cap"><p class="label">Design studio</p><h3>Pentagram</h3><p class="take">“Hierarchy is kindness.”</p></div></article>
 '''
-    body = page_head("V", "Inspirations", "Everything I love <em>leaves a mark.</em>", "One line I took from each. Small nods are hidden all over this site.", "heart")
+    body = page_head("Everything I love <em>leaves a mark.</em>",
+        "One line I took from each. Small nods are hidden all over this site.")
     body += f'''<section class="wrap" style="padding-bottom:clamp(48px,8vw,120px)">
   <div class="ipanels">{wolves}</div>
   <div class="cv"><div class="cat-head"><span class="label">{ico("gamepad-2")} 01</span><h2>Games</h2></div><div class="ipanels">{games}</div></div>
@@ -74,5 +75,8 @@ def build_inspirations():
   <div class="cv"><div class="cat-head"><span class="label">{ico("heart")} 04</span><h2>People</h2></div><div class="ipanels">{people}</div></div>
   <p class="pull split-words mt-l">Feel the <em>silence</em>.</p>
   <p class="mini muted mt-m">Mood photos from Unsplash — see <a class="link" href="credits.html">credits</a>. Titles belong to their creators.</p>
-</section>''' + chapter_nav("inspirations.html", "")
+</section>'''
     page("inspirations.html", "Inspirations", "The wolves, games, films, anime and people that inspire THE AAMIR SHEIKH. Chapter V.", body)
+
+def build():
+    build_inspirations()

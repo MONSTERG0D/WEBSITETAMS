@@ -10,8 +10,8 @@ function applyVisual() {
   syncPanel();
 }
 
-function setUI(u, silent, auto) {
-  if (!auto) S.uiPicked = true;
+function setUI(u, silent) {
+  S.uiPicked = true;
   if (!UI[u] || u === S.ui) { save(); syncPanel(); return; }
   S.ui = u; if (S.link) S.track = u; save();
   root.classList.add("ui-anim");
@@ -23,6 +23,3 @@ function setUI(u, silent, auto) {
   emit("interface");
 }
 function setTrack(k) { S.track = k; save(); if (playing) playMusic(); announce(T("Music") + ": " + T(UI[k].music)); }
-
-/* time of day: re-check every 10 minutes while the visitor hasn't picked an interface */
-setInterval(function () { if (!S.uiPicked && timeUI() !== S.ui) setUI(timeUI(), true, true); }, 600000);

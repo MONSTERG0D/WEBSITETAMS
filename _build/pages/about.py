@@ -1,10 +1,10 @@
 """About: Story, Struggles and Skills, with one page per skill (purpose.html, struggles.html, skills.html, skills/*.html)."""
-from core import (esc, ico, B, CLIP, BLENDER, chapter_nav, page, page_head, clip_html)
+from core import (esc, ico, B, CLIP, BLENDER, page, page_head, clip_html)
 
 # ================================================================= STORY
 def build_story():
-    body = page_head("I", "Origin", "Every game starts with a <em>tutorial</em>. This is mine.",
-        "A log of what I can do, what I’m building and where I’m headed.", "flame")
+    body = page_head("Every game starts with a <em>tutorial</em>. This is mine.",
+        "A log of what I can do, what I’m building and where I’m headed.")
     facts = [("graduation-cap", "B.Tech CSE", "Tezpur University, Assam"), ("clapperboard", "Editor & animator", "Premiere · After Effects · Resolve"),
              ("box", "3D", "Blender"), ("gamepad-2", "Game dev", "Three.js · Unreal · Godot"), ("bot", "Robotics", "Python · C++ · Arduino")]
     fact_html = "".join(f'<li class="rv">{ico(i if i != "graduation-cap" else "award")}<b>{t}</b><span>{d}</span></li>' for i, t, d in facts)
@@ -51,7 +51,7 @@ def build_story():
     <li class="rv">{ico("shopping-bag")}<h3>Take on real clients</h3></li>
   </ul>
 </section>
-''' + chapter_nav("purpose.html", "")
+'''
     page("purpose.html", "Story", "Who THE AAMIR SHEIKH is, why this site exists and where he’s headed — Chapter I.", body)
 
 # ================================================================= STRUGGLES
@@ -73,12 +73,12 @@ def build_struggles():
   <div class="body"><p class="label">{ico(icon)} {name}</p><h2 class="mt-s">{h}</h2></div>
   <div class="camp"><p class="label">{ico("flame")} Base camp</p><p>{camp}</p></div>
 </article>'''
-    body = page_head("II", "A survivor is born", "Everyone shows the highlight reel. <em>Here’s the rest.</em>",
-        "What I’m fighting right now — and what I’m doing about it.", "mountain")
+    body = page_head("Everyone shows the highlight reel. <em>Here’s the rest.</em>",
+        "What I’m fighting right now — and what I’m doing about it.")
     body += f'<section class="wrap cv" style="padding-bottom:clamp(48px,8vw,120px)">{rows}</section>'
     body += '''<section class="wrap section">
   <p class="pull split-words">Every version of me that failed taught the <em>next one</em> something.</p>
-</section>''' + chapter_nav("struggles.html", "")
+</section>'''
     page("struggles.html", "Struggles", "The struggles behind the work — time, the learning curve, self-doubt — and how THE AAMIR SHEIKH fights each one. Chapter II.", body)
 
 # ================================================================= SKILLS
@@ -123,8 +123,9 @@ def build_skills():
   <p class="tools">{" · ".join(tools)}</p>
   <span class="go" aria-hidden="true">{ico("arrow-up-right")}</span>
 </a>'''
-    body = page_head("III", "Craft", "Tools change. <em>Taste</em> compounds.", "Filled notches = how much of my build each skill takes.", "layers")
-    body += f'''<section class="wrap cv" style="padding-bottom:clamp(48px,8vw,120px)"><div class="charms">{cards}</div></section>''' + chapter_nav("skills.html", "")
+    body = page_head("Tools change. <em>Taste</em> compounds.",
+        "Filled notches = how much of my build each skill takes.")
+    body += f'''<section class="wrap cv" style="padding-bottom:clamp(48px,8vw,120px)"><div class="charms">{cards}</div></section>'''
     page("skills.html", "Skills", "Skills of THE AAMIR SHEIKH: video editing, motion graphics, Blender 3D, graphic design, frontend, drawing, animation, game development and robotics. Chapter III.", body)
 
     for i, s in enumerate(SKILLS):
@@ -158,4 +159,7 @@ def build_skills():
   <li><a href="{nxt[0]}.html"><span class="num">{ico("arrow-right")}</span><span class="t">{nxt[1]}</span><span class="d">Next skill</span></a></li>
   <li><a href="{prev[0]}.html"><span class="num">←</span><span class="t">{prev[1]}</span><span class="d">Previous skill</span></a></li>
 </ul></section>'''
-        page(f"skills/{slug}.html", name, f"{name} — tools, tech and methods THE AAMIR SHEIKH uses.", body, current="skills.html", depth=1)
+        page(f"skills/{slug}.html", name, f"{name} — tools, tech and methods THE AAMIR SHEIKH uses.", body, current="skills.html")
+
+def build():
+    build_story(); build_struggles(); build_skills()

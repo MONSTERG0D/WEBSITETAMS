@@ -1,5 +1,5 @@
 """Contact: the order form in three steps, and the feedback form (order.html)."""
-from core import (CAT, CATD, esc, ico, M, CLIPS, CLIPS2, chapter_nav, page, page_head)
+from core import (CAT, CATD, esc, ico, M, CLIPS, CLIPS2, page, page_head)
 
 # ================================================================= ORDER + FEEDBACK
 def build_order():
@@ -21,7 +21,8 @@ def build_order():
   <button type="submit" class="btn" data-send="email">{ico("mail")} Send to Gmail</button>{acct_btn if kind == "order" else ""}
 </div>
 {"" if kind == "order" else status_p}'''
-    body = page_head("VII", "Order &amp; feedback", "Pick it. <em>Send it.</em>", "Tap what you want. It arrives on my WhatsApp and Gmail, neatly formatted.", "shopping-bag")
+    body = page_head("Pick it. <em>Send it.</em>",
+        "Tap what you want. It arrives on my WhatsApp and Gmail, neatly formatted.")
     body += f'''<section class="wrap" style="padding-bottom:clamp(48px,8vw,120px)">
   <div class="tabs" role="tablist" aria-label="Form type">
     <button role="tab" id="tab-order" aria-controls="p-order" aria-selected="true" type="button">{ico("shopping-bag")} Order</button>
@@ -78,5 +79,8 @@ def build_order():
   </form>
   <p class="mini muted mt-m">WhatsApp opens with your message ready — just press send. Gmail sends straight from this page.</p>
   <p class="mini muted">“Send to my account” saves the order to your account, so I can send you a price and a pay link.</p>
-</section>''' + chapter_nav("order.html", "")
+</section>'''
     page("order.html", "Order & Feedback", "Order video edits, motion graphics, 3D, design, web, games or robotics from THE AAMIR SHEIKH — or leave feedback. Sent to WhatsApp and Gmail.", body, scripts=("catalog.js", "shop.js", "order.js"))
+
+def build():
+    build_order()

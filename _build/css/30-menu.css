@@ -1,22 +1,20 @@
-/* The menu (Esc): a paper journal, after Sundown Trail. */
+/* The menu (the Menu button on phones, Esc everywhere): a paper journal, after Sundown Trail. */
 .pause { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; visibility: hidden; }
-.pause::before { content: ""; position: absolute; inset: 0; background: rgba(5, 5, 6, .78); opacity: 0; transition: opacity .35s; }
+.pause::before { content: ""; position: absolute; inset: 0; background: rgba(5, 6, 12, .8); opacity: 0; transition: opacity .35s; }
 .pause.open { visibility: visible; }
 .pause.open::before { opacity: 1; }
-.pause-card { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--panel); color: var(--fg); padding: clamp(24px, 5vw, 44px); border: 1px solid var(--rule); border-radius: var(--radius); transform: translateY(14px) rotate(-.6deg); opacity: 0; transition: transform .45s var(--ease), opacity .3s; box-shadow: var(--shadow); }
-[data-ui="noir"] .pause-card { border-radius: 24px; }
+.pause-card { position: relative; width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--panel); color: var(--fg); padding: clamp(20px, 5vw, 38px); border: 1px solid var(--rule); border-radius: var(--r-card); transform: translateY(14px) rotate(-.6deg); opacity: 0; transition: transform .45s var(--ease), opacity .3s; box-shadow: var(--shadow); }
 .pause.open .pause-card { transform: none; opacity: 1; }
-.pause-k { position: absolute; right: 16px; top: 10px; font-family: var(--f-mono); font-size: .75rem; letter-spacing: .3em; color: var(--accent); }
-.pause-card h2 { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; margin-bottom: 16px; }
+.pause-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.pause-card h2 { font-size: var(--fs-5); line-height: 1; }
 .pause-list li { border-bottom: 1px solid var(--rule); }
-.pause-list a, .pause-list button { display: flex; width: 100%; align-items: baseline; gap: 16px; padding: 11px 4px; font-size: clamp(1.15rem, 3.4vw, 1.4rem); line-height: 1.1; text-align: left; transition: padding .25s var(--ease), color .2s; }
-.pause-list .num { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; opacity: .55; width: 2.4em; flex: none; }
-.pause-list a:hover, .pause-list a:focus-visible, .pause-list button:hover, .pause-list button:focus-visible, .pause-list a[aria-current] { padding-left: 14px; color: var(--accent); }
-.pause-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
-
-/* pause menu: About's chapters sit right under it, always visible */
-.pause-list .pause-sub { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 12px calc(2.4em + 16px); }
-.pause-list .pause-sub li { border: 0; }
-.pause-list .pause-sub a { display: inline-flex; width: auto; align-items: center; gap: 8px; padding: 6px 12px; font-size: .95rem; border: 1px solid var(--rule); border-radius: 999px; }
-.pause-list .pause-sub .num { width: auto; }
-.pause-list .pause-sub a:hover, .pause-list .pause-sub a:focus-visible, .pause-list .pause-sub a[aria-current] { padding-left: 12px; color: var(--accent); border-color: var(--accent); }
+.pause-list a, .pause-list button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 8px 2px; font-size: var(--fs-4); line-height: 1.15; text-align: start; transition: padding .25s var(--ease), color .2s; }
+.pause-list a:hover, .pause-list a:focus-visible, .pause-list button:hover, .pause-list button:focus-visible, .pause-list a[aria-current] { padding-inline-start: 12px; color: var(--accent); }
+.pause-more { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 14px; font-size: var(--fs-2); color: var(--fg-2); }
+.pause-more a, .pause-more button { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; }
+.pause-more a:hover, .pause-more button:hover { color: var(--accent); }
+.pause-more .i { color: var(--accent); }
+.pause-go { margin-top: 18px; }
+.pause-go .btn { width: 100%; }
+.pause-foot { margin-top: 14px; font-size: var(--fs-1); color: var(--fg-2); }
+@media (hover: none) { .pause-foot { display: none; } }

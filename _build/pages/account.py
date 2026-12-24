@@ -12,7 +12,8 @@ G_LOGO = ('<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true" focusable=
 def build_account():
     """Sign in (Google or a code by email) and, once signed in, the visitor's own orders.
     The page is one shell with four views; its script (_build/js/account/) shows the right one after asking /api/auth/me."""
-    body = page_head("✦", "Account", "Your <em>account.</em>", "Sign in to order, and to see your orders in one place.", "user-round")
+    body = page_head("Your <em>account.</em>",
+        "Sign in to order, and to see your orders in one place.")
     body += f'''<section class="wrap acct" data-acct style="padding-bottom:clamp(48px,8vw,120px)">
   <noscript><p class="lead">Sign-in needs JavaScript.</p></noscript>
   <p class="form-status acct-status" role="status" aria-live="polite" data-acct-status></p>
@@ -108,3 +109,6 @@ def build_account():
   </div>
 </section>'''
     page("account.html", "Account", "Sign in to THE AAMIR SHEIKH to place orders and see them in one place.", body, current="account.html", noindex=True, scripts=("catalog.js", "qr.js", "shop.js", "account.js"))
+
+def build():
+    build_account()

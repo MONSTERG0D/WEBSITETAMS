@@ -1,7 +1,7 @@
 """Services: the price list, the order panel, and the price list written out as code (services.html, catalog.js twice).
 Prices are not here: they live in _build/catalog.py."""
 import os, json
-from core import (CAT, CATD, ROOT, esc, ico, page, page_head, epilogue)
+from core import (CAT, CATD, ROOT, esc, ico, page, page_head, closing)
 
 # ================================================================= SERVICES (v3.8: prices from _build/catalog.py)
 def inr(n):
@@ -92,7 +92,8 @@ def build_services():
     thtml = "".join(f'<li class="rv"><span class="tmg-x" data-no-i18n>{x}</span><h3>{t}</h3><p>{d}</p></li>' for t, x, d in timing)
     steps = [("message-circle", "Brief", "Goal, audience, deadline."), ("pen-tool", "Board", "References + direction."), ("zap", "Build", "Progress + 2 revisions."), ("send", "Deliver", "Final files + project files.")]
     shtml = "".join(f'<div class="rv"><span class="st-i">{ico(i)}</span><p class="label">Step {k+1}</p><h3>{t}</h3><p>{d}</p></div>' for k, (i, t, d) in enumerate(steps))
-    body = page_head("VI", "Side quests", "Side quests <em>welcome.</em>", "A few freelance projects alongside my studies.", "sparkles")
+    body = page_head("Side quests <em>welcome.</em>",
+        "A few freelance projects alongside my studies.")
     body += f'''<section class="wrap" style="padding-bottom:clamp(32px,5vw,72px)"><p class="mini muted svc-hint">{ico("mouse-pointer-click")} Tap a service to order it.</p><ul class="svcs">{cards}</ul></section>
 <section class="wrap section cv" style="padding-top:0">
   <div class="s-head"><p class="label">{ico("clock")} Timing</p><h2 class="h-l split-words">The deadline sets the price.</h2></div>
@@ -115,6 +116,9 @@ def build_services():
     <li class="rv">{ico("check")}<h3>Honest</h3><p>Clear timelines, clear limits.</p></li>
   </ul>
 </section>
-''' + epilogue("", "Let’s make something <em>worth watching</em>.")
+''' + closing("", "Let’s make something <em>worth watching</em>.")
     page("services.html", "Services", "Prices and ordering: video editing, motion graphics, Blender 3D, design, web, games, simulation and robotics by THE AAMIR SHEIKH. Chapter VI.", body,
          scripts=("catalog.js", "shop.js"), extra=order_sheet())
+
+def build():
+    build_services()

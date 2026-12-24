@@ -1,0 +1,12 @@
+/* The site's own copies of its fonts (assets/fonts/, SIL Open Font License, licences in assets/fonts/LICENSES.txt).
+   A browser fetches a font only when a page uses it, so Anton and Cinzel load in Riot only. The other alphabets
+   (Japanese, Russian, Arabic, Chinese, Korean) still come from Google Fonts when a visitor picks that language. */
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("../fonts/anton.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../fonts/caveat-var.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("../fonts/cinzel-var.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+/* the same shapes at the same size while the real ones load, so nothing jumps */
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"); size-adjust: 104%; ascent-override: 95%; descent-override: 28%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"); size-adjust: 92%; ascent-override: 108%; descent-override: 34%; line-gap-override: 0%; }

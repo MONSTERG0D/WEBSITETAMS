@@ -13,7 +13,8 @@ def build_credits():
     photos = json.load(open(os.path.join(ROOT, "_build", "photo_credits.json"))) if os.path.exists(os.path.join(ROOT, "_build", "photo_credits.json")) else {}
     mus = "".join(f'<li>{ico("disc-3")} <b>{a}</b> — <a class="link" href="{u}" target="_blank" rel="noopener">{esc(t)}</a> (Pixabay Content License)</li>' for a, t, u in CREDITS_MUSIC)
     ph = "".join(f'<li><a class="link" href="https://unsplash.com/photos/{v}" target="_blank" rel="noopener">{esc(k)}</a></li>' for k, v in photos.items())
-    body = page_head("✦", "Credits", "Thank <em>you.</em>", "Free, properly licensed resources used on this site.", "award")
+    body = page_head("Thank <em>you.</em>",
+        "Free, properly licensed resources used on this site.")
     body += f'''<section class="wrap" style="padding-bottom:clamp(48px,8vw,120px)">
   <div class="kit">
     <div><p class="label">{ico("headphones")} Music</p><ul class="credit-l">{mus}</ul></div>
@@ -84,10 +85,14 @@ def build_privacy():
         elif extra == "account":
             more = f'<p class="m-links"><a class="btn btn--small" href="account.html">{ico("user-round")} Your account</a></p>'
         secs += f'<section class="prv-s rv"><h2 class="prv-h">{ico(icon)} {esc(heading)}</h2><ul class="prv-l">{items}</ul>{more}</section>'
-    body = page_head("✦", "Privacy", "Your data, <em>plainly.</em>", "What this site keeps about you, why, and how to have it deleted.", "shield-check")
+    body = page_head("Your data, <em>plainly.</em>",
+        "What this site keeps about you, why, and how to have it deleted.")
     body += f'''<section class="wrap prv" style="padding-bottom:clamp(48px,8vw,120px)">
   {secs}
   <p class="mini muted prv-foot">Last updated: <time datetime="{PRIVACY_UPDATED[0]}" data-fmt-date data-no-i18n>{PRIVACY_UPDATED[1]}</time></p>
   <p class="mini muted">This page is translated from English. If a translation differs, the English text applies.</p>
 </section>'''
     page("privacy.html", "Privacy", "What theaamirsheikh.com keeps about you, why, and how to have it deleted.", body, current="privacy.html")
+
+def build():
+    build_credits(); build_privacy()

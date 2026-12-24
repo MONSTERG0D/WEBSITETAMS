@@ -7,7 +7,7 @@ function syncPanel() {
   var tk = $("[data-tracks]", panel); if (tk) tk.style.opacity = S.link ? .5 : 1;
   var f = function (n) { return $('input[name="' + n + '"]', panel); };
   f("link").checked = !!S.link; f("sfx").checked = !!S.sfx; f("amb").checked = !!S.amb; f("vol").value = S.vol;
-  f("motion").checked = S.motion === "reduce"; f("links").checked = !!S.links; if (f("idle")) f("idle").checked = S.idle !== false; if (f("intro")) f("intro").checked = S.intro !== false; if (f("auto")) f("auto").checked = !S.uiPicked;
+  f("motion").checked = S.motion === "reduce"; f("links").checked = !!S.links; if (f("idle")) f("idle").checked = S.idle !== false; if (f("intro")) f("intro").checked = S.intro !== false;
   f("bright").value = S.bright; $("#bright-v").textContent = S.bright + "%";
   f("text").value = S.text; $("#text-v").textContent = S.text + "%";
   $$('input[name="cvd"]', panel).forEach(function (i) { i.checked = i.value === (S.cvd || "none"); });
@@ -42,7 +42,6 @@ if (panel) {
     if (n === "lang") setLang(t.value);
     else if (n === "ui") setUI(t.value);
     else if (n === "track") setTrack(t.value);
-    else if (n === "auto") { S.uiPicked = !t.checked; save(); if (t.checked) setUI(timeUI(), false, true); syncPanel(); }
     else if (n === "link") { S.link = t.checked; if (S.link) S.track = S.ui; save(); syncPanel(); if (playing) playMusic(); announce(S.link ? T("Music now follows the interface") : T("Music and interface are now separate")); }
     else if (n === "sfx") { S.sfx = t.checked; save(); if (S.sfx) sfx("click"); }
     else if (n === "amb") { S.amb = t.checked; save(); if (S.amb) { unlock(); startAmb(); } else stopAmb(); }

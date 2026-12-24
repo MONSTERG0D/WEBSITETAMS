@@ -1,6 +1,6 @@
 """Home: the hero, the featured strip, the showreel and the chapter list (index.html)."""
 import os, re
-from core import (ROOT, BRAND, INSTAGRAM, esc, ico, CHAPTERS, M, SD, B, CLIP, play_attrs, page, epilogue,
+from core import (ROOT, BRAND, INSTAGRAM, esc, ico, M, SD, B, CLIP, play_attrs, page, closing,
                   video_tile_media, art_media)
 
 # ---------------------------------------------------------------- the hero
@@ -56,7 +56,6 @@ def build_home():
         c = CLIP[s]
         vids += f'<video muted playsinline loop preload="none" data-src="{M}{s}-loop.mp4" poster="{M}{s}.webp" data-ori="{c[4]}" data-title="{esc(c[1])}" data-kind="{esc(c[2])}" {play_attrs(s).replace("data-title=", "data-ptitle=")} aria-hidden="true"></video>'
         ticks += f'<button type="button" aria-label="Show {esc(c[1])}"></button>'
-    chapters = "".join(f'<li class="rv"><a href="{f}"><span class="num">{r}</span><span class="t">{ico(icon)} {t}</span><span class="d">{d}</span></a></li>' for f, l, r, t, d, icon in CHAPTERS)
     stats = [("film", "14", "films cut"), ("box", "5", "Blender studies"), ("bot", "3", "robots in progress"), ("gamepad-2", "1", "western you can play")]
     stat_html = "".join(f'<li class="rv"><span class="st-i">{ico(i)}</span><b data-count="{n}">{n}</b><span class="label">{t}</span></li>' for i, n, t in stats)
     # v3.11: who, what and where in one line, and three works that show it, right under the hero
@@ -104,11 +103,10 @@ def build_home():
   <p class="pull split-words">This site isn’t a résumé. It’s a <em>save file</em>.</p>
 </section>
 
-<section class="wrap section cv" style="padding-top:0">
-  <div class="s-head"><p class="label">{ico("layers")} (04) Chapters</p><h2 class="h-l split-words">Pick up where you left off.</h2></div>
-  <ul class="index-list">{chapters}</ul>
-</section>
-''' + epilogue("")
+''' + closing("")
     page("index.html", f"{BRAND} — motion designer, 3D artist, game developer, CS student",
          "THE AAMIR SHEIKH: motion graphics, video editing, Blender 3D, game development and robotics by a computer science student at Tezpur University.",
          body, current="index.html", home=True, scripts=("home.js",))
+
+def build():
+    build_home()

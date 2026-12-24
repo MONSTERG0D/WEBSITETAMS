@@ -12,8 +12,6 @@ EMAIL = "ak4418561@gmail.com"
 WHATSAPP = "918082285886"          # +91 80822 85886 (wa.me format, no +)
 GITHUB = "https://github.com/MONSTERG0D"
 INSTAGRAM = [("the_aamir_sheikh", "https://www.instagram.com/the_aamir_sheikh/"), ("stry.tas", "https://www.instagram.com/stry.tas/")]
-FONTS = ("https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Cinzel:wght@700"
-         "&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap")
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -27,30 +25,20 @@ def ico(name, cls=""):
         _ICONS[name] = raw.replace("<svg ", '<svg class="i ICLS" aria-hidden="true" focusable="false" ', 1)
     return _ICONS[name].replace("ICLS", cls)
 
-# ---------------------------------------------------------------- chapters / nav
-CHAPTERS = [
-    # file, nav label, roman, title, one-liner, icon
-    ("purpose.html", "Story", "I", "Story", "Who I am and why this exists.", "flame"),
-    ("struggles.html", "Struggles", "II", "Struggles", "The part of the run that usually gets cut.", "mountain"),
-    ("skills.html", "Skills", "III", "Skills", "The tools I carry.", "layers"),
-    ("projects.html", "Work", "IV", "Work", "Motion, 3D, games, robots, software.", "clapperboard"),
-    ("inspirations.html", "Inspirations", "V", "Inspirations", "Wolves, games, films and anime.", "heart"),
-    ("services.html", "Services", "VI", "Services", "What I can make for you.", "sparkles"),
-    ("order.html", "Order", "VII", "Order & Feedback", "Pick what you want. I get it on WhatsApp.", "shopping-bag"),
-]
-# v3.4 primary navigation: Home · Work · About · Services · Contact.
-# "About" groups the story chapters (with a sub-nav on those pages); "Contact" is the order page.
-PRIMARY = [("index.html", "Home"), ("projects.html", "Work"), ("purpose.html", "About"), ("services.html", "Services"), ("order.html", "Contact")]
-ABOUT = ["purpose.html", "struggles.html", "skills.html", "inspirations.html"]
+# ---------------------------------------------------------------- the menu
+PRIMARY = [("projects.html", "Work"), ("purpose.html", "About"), ("services.html", "Services"), ("contact.html", "Contact")]
+LANGS = [("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("ja", "日本語"), ("es", "Español"), ("ru", "Русский"), ("ar", "العربية"), ("zh", "中文"), ("ko", "한국어")]
 
 def primary_of(cur):
-    """Which primary nav item a page belongs to."""
-    if cur in ABOUT or cur.startswith("skills/"): return "purpose.html"
+    """The menu link a page belongs to."""
+    if cur.startswith("work/"): return "projects.html"
+    if cur in ("inspirations.html",): return "purpose.html"
+    if cur == "order.html": return "services.html"
     return cur
 
 def nav_current(f, cur):
     if f == cur: return ' aria-current="page"'
-    return ' aria-current="true"' if f == primary_of(cur) else ""
+    return ' aria-current="true"' if primary_of(cur) == f else ""
 
 # ---------------------------------------------------------------- media
 M = "assets/media/"
@@ -166,12 +154,6 @@ def art(name):
 
 # ---------------------------------------------------------------- head / shell
 # Runs before paint: restores interface, colour-vision mode, brightness and text size so nothing flashes.
-BOOT = ("<script>(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('tas')||'{}')}catch(e){}"
-        "var u=s.ui||'riot';if(!s.uiPicked){var h=new Date().getHours();u=h>=5&&h<12?'village':h>=12&&h<18?'riot':'noir'}d.setAttribute('data-ui',u);if(s.cvd)d.setAttribute('data-cvd',s.cvd);"
-        "if(s.motion)d.setAttribute('data-motion',s.motion);if(s.links)d.setAttribute('data-links','1');"
-        "var L=s.lang||'en';d.setAttribute('lang',L);d.setAttribute('data-lang',L);if(L==='ar')d.setAttribute('dir','rtl');"
-        "if(s.text)d.style.fontSize=s.text+'%';if(s.bright&&s.bright!=100)d.style.setProperty('--bright',s.bright/100)})()</script>")
-
 # v3.11: who this site belongs to, in the form search engines read (home page only). Facts from this file only.
 JSONLD = '<script type="application/ld+json">' + json.dumps({
     "@context": "https://schema.org",
@@ -189,9 +171,6 @@ JSONLD = '<script type="application/ld+json">' + json.dumps({
     ]}, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
 
 I18N_LANGS = ("de", "fr", "ja", "es", "ru", "ar", "zh", "ko")
-# Starts fetching the visitor's language file while the page is still being read; main.js runs once it is in.
-I18N_BOOT = ("(function(){var l=document.documentElement.getAttribute('data-lang'),v=window.TAS_I18V;if(!l||!v||!v[l])return;"
-             "var k=document.createElement('link');k.rel='preload';k.as='script';k.href=window.TAS_ROOT+'assets/js/i18n/'+l+'.js?v='+v[l];document.head.appendChild(k)})()")
 def i18n_versions():
     return json.dumps({c: ver(f"assets/js/i18n/{c}.js") for c in I18N_LANGS}, separators=(",", ":"))
 
@@ -205,68 +184,57 @@ def ver(rel):
         with open(os.path.join(ROOT, rel), "rb") as f: _VER[rel] = hashlib.sha256(f.read()).hexdigest()[:10]
     return _VER[rel]
 
-def head(title, desc, path, p, scripts=()):
+def head(title, desc, path, p, scripts=(), og=None):
     """scripts: the page's own files in assets/js/, in the order they need each other. main.js is on every page and comes first;
     the others wait for it (TAS.ready). What each folder in _build/js/ holds is in README.md."""
     url = SITE + "/" + ("" if path == "index.html" else path)
     full = title if title.startswith(BRAND) else f"{title} — {BRAND}"
     return f'''<!doctype html>
-<html lang="en" class="no-js" data-ui="riot">
+<html lang="en" class="no-js" data-ui="noir">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{BOOT}
+<script src="{p}assets/js/boot.js?v={ver("assets/js/boot.js")}" data-root="{p}"></script>
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#0e1424">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/assets/img/og.jpg">
+<meta property="og:image" content="{SITE}/{og or "assets/img/og.jpg"}">
 <meta name="twitter:card" content="summary_large_image">
 {JSONLD if path == "index.html" else ""}<link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="{p}assets/css/style.css?v={ver("assets/css/style.css")}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="{FONTS}" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{FONTS}"></noscript>
-<script>window.TAS_ROOT="{p}";window.TAS_I18V={i18n_versions()};</script>
-<script>{I18N_BOOT}</script>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/instrument-serif-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/space-grotesk-var.woff2" crossorigin>
 {"".join(f'<script src="{p}assets/js/{js}?v={ver("assets/js/" + js)}" defer></script>' + chr(10) for js in ("main.js", *scripts))}</head>
 '''
 
+def lang_menu():
+    rows = "".join(f'<li role="none"><button role="menuitemradio" aria-checked="{"true" if k == "en" else "false"}" data-set-lang="{k}" lang="{k}"{" dir=" + chr(34) + "rtl" + chr(34) if k == "ar" else ""} type="button">{n}</button></li>' for k, n in LANGS)
+    return f'''<div class="lang">
+        <button class="pill lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language: English">{ico("languages")}<span data-lang-code>EN</span></button>
+        <ul class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden>{rows}</ul>
+      </div>'''
+
 def header(current, p):
-    links = [f'<a href="{p}{f}"{nav_current(f, current)}>{label}</a>' for f, label in PRIMARY]
-    acct_cur = ' aria-current="page"' if current == "account.html" else ""
+    links = "".join(f'<a href="{p}{f}"{nav_current(f, current)}>{label}</a>' for f, label in PRIMARY)
+    start = ' aria-current="page"' if current == "order.html" else ""
     return f'''<a class="skip" href="#main">Skip to content</a>
 <div class="fx-tex" aria-hidden="true"></div>
 <header class="site-head">
   <div class="wrap">
     <a class="wordmark" href="{p}index.html" aria-label="{BRAND}, home"><span class="wm-the">THE</span> AAMIR SHEIKH</a>
-    <nav class="nav" aria-label="Primary">{"".join(links)}</nav>
+    <nav class="nav" aria-label="Primary">{links}</nav>
     <div class="head-r">
-      <div class="lang">
-        <button class="pill lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language: English">{ico("languages")}<span data-lang-code>EN</span></button>
-        <ul class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden>
-          <li role="none"><button role="menuitemradio" aria-checked="true" data-set-lang="en" lang="en" type="button">English</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="de" lang="de" type="button">Deutsch</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="fr" lang="fr" type="button">Français</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="ja" lang="ja" type="button">日本語</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="es" lang="es" type="button">Español</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="ru" lang="ru" type="button">Русский</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="ar" lang="ar" dir="rtl" type="button">العربية</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="zh" lang="zh" type="button">中文</button></li>
-          <li role="none"><button role="menuitemradio" aria-checked="false" data-set-lang="ko" lang="ko" type="button">한국어</button></li>
-        </ul>
-      </div>
-      <button class="pill icon-pill music-btn" type="button" data-music-toggle aria-pressed="false" aria-label="Play music">{ico("play", "i-play")}{ico("pause", "i-pause")}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <button class="pill icon-pill" type="button" data-panel-open aria-controls="panel" aria-expanded="false" aria-label="Open settings: interface, music, sound and accessibility">{ico("sliders-horizontal")}</button>
-      <a class="pill acct-btn" href="{p}account.html" data-acct-link{acct_cur}>{ico("user-round")}<span class="acct-t">Sign in</span></a>
-      <button class="pill menu-btn" type="button" aria-controls="pause" aria-expanded="false">{ico("menu")}<span class="menu-t">Menu</span> <kbd>Esc</kbd></button>
+      {lang_menu()}
+      <button class="pill icon-pill set-btn" type="button" data-panel-open aria-controls="panel" aria-expanded="false" aria-label="Settings">{ico("sliders-horizontal")}</button>
+      <a class="btn btn--solid" href="{p}order.html"{start}>Start a project</a>
+      <button class="pill icon-pill menu-btn" type="button" aria-controls="pause" aria-expanded="false" aria-label="Menu">{ico("menu")}</button>
     </div>
   </div>
 </header>
@@ -274,81 +242,80 @@ def header(current, p):
 
 UIS = [
     # key, interface name, music name, icon, swatches, blurb
-    ("riot", "Riot", "Electric Guitar", "guitar", ["#09090d", "#ff7a1a", "#ff2b45", "#f1ece2"], "Loud, slashed, gothic."),
     ("noir", "Noir", "Smooth Jazz", "coffee", ["#0e1424", "#d4a24c", "#9a2a3a", "#f3e9d2"], "Midnight, brass, slow."),
+    ("riot", "Riot", "Electric Guitar", "guitar", ["#09090d", "#ff7a1a", "#ff2b45", "#f1ece2"], "Loud, slashed, gothic."),
     ("village", "Village", "Ambient Village", "trees", ["#efe6d2", "#5b7b4a", "#c8643b", "#2b2a26"], "Paper, moss, morning."),
 ]
 
 def settings_panel():
-    ui_cards = "".join(f'''<label class="ui-card" data-ui-card="{k}"><input type="radio" name="ui" value="{k}"{" checked" if k == "riot" else ""}>
+    first = UIS[0][0]
+    ui_cards = "".join(f'''<label class="ui-card" data-ui-card="{k}"><input type="radio" name="ui" value="{k}"{" checked" if k == first else ""}>
 <span class="sw" aria-hidden="true">{"".join(f'<i style="background:{c}"></i>' for c in sw)}</span>
-<span class="ui-n">{ico(icon)} {n}</span><span class="ui-m">{ico("disc-3")} {mus}</span><span class="ui-b">{b}</span></label>''' for k, n, mus, icon, sw, b in UIS)
-    tracks = "".join(f'<label class="chip"><input type="radio" name="track" value="{k}"{" checked" if k == "riot" else ""}><span>{ico(icon)} {mus}</span></label>' for k, n, mus, icon, sw, b in UIS)
+<span class="ui-n">{n}</span><span class="ui-b">{b}</span></label>''' for k, n, mus, icon, sw, b in UIS)
+    tracks = "".join(f'<label class="chip"><input type="radio" name="track" value="{k}"{" checked" if k == first else ""}><span>{mus}</span></label>' for k, n, mus, icon, sw, b in UIS)
     cvd = [("none", "Default"), ("protan", "Protanopia (red-weak)"), ("deutan", "Deuteranopia (green-weak)"), ("tritan", "Tritanopia (blue-weak)"), ("mono", "Monochrome"), ("contrast", "High contrast")]
     cvd_html = "".join(f'<label class="chip"><input type="radio" name="cvd" value="{k}"{" checked" if k == "none" else ""}><span>{n}</span></label>' for k, n in cvd)
+    langs = "".join(f'<label class="chip"><input type="radio" name="lang" value="{k}"{" checked" if k == "en" else ""}><span lang="{k}">{n}</span></label>' for k, n in LANGS)
+    def tog(name, text, on=False):
+        return f'<label class="tog"><input type="checkbox" name="{name}"{" checked" if on else ""}><span class="tog-ui" aria-hidden="true"></span><span>{text}</span></label>'
     return f'''<div class="panel-wrap" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-h" aria-hidden="true">
   <div class="panel-card">
-    <div class="panel-top"><h2 id="panel-h">{ico("sliders-horizontal")} Settings</h2><button type="button" class="pill icon-pill" data-panel-close aria-label="Close settings">{ico("x")}</button></div>
+    <div class="panel-top"><h2 id="panel-h">Settings</h2><button type="button" class="pill icon-pill" data-panel-close aria-label="Close settings">{ico("x")}</button></div>
 
-    <section aria-labelledby="ps-lang"><h3 id="ps-lang" class="label">{ico("languages")} Language</h3>
-      <div class="chips" role="radiogroup" aria-label="Language">{"".join(f'<label class="chip"><input type="radio" name="lang" value="{k}"{" checked" if k == "en" else ""}><span lang="{k}">{n}</span></label>' for k, n in [("en", "English"), ("de", "Deutsch"), ("fr", "Français"), ("ja", "日本語"), ("es", "Español"), ("ru", "Русский"), ("ar", "العربية"), ("zh", "中文"), ("ko", "한국어")])}</div>
+    <section aria-labelledby="ps-lang"><h3 id="ps-lang">Language</h3>
+      <div class="chips" role="radiogroup" aria-label="Language">{langs}</div>
     </section>
 
-    <section aria-labelledby="ps-ui"><h3 id="ps-ui" class="label">{ico("palette")} Interface</h3>
+    <section aria-labelledby="ps-ui"><h3 id="ps-ui">Interface</h3>
       <div class="ui-cards" role="radiogroup" aria-label="Interface">{ui_cards}</div>
-      <label class="tog"><input type="checkbox" name="auto" checked><span class="tog-ui" aria-hidden="true"></span><span>Change with time of day (morning Village · afternoon Riot · night Noir)</span></label>
     </section>
 
-    <section aria-labelledby="ps-snd"><h3 id="ps-snd" class="label">{ico("headphones")} Music &amp; sound</h3>
-      <label class="tog"><input type="checkbox" name="link" checked><span class="tog-ui" aria-hidden="true"></span><span>Music follows the interface</span></label>
-      <div class="chips" role="radiogroup" aria-label="Music track" data-tracks>{tracks}</div>
+    <section aria-labelledby="ps-snd"><h3 id="ps-snd">Music &amp; sound</h3>
       <div class="row-ctl"><button type="button" class="btn btn--small" data-music-toggle aria-pressed="false">{ico("play", "i-play")}{ico("pause", "i-pause")}<span data-music-label>Play music</span></button>
         <label class="rng">{ico("volume-2")}<span class="sr">Music volume</span><input type="range" name="vol" min="0" max="100" value="55"></label></div>
-      <label class="tog"><input type="checkbox" name="sfx" checked><span class="tog-ui" aria-hidden="true"></span><span>Click &amp; menu sounds</span></label>
-      <label class="tog"><input type="checkbox" name="amb"><span class="tog-ui" aria-hidden="true"></span><span>Background ambience</span></label>
+      {tog("link", "Music follows the interface", True)}
+      <div class="chips" role="radiogroup" aria-label="Music track" data-tracks>{tracks}</div>
+      {tog("sfx", "Click &amp; menu sounds")}
+      {tog("amb", "Background ambience")}
     </section>
 
-    <section aria-labelledby="ps-a11y"><h3 id="ps-a11y" class="label">{ico("accessibility")} Accessibility</h3>
-      <p class="mini">Colour vision</p>
+    <section aria-labelledby="ps-a11y"><h3 id="ps-a11y">Accessibility</h3>
+      <label class="rng wide"><span>Text size</span><input type="range" name="text" min="85" max="150" step="5" value="100" aria-describedby="text-v"><output id="text-v">100%</output></label>
+      <label class="rng wide"><span>Brightness</span><input type="range" name="bright" min="50" max="130" value="100" aria-describedby="bright-v"><output id="bright-v">100%</output></label>
+      {tog("motion", "Reduce motion")}
+      {tog("links", "Underline all links")}
+      <p class="mini muted">Colour vision</p>
       <div class="chips" role="radiogroup" aria-label="Colour vision mode">{cvd_html}</div>
-      <label class="rng wide">{ico("sun-dim")}<span>Brightness</span><input type="range" name="bright" min="50" max="130" value="100" aria-describedby="bright-v"><output id="bright-v">100%</output></label>
-      <label class="rng wide">{ico("a-large-small")}<span>Text size</span><input type="range" name="text" min="85" max="150" step="5" value="100" aria-describedby="text-v"><output id="text-v">100%</output></label>
-      <label class="tog"><input type="checkbox" name="motion"><span class="tog-ui" aria-hidden="true"></span><span>Reduce motion</span></label>
-      <label class="tog"><input type="checkbox" name="links"><span class="tog-ui" aria-hidden="true"></span><span>Underline all links</span></label>
-      <label class="tog"><input type="checkbox" name="idle" checked><span class="tog-ui" aria-hidden="true"></span><span>Idle showreel (screensaver)</span></label>
-      <label class="tog"><input type="checkbox" name="intro" checked><span class="tog-ui" aria-hidden="true"></span><span>Play the intro (3 seconds)</span></label>
-      <div class="row-ctl"><button type="button" class="btn btn--small" data-read>{ico("speech")}<span data-read-label>Read this page aloud</span></button>
-        <button type="button" class="btn btn--small btn--ghost" data-reset>{ico("rotate-ccw")}Reset</button></div>
-      <p class="mini muted">Works with TalkBack, VoiceOver and NVDA. Shortcuts: <kbd>Esc</kbd> menu · <kbd>S</kbd> settings · <kbd>M</kbd> music.</p>
+      <div class="row-ctl"><button type="button" class="btn btn--small" data-read>{ico("speech")}<span data-read-label>Read this page aloud</span></button></div>
+    </section>
+
+    <section aria-labelledby="ps-fun"><h3 id="ps-fun">For fun</h3>
+      {tog("intro", "Play the intro (3 seconds)")}
+      {tog("idle", "Idle showreel (screensaver)")}
+      <div class="row-ctl"><button type="button" class="btn btn--small" data-reset>{ico("rotate-ccw")}Reset</button></div>
+      <p class="mini muted keys">Shortcuts: <kbd>Esc</kbd> menu · <kbd>S</kbd> settings · <kbd>M</kbd> music.</p>
     </section>
   </div>
 </div>'''
 
 def pause_menu(current, p):
-    items = ['<li><button type="button" data-resume><span class="num">▸</span>Resume</button></li>']
-    def sub_cur(f):
-        return ' aria-current="page"' if f == current or (f == "skills.html" and current.startswith("skills/")) else ""
-    for i, (f, label) in enumerate(PRIMARY):
-        sub = ""
-        if f == "purpose.html":   # About → its chapters: one level, always visible (no hidden fly-out)
-            sub = '<ul class="pause-sub">' + "".join(f'<li><a href="{p}{c[0]}"{sub_cur(c[0])}><span class="num">{c[2]}</span>{c[3]}</a></li>'
-                                                     for c in CHAPTERS if c[0] in ABOUT) + "</ul>"
-        items.append(f'<li><a href="{p}{f}"{nav_current(f, current) if f != "purpose.html" else (" aria-current=true" if primary_of(current) == f else "")}><span class="num">0{i + 1}</span>{label}</a>{sub}</li>')
-    items.append(f'<li><a href="{p}90-day-progress/"><span class="num">↗</span>90 Day Progress</a></li>')
-    items.append(f'<li><a href="{p}sundown-trail/"><span class="num">▶</span>Play Sundown Trail</a></li>')   # v3.12
-    items.append(f'<li><a href="{p}play.html"{" aria-current=page" if current == "play.html" else ""}><span class="num">✦</span>Lighthouse game</a></li>')
-    items.append(f'<li><a href="{p}account.html" data-acct-link{" aria-current=page" if current == "account.html" else ""}><span class="num">☺</span><span class="acct-t">Sign in</span></a></li>')
-    items.append('<li><button type="button" data-panel-open><span class="num">⚙</span>Settings</button></li>')
+    """The Esc menu, a nod to a paused game. On phones it is the site's menu."""
+    items = "".join(f'<li><a href="{p}{f}"{nav_current(f, current)}>{label}</a></li>' for f, label in [("index.html", "Home")] + PRIMARY)
     return f'''<div class="pause" id="pause" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
   <div class="pause-card">
-    <p class="pause-k" aria-hidden="true">PAUSED</p>
-    <h2>Paused</h2>
-    <ul class="pause-list">{"".join(items)}</ul>
-    <div class="pause-foot"><span>↑ ↓ Select</span><span>S Settings</span><span>Esc Resume</span></div>
+    <div class="pause-top"><h2>Paused</h2><button type="button" class="pill icon-pill" data-resume aria-label="Close the menu">{ico("x")}</button></div>
+    <ul class="pause-list">{items}</ul>
+    <p class="pause-go"><a class="btn btn--solid" href="{p}order.html">Start a project</a></p>
+    <div class="pause-more">
+      <a href="{p}sundown-trail/">{ico("gamepad-2")} Play Sundown Trail</a>
+      <button type="button" data-panel-open>{ico("sliders-horizontal")} Settings</button>
+      <button type="button" data-panel-open>{ico("languages")} Language</button>
+      <a href="{p}account.html" data-acct-link{" aria-current=page" if current == "account.html" else ""}>{ico("user-round")} <span class="acct-t">Sign in</span></a>
+    </div>
   </div>
 </div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video player" aria-hidden="true">
-  <div class="player-bar"><span class="label player-title"></span><span class="player-q label" aria-live="polite"></span><button class="pill player-close" type="button">{ico("x")} Close</button></div>
+  <div class="player-bar"><span class="player-title"></span><span class="player-q" aria-live="polite"></span><button class="pill player-close" type="button">{ico("x")} Close</button></div>
   <div class="player-stage"><video controls playsinline preload="none"></video></div>
 </div>
 <div class="sr" aria-live="polite" id="announce"></div>
@@ -371,41 +338,28 @@ def intro():
 </div>'''
 
 def footer(p):
-    pages = "".join(f'<li><a href="{p}{f}">{ico(icon)} {t}</a></li>' for f, l, r, t, d, icon in CHAPTERS)
+    pages = "".join(f'<li><a href="{p}{f}">{label}</a></li>' for f, label in PRIMARY)
+    play = "".join(f'<li><a href="{p}{f}">{t}</a></li>' for f, t in [
+        ("sundown-trail/", "Sundown Trail"), ("sundown-trail/download/", "Sundown Trail for Android"), ("play.html", "Lighthouse game"), ("90-day-progress/", "90 Day Progress")])
+    social = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank" data-no-i18n>@{h}</a></li>' for h, u in INSTAGRAM)
     return f'''<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
-      <div class="col big">
-        <p class="label">{BRAND}</p>
-        <p class="h-m mt-s">A living save file. Updated whenever I level up.</p>
-        <div class="foot-cta mt-s">
-          <a class="btn btn--solid" href="{p}order.html">{ico("shopping-bag")} Order</a>
-          <a class="btn" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">{ico("message-circle")} WhatsApp</a>
-          <a class="btn" href="mailto:{EMAIL}">{ico("mail")} Email</a>
-        </div>
+      <div class="foot-me">
+        <a class="wordmark" href="{p}index.html" aria-label="{BRAND}, home"><span class="wm-the">THE</span> AAMIR SHEIKH</a>
+        <p>Motion designer, 3D artist and game developer. Studying computer science at Tezpur University, Assam.</p>
       </div>
-      <div class="col"><p class="label">Chapters</p><ul class="mt-s foot-list">{pages}</ul></div>
-      <div class="col"><p class="label">Elsewhere</p><ul class="mt-s foot-list"><li><a href="{GITHUB}" rel="me noopener" target="_blank">{ico("code-xml")} GitHub</a></li>{"".join(f'<li><a href="{u}" rel="me noopener" target="_blank">{ico("instagram")} @{h}</a></li>' for h, u in INSTAGRAM)}<li><a href="{p}90-day-progress/">{ico("trophy")} 90 Day Progress</a></li><li><a href="{p}sundown-trail/">{ico("gamepad-2")} Play Sundown Trail</a></li><li><a href="{p}sundown-trail/download/">{ico("smartphone")} Sundown Trail for Android</a></li><li><a href="{p}play.html">{ico("lighthouse")} Lighthouse game</a></li><li><a href="{p}account.html" data-acct-link>{ico("user-round")} <span class="acct-t">Sign in</span></a></li><li><a href="{p}order.html#feedback">{ico("star")} Leave feedback</a></li><li><a href="{p}credits.html">{ico("award")} Credits</a></li><li><a href="{p}privacy.html">{ico("shield-check")} Privacy</a></li><li><button type="button" data-panel-open class="foot-btn">{ico("accessibility")} Accessibility</button></li></ul></div>
+      <nav aria-label="Pages"><h2>Pages</h2><ul class="foot-list">{pages}</ul></nav>
+      <nav aria-label="Games and apps"><h2>Games and apps</h2><ul class="foot-list">{play}</ul></nav>
+      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{social}<li><a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a></li><li><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:{EMAIL}" data-no-i18n>{EMAIL}</a></li></ul></nav>
     </div>
-    <div class="foot-base label">
+    <div class="foot-base">
       <span>© <span data-year>2026</span> {BRAND}</span>
-      <span>{ico("map-pin")} Tezpur, Assam · <span data-clock>IST</span></span>
-      <span>Run with the pack</span>
+      <span><a class="link" href="{p}account.html" data-acct-link><span class="acct-t">Sign in</span></a> · <a class="link" href="{p}privacy.html">Privacy</a> · <a class="link" href="{p}credits.html">Credits</a></span>
     </div>
-    <p class="giant" aria-hidden="true"><span>THE</span> AAMIR SHEIKH</p>
   </div>
 </footer>
 '''
-
-def chapter_nav(current, p):
-    files = [c[0] for c in CHAPTERS]
-    i = files.index(current)
-    nxt = CHAPTERS[(i + 1) % len(CHAPTERS)]
-    prev = CHAPTERS[i - 1]
-    return f'''<section class="wrap section--tight"><ul class="index-list">
-<li><a href="{p}{nxt[0]}"><span class="num">{nxt[2]}</span><span class="t">{ico(nxt[5])} Next: {nxt[3]}</span><span class="d">{nxt[4]}</span></a></li>
-<li><a href="{p}{prev[0]}"><span class="num">{prev[2]}</span><span class="t">{ico(prev[5])} Back: {prev[3]}</span><span class="d">{prev[4]}</span></a></li>
-</ul></section>'''
 
 def attract(p):
     items = [{"s": f"{p}{M}{c[0]}-loop.mp4", "t": c[1], "k": c[2], "o": c[4]} for c in CLIPS + CLIPS2]
@@ -416,48 +370,56 @@ def attract(p):
   <p class="at-hint label">Press any key or move to continue</p>
 </div>'''
 
-def about_nav(current, p):
-    """Secondary nav shown on the About pages (Story · Struggles · Skills · Inspirations)."""
-    def cur(f): return ' aria-current="page"' if f == current or (f == "skills.html" and current.startswith("skills/")) else ""
-    links = "".join(f'<a href="{p}{c[0]}"{cur(c[0])}>{ico(c[5])}<span>{c[3]}</span></a>' for c in CHAPTERS if c[0] in ABOUT)
-    return f'<nav class="subnav wrap" aria-label="About"><span class="label subnav-k">{ico("user-round")} About</span><div class="subnav-l">{links}</div></nav>\n'
+WRITTEN = []        # every page search engines may list, in the order it was built (for the sitemap)
 
-def page(path, title, desc, body, current=None, depth=0, home=False, noindex=False, scripts=(), extra=""):
-    p = "../" * depth
+def page(path, title, desc, body, current=None, home=False, noindex=False, scripts=(), extra="", og=None):
+    p = "../" * path.count("/")          # pages in a folder reach the site root with ../
     cls = ' class="home"' if home else ""
-    if primary_of(current or path) == "purpose.html": body = about_nav(current or path, p) + body
     # v3.11: the dialogs (menu, settings, screensaver, intro) come after the page, so the page's own h1 is the first
     # heading in the outline; they are fixed on screen and hidden until opened, so nothing moves visually.
-    doc = (head(title, desc, path, p, scripts) + f"<body{cls}>\n" + header(current or path, p)
+    doc = (head(title, desc, path, p, scripts, og) + f"<body{cls}>\n" + header(current or path, p)
            + f'<main id="main" tabindex="-1">\n{body}\n</main>\n' + footer(p) + pause_menu(current or path, p)
-           + settings_panel() + attract(p) + (intro() if home else "") + extra + "</body>\n</html>\n")
+           + settings_panel() + (attract(p) + intro() if home else "") + extra + "</body>\n</html>\n")
     doc = re.sub(r"</em>([.,?!])", r"\1</em>", doc)
+    if not noindex: WRITTEN.append(path)
     if noindex: doc = doc.replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
     out = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f: f.write(doc)
     print("wrote", path)
 
-def page_head(roman, chapter, h1, lead, icon="sparkles"):
+def page_head(h1, lead="", jump=()):
+    """The top of a page: a title, one line, and for long pages links to their parts: jump=[("films", "Films"), ...]."""
+    links = "".join(f'<a href="#{i}">{t}</a>' for i, t in jump)
     return f'''<section class="wrap page-head">
-  <span class="big-num" aria-hidden="true">{roman}</span>
-  <div class="chapter rv"><span class="roman">{ico(icon)}</span><span class="label">Chapter {roman} — {chapter}</span></div>
-  <h1 class="h-xl split-words slash-in">{h1}</h1>
-  <p class="lead muted rv rv-d2">{lead}</p>
-</section>'''
+  <h1 class="h-xl slash-in">{h1}</h1>{f"""
+  <p class="lead">{lead}</p>""" if lead else ""}{f"""
+  <nav class="jump" aria-label="On this page">{links}</nav>""" if links else ""}
+</section>
+'''
 
-def epilogue(p, heading="Got something <em>worth building</em>?"):
-    return f'''<section class="epilogue cv">
+def closing(p, heading="Got something <em>worth building</em>?"):
+    """The last band of a page: one question and how to answer it."""
+    return f'''<section class="closing cv">
   <div class="wrap section">
-    <div class="terminal rv"><span class="dim">&gt; INCOMING TRANSMISSION</span><br>&gt; PRIORITY ONE: SAY HELLO<span class="cursor"></span></div>
-    <h2 class="h-xl split-words mt-m" style="max-width:12em">{heading}</h2>
-    <div class="m-links mt-m rv">
-      <a class="btn btn--solid" href="{p}order.html">{ico("shopping-bag")} Place an order <span class="arr">→</span></a>
+    <h2 class="h-xl">{heading}</h2>
+    <div class="m-links">
+      <a class="btn btn--solid" href="{p}order.html">Start a project</a>
       <a class="btn" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">{ico("message-circle")} WhatsApp</a>
-      <a class="btn" href="mailto:{EMAIL}">{ico("mail")} {EMAIL}</a>
+      <a class="btn" href="{p}contact.html">Write to me</a>
     </div>
   </div>
 </section>'''
+
+def more(href, text):
+    """A link that leads on, with an arrow."""
+    return f'<a class="more" href="{href}">{text} {ico("arrow-right")}</a>'
+
+def picture(src, alt, w=1600, h=900, sizes="100vw", cls="", eager=False):
+    """A picture with a half-size copy for small screens: src "assets/img/3d/somna" has somna.webp and somna-sm.webp."""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    c = f' class="{cls}"' if cls else ""
+    return f'<img{c} src="{src}.webp" srcset="{src}-sm.webp {w // 2}w, {src}.webp {w}w" sizes="{sizes}" alt="{esc(alt)}" width="{w}" height="{h}" {load} decoding="async">'
 
 def video_tile_media(slug, p="", full=False):
     c = CLIP[slug]

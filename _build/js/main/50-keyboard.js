@@ -16,5 +16,5 @@ doc.addEventListener("keydown", function (e) {
   if ($(".osheet.open, .adm-drawer.open")) return;
   if (e.key === "s" || e.key === "S") { e.preventDefault(); panelOpen() ? closePanel() : openPanel(); }
   else if (e.key === "m" || e.key === "M") { unlock(); toggleMusic(); }
-  else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["riot", "noir", "village"][+e.key - 1]); }
+  else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["noir", "riot", "village"][+e.key - 1]); }
 });

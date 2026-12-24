@@ -1,5 +1,5 @@
 """Work: the mission list, the films, Sundown Trail and the other projects (projects.html)."""
-from core import (esc, ico, M, SD, B, CLIPS, CLIPS2, BLENDER, play_attrs, art, chapter_nav, page, page_head,
+from core import (esc, ico, M, SD, B, CLIPS, CLIPS2, BLENDER, play_attrs, art, page, page_head,
                   video_tile_media, clip_html)
 
 # Sundown Trail screenshots (v3.11): caption, alt text — what each capture shows
@@ -88,7 +88,8 @@ def build_work():
                       for k, cls, items in tl)
     # v3.11: the missions as a small terminal: type help, ls, open 2 … (_build/js/work/20-terminal.js); without JavaScript it is a plain list
     term_ls = "".join(f'<li><a href="{h}">{n}  {esc(t)}</a></li>' for n, t, ic, k, y, h, img in index_rows)
-    body = page_head("IV", "Missions", "The missions <em>log.</em>", "Hover to preview. Click to watch in full quality, with sound.", "clapperboard")
+    body = page_head("The missions <em>log.</em>",
+        "Hover to preview. Click to watch in full quality, with sound.")
     body += f'''<section class="wrap" style="padding-bottom:clamp(40px,6vw,80px)">
   <ul class="ptable">{ptable}</ul>
   <h2 class="label mtl-h">{ico("clock")} Mission timeline</h2>
@@ -120,5 +121,8 @@ def build_work():
     <form class="pterm-in" data-pterm-form hidden><label class="pterm-p" for="pterm-cmd">aamir@tas:~$</label><input id="pterm-cmd" name="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Terminal command" data-no-i18n></form>
   </section>
 </section>
-<div class="rank" aria-hidden="true"><b>D</b><span>Dull</span></div>''' + chapter_nav("projects.html", "")
+<div class="rank" aria-hidden="true"><b>D</b><span>Dull</span></div>'''
     page("projects.html", "Work", "Projects by THE AAMIR SHEIKH: a 2026 motion reel, Blender 3D studies, Sundown Trail, eYRC Echo Balancer, robotic arm software, SIH Smart Bin and 90 Day Progress. Chapter IV.", body, scripts=("work.js",))
+
+def build():
+    build_work()
