@@ -24,7 +24,7 @@
 .acct-list:empty { display: none; }
 .acct-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: var(--fs-2); }
 .acct-list li.has-link { display: block; padding: 0; }
-.acct-list .o-link { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; color: inherit; border-radius: inherit; transition: background .2s; }
+.acct-list .o-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; color: inherit; border-radius: inherit; transition: background .2s; }
 .acct-list .o-link:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .acct-list .o-link:hover .o-t { color: var(--accent); }
 .acct-list .o-ref { grid-column: 1 / -1; font-size: var(--fs-1); color: var(--fg-2); }
@@ -32,6 +32,8 @@
 .acct-list .o-d { color: var(--fg-2); }
 .acct-list .o-a { justify-self: end; font-weight: 600; }
 .acct-list .o-s { justify-self: end; white-space: nowrap; }
+@media (max-width: 360px) { .acct-list .o-link { grid-template-columns: minmax(0, 1fr); } .acct-list :is(.o-a, .o-s) { justify-self: start; } }
+@media (max-width: 480px) { [data-big] .acct-list .o-link { grid-template-columns: minmax(0, 1fr); } [data-big] .acct-list :is(.o-a, .o-s) { justify-self: start; } }
 .o-s { font-size: var(--fs-2); font-weight: 600; color: var(--accent); }
 .o-s[data-s="paid"], .o-s[data-s="delivered"] { color: var(--ok); }
 .o-s[data-s="cancelled"], .o-s[data-s="refunded"], .o-s[data-s="locked"] { color: var(--fg-2); font-weight: 500; }

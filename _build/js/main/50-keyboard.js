@@ -4,6 +4,7 @@ function introOpen() { return !!introBox && !introBox.hidden; }
 doc.addEventListener("keydown", function (e) {
   var tag = (doc.activeElement && doc.activeElement.tagName) || "";
   if (e.key === "Escape") {
+    e.preventDefault();      // or the browser would close the menu again that Esc has just opened (backCloses in 00-helpers.js)
     if (introOpen()) return emit("skip-intro");
     if (playerOpen()) return closePlayer();
     var sheetOpen = $(".osheet.open, .adm-drawer.open");

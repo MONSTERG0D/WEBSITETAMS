@@ -7,7 +7,7 @@
 .fld textarea { resize: vertical; }
 .fld ::placeholder { color: var(--fg-2); opacity: .8; }
 .fld :is(input, textarea, select):hover { border-color: color-mix(in srgb, var(--fg) 48%, transparent); }
-.fld :is(input, textarea, select):focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fld :is(input, textarea, select):focus { border-color: var(--accent); outline: 2px solid transparent; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .fld :is(input, textarea)[aria-invalid="true"] { border-color: var(--bad); }
 .fld-e { color: var(--bad); font-size: var(--fs-2); font-weight: 600; }
 @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }

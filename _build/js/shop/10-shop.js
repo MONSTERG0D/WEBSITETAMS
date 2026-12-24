@@ -74,18 +74,18 @@ TAS.ready(function () {
   }
   /* A slide-in panel (the same one as Settings) with focus kept inside, closed by Esc, the x or a tap outside. */
   function sheet(el) {
-    var last = null;
+    var last = null, letGo = null;
     function open() {
-      closePause(true); last = doc.activeElement;
+      closePause(true); if (!el.classList.contains("open")) { last = doc.activeElement; letGo = TAS.backCloses(close); }
       el.classList.add("open"); el.setAttribute("aria-hidden", "false"); root.style.overflow = "hidden"; sfx("open");
       setTimeout(function () { var c = $(".panel-top .icon-pill", el); if (c) c.focus(); }, 60);
     }
     function close() {
-      if (!el.classList.contains("open")) return;
+      if (!el.classList.contains("open")) return; letGo();
       el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); root.style.overflow = ""; sfx("close");
       if (last && last.focus && doc.contains(last)) last.focus();
     }
-    el.addEventListener("click", function (e) { if (e.target === el || e.target.closest("[data-os-close], [data-ad-close]")) close(); });
+    el.addEventListener("click", function (e) { if (e.target === el && e.detail < 2 || e.target.closest("[data-os-close], [data-ad-close]")) close(); });
     el.addEventListener("keydown", function (e) { trap($(".panel-card", el), e); });
     el.addEventListener("tas:close", close);
     return { open: open, close: close, isOpen: function () { return el.classList.contains("open"); } };

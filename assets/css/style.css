@@ -350,7 +350,7 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; text-tra
 .fld textarea { resize: vertical; }
 .fld ::placeholder { color: var(--fg-2); opacity: .8; }
 .fld :is(input, textarea, select):hover { border-color: color-mix(in srgb, var(--fg) 48%, transparent); }
-.fld :is(input, textarea, select):focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fld :is(input, textarea, select):focus { border-color: var(--accent); outline: 2px solid transparent; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .fld :is(input, textarea)[aria-invalid="true"] { border-color: var(--bad); }
 .fld-e { color: var(--bad); font-size: var(--fs-2); font-weight: 600; }
 @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
@@ -614,6 +614,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .row-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .rng { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 160px; }
 .rng.wide { width: 100%; }
+.rng input { flex: 1 1 60px; min-width: 0; }
 .rng span:not(.sr) { min-width: 6.5em; font-size: var(--fs-2); }
 .rng output { font-size: var(--fs-2); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: end; }
 input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
@@ -1542,7 +1543,7 @@ main:has(.ord) .page-head .lead { max-width: 60em; }
 .acct-list:empty { display: none; }
 .acct-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: var(--fs-2); }
 .acct-list li.has-link { display: block; padding: 0; }
-.acct-list .o-link { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; color: inherit; border-radius: inherit; transition: background .2s; }
+.acct-list .o-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; color: inherit; border-radius: inherit; transition: background .2s; }
 .acct-list .o-link:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .acct-list .o-link:hover .o-t { color: var(--accent); }
 .acct-list .o-ref { grid-column: 1 / -1; font-size: var(--fs-1); color: var(--fg-2); }
@@ -1550,6 +1551,8 @@ main:has(.ord) .page-head .lead { max-width: 60em; }
 .acct-list .o-d { color: var(--fg-2); }
 .acct-list .o-a { justify-self: end; font-weight: 600; }
 .acct-list .o-s { justify-self: end; white-space: nowrap; }
+@media (max-width: 360px) { .acct-list .o-link { grid-template-columns: minmax(0, 1fr); } .acct-list :is(.o-a, .o-s) { justify-self: start; } }
+@media (max-width: 480px) { [data-big] .acct-list .o-link { grid-template-columns: minmax(0, 1fr); } [data-big] .acct-list :is(.o-a, .o-s) { justify-self: start; } }
 .o-s { font-size: var(--fs-2); font-weight: 600; color: var(--accent); }
 .o-s[data-s="paid"], .o-s[data-s="delivered"] { color: var(--ok); }
 .o-s[data-s="cancelled"], .o-s[data-s="refunded"], .o-s[data-s="locked"] { color: var(--fg-2); font-weight: 500; }
@@ -1594,7 +1597,7 @@ main:has(.ord) .page-head .lead { max-width: 60em; }
 /* Admin (owner only): the lists, the messages, and the drawer for one order. */
 .adm { justify-items: stretch; }
 .adm .acct-card { justify-self: start; }
-.adm-in { display: grid; gap: 14px; min-width: 0; }
+.adm-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .adm-tabs { margin-bottom: 0; justify-self: start; flex-wrap: wrap; max-width: 100%; }
 .adm-n { font-size: var(--fs-1); font-weight: 700; min-width: 1.6em; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); text-align: center; }
 .adm-n:empty { display: none; }
@@ -1622,8 +1625,12 @@ main:has(.ord) .page-head .lead { max-width: 60em; }
   .adm-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .adm-t, .adm-t tbody, .adm-t tr, .adm-t td { display: block; width: 100%; }
   .adm-t tr { margin-bottom: 10px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
-  .adm-t td { display: grid; grid-template-columns: minmax(7.5em, 38%) 1fr; gap: 10px; padding: 6px 0; border: 0; }
+  .adm-t td { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; padding: 6px 0; border: 0; white-space: normal; }
   .adm-t td::before { content: attr(data-label); color: var(--fg-2); }
+  /* Arabic: the column name stays on the right, also beside an email address or an order number */
+  [dir="rtl"] .adm-t td:dir(ltr) { grid-template-columns: minmax(0, 1fr) minmax(0, 38%); text-align: right; }
+  [dir="rtl"] .adm-t td:dir(ltr)::before { order: 2; direction: rtl; }
+  [dir="rtl"] .adm-t td:dir(ltr) .adm-open { justify-self: end; }
 }
 
 /* ---------- Messages ---------- */

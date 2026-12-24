@@ -1,5 +1,5 @@
 /* The settings panel (S), and reading the page aloud. */
-var panel = $("#panel"), panelLast = null;
+var panel = $("#panel"), panelLast = null, panelBack = null;
 function syncPanel() {
   if (!panel) return;
   $$('input[name="ui"]', panel).forEach(function (i) { i.checked = i.value === S.ui; });
@@ -20,7 +20,7 @@ function trap(box, e) {
   if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
 }
 function openPanel() {
-  if (!panel) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true);
+  if (!panel || panelOpen()) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true); panelBack = backCloses(closePanel);
   panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; syncPanel(); sfx("open");
@@ -28,7 +28,7 @@ function openPanel() {
 }
 function panelOpen() { return !!panel && panel.classList.contains("open"); }
 function closePanel() {
-  if (!panelOpen()) return;
+  if (!panelOpen()) return; panelBack();
   panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
   root.style.overflow = ""; sfx("close"); if (panelLast && panelLast.focus) panelLast.focus();

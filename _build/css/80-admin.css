@@ -1,7 +1,7 @@
 /* Admin (owner only): the lists, the messages, and the drawer for one order. */
 .adm { justify-items: stretch; }
 .adm .acct-card { justify-self: start; }
-.adm-in { display: grid; gap: 14px; min-width: 0; }
+.adm-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .adm-tabs { margin-bottom: 0; justify-self: start; flex-wrap: wrap; max-width: 100%; }
 .adm-n { font-size: var(--fs-1); font-weight: 700; min-width: 1.6em; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, currentColor 16%, transparent); text-align: center; }
 .adm-n:empty { display: none; }
@@ -29,8 +29,12 @@
   .adm-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .adm-t, .adm-t tbody, .adm-t tr, .adm-t td { display: block; width: 100%; }
   .adm-t tr { margin-bottom: 10px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
-  .adm-t td { display: grid; grid-template-columns: minmax(7.5em, 38%) 1fr; gap: 10px; padding: 6px 0; border: 0; }
+  .adm-t td { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 10px; padding: 6px 0; border: 0; white-space: normal; }
   .adm-t td::before { content: attr(data-label); color: var(--fg-2); }
+  /* Arabic: the column name stays on the right, also beside an email address or an order number */
+  [dir="rtl"] .adm-t td:dir(ltr) { grid-template-columns: minmax(0, 1fr) minmax(0, 38%); text-align: right; }
+  [dir="rtl"] .adm-t td:dir(ltr)::before { order: 2; direction: rtl; }
+  [dir="rtl"] .adm-t td:dir(ltr) .adm-open { justify-self: end; }
 }
 
 /* ---------- Messages ---------- */

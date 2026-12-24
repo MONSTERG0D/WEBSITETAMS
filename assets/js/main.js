@@ -18,6 +18,13 @@ function $(s, c) { return (c || doc).querySelector(s); }
 function $$(s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); }
 function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
 function announce(t) { var a = $("#announce"); if (a) { a.textContent = ""; setTimeout(function () { a.textContent = t; }, 40); } }
+/* Android's Back closes what lies on top (film, picture, menu, settings, order panel) instead of leaving the page, where the browser
+   can do that. Call var letGo = backCloses(close) when something opens, and letGo() when it is closed in any other way. */
+function backCloses(close) {
+  var w = null; try { w = new window.CloseWatcher(); } catch (e) { return function () {}; }
+  w.onclose = function () { w = null; close(); };
+  return function () { if (w) { w.onclose = null; w.destroy(); w = null; } };
+}
 var WA = "918082285886", MAIL = "ak4418561@gmail.com";
 
 /* Messages between the parts and the page files: TAS.on("interface", fn).
@@ -270,7 +277,7 @@ function setUI(u, silent) {
 function setTrack(k) { S.track = k; save(); if (playing) playMusic(); announce(T("Music") + ": " + T(UI[k].music)); }
 
 /* The settings panel (S), and reading the page aloud. */
-var panel = $("#panel"), panelLast = null;
+var panel = $("#panel"), panelLast = null, panelBack = null;
 function syncPanel() {
   if (!panel) return;
   $$('input[name="ui"]', panel).forEach(function (i) { i.checked = i.value === S.ui; });
@@ -291,7 +298,7 @@ function trap(box, e) {
   if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
 }
 function openPanel() {
-  if (!panel) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true);
+  if (!panel || panelOpen()) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true); panelBack = backCloses(closePanel);
   panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; syncPanel(); sfx("open");
@@ -299,7 +306,7 @@ function openPanel() {
 }
 function panelOpen() { return !!panel && panel.classList.contains("open"); }
 function closePanel() {
-  if (!panelOpen()) return;
+  if (!panelOpen()) return; panelBack();
   panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
   root.style.overflow = ""; sfx("close"); if (panelLast && panelLast.focus) panelLast.focus();
@@ -356,9 +363,9 @@ $$("[data-read]").forEach(function (b) {
 });
 
 /* The menu (Esc, or the button in the header). */
-var pause = $("#pause"), lastFocus = null;
+var pause = $("#pause"), lastFocus = null, menuBack = null;
 function openPause() {
-  if (!pause) return; lastFocus = doc.activeElement;
+  if (!pause || menuOpen()) return; lastFocus = doc.activeElement; menuBack = backCloses(closePause);
   pause.classList.add("open"); pause.setAttribute("aria-hidden", "false");
   $$(".menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; sfx("open");
@@ -366,7 +373,7 @@ function openPause() {
 }
 function menuOpen() { return !!pause && pause.classList.contains("open"); }
 function closePause(silent) {
-  if (!menuOpen()) return;
+  if (!menuOpen()) return; menuBack();
   pause.classList.remove("open"); pause.setAttribute("aria-hidden", "true");
   $$(".menu-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
   root.style.overflow = ""; if (!silent) { sfx("close"); if (lastFocus) lastFocus.focus(); }
@@ -384,7 +391,7 @@ if (pause) {
 }
 
 /* The video player: HLS for the 4K originals, plain files for the rest. Any link or button with data-play opens it. */
-var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null, playerNo = 0;
+var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null, playerNo = 0, playerBack = null;
 function loadHlsJs(cb) {
   if (window.Hls) return cb();
   var s = doc.createElement("script"); s.src = ROOT + "assets/js/vendor/hls.light.min.js"; s.onload = function () { cb(); }; s.onerror = function () { cb(true); }; doc.head.appendChild(s);
@@ -392,7 +399,7 @@ function loadHlsJs(cb) {
 function openPlayer(t) {
   if (!player) return;
   var mp4 = t.getAttribute("data-play"), m3u8 = t.getAttribute("data-hls"), title = t.getAttribute("data-ptitle") || t.getAttribute("data-title"), ori = t.getAttribute("data-ori") || "h";
-  if (!playerOpen()) playerLast = doc.activeElement;
+  if (!playerOpen()) { playerLast = doc.activeElement; playerBack = backCloses(closePlayer); }
   var no = ++playerNo, stale = function () { return no !== playerNo; };      // closed, or another film was opened, while this one was still on its way
   if (hls) { hls.destroy(); hls = null; }
   player.classList.remove("v", "h"); player.classList.add(ori);
@@ -420,7 +427,7 @@ function openPlayer(t) {
 function playerOpen() { return !!player && player.classList.contains("open"); }
 function closePlayer() {
   if (!playerOpen()) return;
-  playerNo++; pv.onerror = null; pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
+  playerBack(); playerNo++; pv.onerror = null; pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
   player.classList.remove("open"); player.setAttribute("aria-hidden", "true"); root.style.overflow = "";
   duck(1, .8);
   sfx("close"); if (playerLast && playerLast.focus) playerLast.focus();
@@ -437,6 +444,7 @@ function introOpen() { return !!introBox && !introBox.hidden; }
 doc.addEventListener("keydown", function (e) {
   var tag = (doc.activeElement && doc.activeElement.tagName) || "";
   if (e.key === "Escape") {
+    e.preventDefault();      // or the browser would close the menu again that Esc has just opened (backCloses in 00-helpers.js)
     if (introOpen()) return emit("skip-intro");
     if (playerOpen()) return closePlayer();
     var sheetOpen = $(".osheet.open, .adm-drawer.open");
@@ -687,6 +695,7 @@ var names = {
   menuOpen: menuOpen, panelOpen: panelOpen, playerOpen: playerOpen, introOpen: introOpen,
   openPause: openPause, closePause: closePause, openPanel: openPanel, openPlayer: openPlayer,   // the menu, the settings panel, the player (openPlayer(element with data-play))
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
+  backCloses: backCloses,                      // Android's Back closes a layer: var letGo = backCloses(close) when it opens, letGo() when it closes
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
   wholeFilm: wholeFilm,                        // wholeFilm(video, address, then): fetches a film whole and hands it over from memory

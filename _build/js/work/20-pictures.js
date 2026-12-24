@@ -2,7 +2,7 @@
 TAS.ready(function () {
   var doc = TAS.doc, root = TAS.root, $ = TAS.$, $$ = TAS.$$, T = TAS.T, links = $$("a[data-zoom]");
   if (!links.length) return;
-  var box = null, img, cap, num, i = 0, last = null, down = null;
+  var box = null, img, cap, num, i = 0, last = null, down = null, letGo = null;
   function arrow(d) { return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   function build() {
     box = doc.createElement("div"); box.className = "lbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", T("Pictures"));
@@ -28,8 +28,8 @@ TAS.ready(function () {
     if (e.key === "Escape") close(); else if (e.key === fwd) go(1); else if (e.key === back) go(-1); else if (e.key === "Tab") TAS.trap(box, e);
     e.stopPropagation(); if (/^(Escape|Arrow)/.test(e.key)) e.preventDefault();
   }
-  function open(k) { if (!box) build(); last = links[k]; show(k); box.classList.add("open"); root.style.overflow = "hidden"; doc.addEventListener("keydown", keys, true); TAS.sfx("open"); setTimeout(function () { $(".lbox-x", box).focus(); }, 40); }
-  function close() { box.classList.remove("open"); root.style.overflow = ""; doc.removeEventListener("keydown", keys, true); TAS.sfx("close"); if (last) last.focus(); }
+  function open(k) { if (!box) build(); last = links[k]; show(k); letGo = TAS.backCloses(close); box.classList.add("open"); root.style.overflow = "hidden"; doc.addEventListener("keydown", keys, true); TAS.sfx("open"); setTimeout(function () { $(".lbox-x", box).focus(); }, 40); }
+  function close() { letGo(); box.classList.remove("open"); root.style.overflow = ""; doc.removeEventListener("keydown", keys, true); TAS.sfx("close"); if (last) last.focus(); }
   links.forEach(function (a, k) {
     a.setAttribute("aria-haspopup", "dialog");
     a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); open(k); });
