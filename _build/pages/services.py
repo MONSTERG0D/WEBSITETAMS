@@ -117,17 +117,17 @@ def media(pid):
 def package(p):
     pic, words, link = media(p["id"])
     iid = p["order"]; it = ITEMS[iid]
-    unit = f' <small>{esc(UNITS[str(it["unit"])])}</small>' if it["unit"] else ""
+    unit = f'<small>{esc(UNITS[str(it["unit"])])}</small>' if it["unit"] else ""
     lead = f' <a class="more" href="{link[0]}">{esc(link[1])} {ico("arrow-right")}</a>' if link else ""
     rows = "".join(line(i, styles=(k == 0)) for k, i in enumerate(p["items"]))
     return f'''<section class="wrap pkg pkg--{p["id"]}" id="{p["id"]}" aria-labelledby="h-{p["id"]}">
-  <figure class="pkg-m">{pic}<figcaption><span>{esc(words)}</span>{lead}</figcaption></figure>
   <div class="pkg-t">
     <h2 class="h-l" id="h-{p["id"]}">{esc(p["name"])}</h2>
     <p class="pkg-s">{esc(p["say"])}</p>
     <p class="pkg-b"><span class="pkg-p">{starts_at(iid)}{unit}</span><a class="btn btn--solid" {order_attrs(iid)}>Order this</a></p>
     <ul class="pl">{rows}</ul>
   </div>
+  <figure class="pkg-m">{pic}<figcaption><span>{esc(words)}</span>{lead}</figcaption></figure>
 </section>
 '''
 

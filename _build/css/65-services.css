@@ -4,14 +4,14 @@
 /* Big prices. The display fonts have no ₹, so the sign comes from the text font and not from whatever the computer has. */
 :root { --f-price: "Instrument Serif", "Space Grotesk", var(--f-display); }
 :root[data-ui="riot"] { --f-price: "Anton", "Space Grotesk", var(--f-display); }
-.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); letter-spacing: var(--d-track); }
+.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); font-weight: 300; letter-spacing: var(--d-track); }
 [data-ui="riot"] :is(.pkg-p, .os-total) { font-weight: 700; font-synthesis: none; }
 
 /* ---------- A package: its film or picture on one side, what it is and what it costs on the other ---------- */
 .pkgs { display: grid; gap: clamp(76px, 9.5vw, 148px); padding-bottom: clamp(64px, 8.5vw, 128px); }
-.pkg { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 6vw, 92px); align-items: center; }
-.pkg:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.pkg:nth-child(even) .pkg-m { order: 2; }
+.pkg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 6vw, 92px); align-items: center; }
+.pkg:nth-child(odd) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pkg:nth-child(odd) .pkg-m { order: -1; }
 .pkg-m { min-width: 0; }
 .pkg-m > img { width: 100%; border-radius: var(--r-img); background: var(--panel); }
 .pkg-m figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 44px; margin-top: 8px; font-size: var(--fs-2); color: var(--fg-2); }
@@ -39,7 +39,7 @@
 
 .pkg-s { margin-top: clamp(12px, 1.4vw, 18px); max-width: 34em; color: var(--fg-2); text-wrap: pretty; }
 .pkg-b { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: clamp(18px, 2vw, 26px); }
-.pkg-p { font-size: var(--fs-5); line-height: 1; color: var(--accent); }
+.pkg-p { display: grid; gap: 4px; font-size: var(--fs-5); line-height: 1; color: var(--accent); }
 .pkg-p small { font-family: var(--f-body); font-style: normal; font-weight: 400; font-size: var(--fs-2); letter-spacing: 0; color: var(--fg-2); }
 
 /* ---------- Price lines: a name, dots, a price, like a menu ---------- */
@@ -96,8 +96,11 @@
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1080px) { .terms { grid-template-columns: minmax(0, 1fr); } .pl-gs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-  .pkg, .pkg:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .pkg:nth-child(even) .pkg-m { order: 0; }
+  /* the name, then the picture, then the rest */
+  .pkg, .pkg:nth-child(odd) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pkg-t { display: contents; }
+  .pkg h2 { order: -2; margin-bottom: 16px; }
+  .pkg:nth-child(n) .pkg-m { order: -1; }
   .pkg--reels .arch { width: min(74%, 300px); }
   .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
