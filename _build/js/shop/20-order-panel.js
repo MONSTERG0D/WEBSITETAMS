@@ -1,8 +1,10 @@
-/* Services: the order panel. One panel, filled for the service that was pressed. */
+/* Services: the order panel. One panel, filled for the service that was pressed.
+   Signed in: it orders. Signed out: "Next" takes everything to the last step of the order form (name and number, no account),
+   or they sign in and come back to the open panel. */
 TAS.ready(function () {
   var doc = TAS.doc, $ = TAS.$, $$ = TAS.$$, S = TAS.S, T = TAS.T, ROOT = TAS.ROOT, ss = TAS.ss, sfx = TAS.sfx,
     signedInHint = TAS.signedInHint, CAT = TAS.shop.CAT, inr = TAS.shop.inr, inrRange = TAS.shop.inrRange, estText = TAS.shop.estText,
-    basePrice = TAS.shop.basePrice, groupName = TAS.shop.groupName, SHOP_ERR = TAS.shop.SHOP_ERR, shopError = TAS.shop.shopError,
+    basePrice = TAS.shop.basePrice, SHOP_ERR = TAS.shop.SHOP_ERR, shopError = TAS.shop.shopError,
     apiCall = TAS.shop.apiCall, sheet = TAS.shop.sheet;
 
   var el = $("[data-osheet]"); if (!el || !CAT) return;
@@ -20,7 +22,7 @@ TAS.ready(function () {
     if (it.tiers && c.tier) it.tiers.forEach(function (t) { if (t.id === c.tier) tier = t; });
     var lines = [];
     totalK.textContent = T("Price");
-    goT.textContent = T(signedInHint() ? "Send request" : "Sign in to send");
+    goT.textContent = T(signedInHint() ? "Send request" : "Next");
     if (q.error) {
       total.textContent = tier ? inrRange(tier.min, tier.max) : basePrice(it);
       lines.push(T(q.error === "tier" ? "Pick a style to see the price." : "Pick when you need it to see the price."));
@@ -43,7 +45,6 @@ TAS.ready(function () {
   function fill(id, draft) {
     var it = items[id]; cur = id; draft = draft || {};
     $("[data-os-name]", el).textContent = T(it.name);
-    $("[data-os-group]", el).textContent = groupName(it.g);
     var unitWord = it.unit ? " " + T(CAT.data.unitWords[String(it.unit)]) : "";
     $("[data-os-base]", el).textContent = basePrice(it) + unitWord;
     tierList.textContent = "";
@@ -66,20 +67,31 @@ TAS.ready(function () {
     refresh();
   }
   function openFor(id, draft) { if (!items[id]) return; fill(id, draft); sh.open(); }
-  $$("[data-order]").forEach(function (b) { b.addEventListener("click", function () { openFor(b.getAttribute("data-order")); }); });
+  $$("[data-order]").forEach(function (a) {
+    a.setAttribute("aria-haspopup", "dialog");
+    a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openFor(a.getAttribute("data-order")); });
+  });
+  $("[data-os-signin]", el).addEventListener("click", function () { toSignIn(); });
   form.addEventListener("change", refresh); form.addEventListener("input", function (e) { if (e.target.name === "brief" || e.target.name === "phone") e.target.removeAttribute("aria-invalid"); });
 
   function keep() { var c = choice(); ss("tas_os", JSON.stringify({ id: cur, tier: c.tier, units: c.units, timing: c.timing, brief: form.elements.brief.value, phone: form.elements.phone.value })); }
   function toSignIn() { keep(); location.href = ROOT + "account.html?next=" + encodeURIComponent("/services.html?order=" + cur); }
+  function toForm() {      // no account: the order form asks for a name and a number, and sends it (js/order/ reads this)
+    var c = choice();
+    ss("tas_of", JSON.stringify({ v: 4, svc: [cur], when: c.timing, contact: form.elements.phone.value.trim(), details: form.elements.brief.value.trim(), extra: { id: cur, tier: c.tier, units: c.units }, step: 3 }));
+    location.href = ROOT + "order.html";
+  }
   form.addEventListener("submit", function (e) {
     e.preventDefault(); if (busy) return;
     var it = items[cur], c = choice(), brief = form.elements.brief.value.trim();
     if (it.tiers && !c.tier) { note(T(SHOP_ERR.bad_tier), "err"); var t = $('input[name="tier"]', form); if (t) t.focus(); return; }
     if (!c.timing) { note(T(SHOP_ERR.bad_timing), "err"); $('input[name="timing"]', form).focus(); return; }
     if (brief.length < 8) { note(T(SHOP_ERR.brief_short), "err"); form.elements.brief.setAttribute("aria-invalid", "true"); form.elements.brief.focus(); return; }
-    if (!signedInHint()) return toSignIn();
+    if (!signedInHint()) return toForm();
+    var ph = form.elements.phone, num = TAS.shop.message.plainDigits(ph.value.trim());
+    if (num && !TAS.shop.message.isPhone(num)) { note(T(SHOP_ERR.bad_phone), "err"); ph.setAttribute("aria-invalid", "true"); ph.focus(); return; }
     busy = true; go.disabled = true; note(T("Sending…"));
-    apiCall("orders", { source: "service", service: cur, tier: c.tier, units: c.units, timing: c.timing, brief: brief, phone: form.elements.phone.value, lang: S.lang }).then(function (j) {
+    apiCall("orders", { source: "service", service: cur, tier: c.tier, units: c.units, timing: c.timing, brief: brief, phone: num, lang: S.lang }).then(function (j) {
       busy = false; go.disabled = false;
       if (!j.ok) {
         if (j.error && j.error.code === "signed_out") return toSignIn();
@@ -88,7 +100,7 @@ TAS.ready(function () {
         return;
       }
       var o = j.order;
-      $("[data-os-done-h]", el).textContent = T(o.instant ? "Order {ref} is in. ✅" : "Request {ref} is in. ✅").replace("{ref}", o.ref);
+      $("[data-os-done-h]", el).textContent = T(o.instant ? "Order {ref} is in." : "Request {ref} is in.").replace("{ref}", o.ref);
       $("[data-os-done-p]", el).textContent = T(o.instant ? "You can pay for it on your account page." : o.free ? "Your first thumbnail is free. I’ll check your brief and confirm by email." : "I’ll email you the price after reading your brief. It’s on your account page too.");
       $("[data-os-see]", el).href = ROOT + "account.html?order=" + encodeURIComponent(o.ref);
       form.hidden = true; done.hidden = false; sfx("switch");

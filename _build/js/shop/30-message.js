@@ -76,8 +76,8 @@ TAS.ready(function () {
     return script;
   }
   function human(host, onAsk) {
-    var id = null, token = "", drawn = null, wait = null, errors = 0;
-    function got(t) { token = t; errors = 0; if (wait) { var w = wait; wait = null; clearTimeout(w.timer); w.ok(t); } }
+    var id = null, token = "", drawn = null, wait = null, errors = 0, broken = false;
+    function got(t) { token = t; errors = 0; broken = false; if (wait) { var w = wait; wait = null; clearTimeout(w.timer); w.ok(t); } }
     function lost(why) { token = ""; if (wait) { var w = wait; wait = null; clearTimeout(w.timer); w.no(why); } }
     function draw() {
       if (!drawn) drawn = status().then(function (s) {
@@ -88,7 +88,7 @@ TAS.ready(function () {
             size: window.innerWidth < 350 ? "compact" : "flexible", appearance: "interaction-only", callback: got,
             "before-interactive-callback": function () { host.classList.add("ask"); if (wait) onAsk(); },
             "after-interactive-callback": function () { host.classList.remove("ask"); },
-            "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; if (++errors > 2) lost(); return true; }
+            "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; if (++errors > 2) { broken = true; lost(); } return true; }
           });
         });
       });
@@ -99,6 +99,7 @@ TAS.ready(function () {
       token: function () {     // the token, now or as soon as the check is through
         return draw().then(function () {
           if (token) return token;
+          if (broken) return Promise.reject();
           return new Promise(function (ok, no) { wait = { ok: ok, no: no, timer: setTimeout(function () { lost("late"); }, 60000) }; if (host.classList.contains("ask")) onAsk(); });
         });
       },
