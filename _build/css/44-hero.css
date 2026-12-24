@@ -119,6 +119,7 @@
 :root:is([data-motion="reduce"], [data-cvd="contrast"]) .ash { display: none; }
 @media (prefers-reduced-motion: reduce) { .ash { display: none !important; } }
 @media (max-width: 859px) { .halo { display: none !important; } }
+@media (max-width: 700px) { [data-ui="riot"] .hero::before { display: none; } }          /* the dots would run behind the small text */
 :root[data-cvd="contrast"] :is(.halo, .show-light, .hero::before) { display: none; }
 
 /* ---------- Village: she stands in the hills in the morning ---------- */

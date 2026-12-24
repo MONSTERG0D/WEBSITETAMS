@@ -779,6 +779,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 :root:is([data-motion="reduce"], [data-cvd="contrast"]) .ash { display: none; }
 @media (prefers-reduced-motion: reduce) { .ash { display: none !important; } }
 @media (max-width: 859px) { .halo { display: none !important; } }
+@media (max-width: 700px) { [data-ui="riot"] .hero::before { display: none; } }          /* the dots would run behind the small text */
 :root[data-cvd="contrast"] :is(.halo, .show-light, .hero::before) { display: none; }
 
 /* ---------- Village: she stands in the hills in the morning ---------- */
@@ -834,7 +835,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .film a { display: block; }
 .film .film-m { height: var(--fh); }
 .film-t { display: grid; margin-top: 12px; font-size: var(--fs-2); line-height: 1.4; }
-.film-t b { font-weight: 600; }
+.film-t b { font-weight: 600; white-space: nowrap; }
 .film-t b .i { width: .8em; height: .8em; margin-inline-start: .35em; vertical-align: -.02em; color: var(--accent); }
 .film-t span:not(.sr) { color: var(--fg-2); }
 .film a:hover b { color: var(--accent); }
@@ -855,7 +856,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .me-q { grid-column: 1 / span 10; font-family: var(--f-display); font-style: var(--d-style); font-weight: var(--d-weight); text-transform: var(--d-case); letter-spacing: var(--d-track); font-size: var(--fs-5); line-height: 1.12; text-wrap: balance; }
 .me-p { grid-column: 1 / span 3; aspect-ratio: 3 / 4; margin: 9px; }
 .me-t { grid-column: 7 / -1; display: grid; gap: 10px; justify-items: start; }
-.me-t p { max-width: 34em; color: var(--fg-2); }
+.me-t p { max-width: 34em; color: var(--fg-2); text-wrap: pretty; }
 
 /* ---------- Safed runs along the edge of the closing band, once each time it comes into view ---------- */
 .run { position: relative; z-index: 1; height: 0; overflow-x: clip; }
@@ -864,6 +865,12 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 [dir="rtl"] .run.go i { scale: none; animation-direction: normal, reverse; }
 @keyframes safedStep { to { background-position: 100% 0; } }
 @keyframes safedPass { from { left: 0; translate: -110% 0; } to { left: 100%; translate: 10% 0; } }
+
+/* ---------- Arabic: arrows turn round, the play mark never does; tall letters need more air ---------- */
+[dir="rtl"] .offer .i { transform: scaleX(-1); }
+[dir="rtl"] .offer a:hover .i, [dir="rtl"] .sel-i:hover .more .i { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .more .i.keep, [dir="rtl"] .sel-i:hover .more .i.keep { transform: none; }
+:root[lang="ar"] :is(.me-q, .of-n, .sel h3) { line-height: 1.4; }
 
 /* ---------- Tablets: the small columns get more room ---------- */
 @media (max-width: 900px) {

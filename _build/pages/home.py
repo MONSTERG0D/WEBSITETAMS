@@ -96,7 +96,7 @@ def selected():
           more("work/sundown-trail.html", "See the game"))}
     {work("sel-tall", film(f"{M}{ad}-loop.mp4", advert), film_name(ad),
           "A 47-second vertical ad in 4K, with words that stand in the room behind her.",
-          f'<a class="more" href="{M}{ad}.mp4" {play_attrs(ad)}>Watch with sound {ico("play")}</a>')}
+          f'<a class="more" href="{M}{ad}.mp4" {play_attrs(ad)}>Watch with sound {ico("play", "keep")}</a>')}
     {work("sel-a", film(f"{M}safed-swim.mp4", f'<img src="{M}safed-swim.webp" alt="Safed, a white fox with a grey scarf, swims through blue water" width="1280" height="720" loading="lazy" decoding="async">'), "FLOODGAME",
           "The game I’m building now: a drowned world, and Safed, a white fox who can turn into a wave.",
           more("work/floodgame.html", "Meet Safed"))}
