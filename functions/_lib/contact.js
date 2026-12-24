@@ -5,13 +5,14 @@
    database does not answer. Only when both fail is the visitor told so, and what they typed stays on their screen.
 
    The form is protected by Turnstile, by a hidden field that only bots fill in, and by limits per connection and per address.
-   The counters are rows in audit_log (entity_type 'contact') that hold scrambled keys, no address. They are deleted after two days. */
+   The counters are rows in audit_log (entity_type 'contact') that hold scrambled keys, no address. They are deleted after two days.
+   The same counters hold down the mails that customers set off (fromCustomer below). */
 import { HttpError } from "./http.js";
 import { hmacHex } from "./crypto.js";
 import { CATALOG } from "./catalog.js";
 import { cleanEmail, cleanLang, config, networkOf, now } from "./auth.js";
 import { catalogItem, itemName, timingName } from "./orders.js";
-import { mailsPerDay, notifyOwnerResult, FORM_SHARE } from "./mail.js";
+import { mailsPerDay, notifyOwnerResult, FORM_SHARE, OUTSIDE_SHARE } from "./mail.js";
 import { cleanLine, cleanList, cleanText, phoneNumber } from "./text.js";
 
 export const MESSAGE_MIN = 8, MESSAGE_MAX = 4000;
@@ -21,6 +22,7 @@ const LIMITS = {
   address: [[3, HOUR], [8, DAY]],           // messages from one email address or phone number
   keptPerDay: 400,                          // messages the database takes in a day, whoever sends them
   withoutDatabase: 20,                      // mails an hour while there is nothing to count in
+  mailsPerCustomer: 15,                     // mails about orders that one customer can set off in a day
 };
 
 /* ---------------------------------------------------------------- what may be sent */
@@ -183,18 +185,29 @@ function ownerMail(m, country) {
   };
 }
 
-/* Mails a message to the owner. Only a share of the day's mail goes to the form, so a flood of messages never
-   stops sign-in codes and receipts. Past it messages are only kept. */
+/* Mails a message to the owner. When the day's share is used up, messages are only kept. */
 export async function mailOwner(env, m, { country, origin }) {
   if (!config(env).mail) return false;
-  const t = now();
+  const { subject, lines } = ownerMail(m, country);
+  return (await fromAnyone(env, () => notifyOwnerResult(env, subject, lines, origin + "/admin.html?tab=messages", { replyTo: m.email }))).ok;
+}
+
+/* ---------------------------------------------------------------- the day's mail
+   Sends a mail that somebody outside set off, if their share of the day still has room for it (mail.js says why there are shares).
+   Answers { ok, status, error } like the mail helpers. A mail that failed is not counted. */
+async function withinShare(env, own, send) {
   let ids = [];
   try {
-    if (env.DB) ids = await countIf(env, [["mail", [[mailsPerDay(env, FORM_SHARE), DAY]]]], t);
-    if (!ids) return false;
+    if (env.DB) ids = await countIf(env, [own, ["outside", [[mailsPerDay(env, OUTSIDE_SHARE), DAY]]]], now());
   } catch (err) { ids = []; }               // no counting without a database: admit() has already held the number down
-  const { subject, lines } = ownerMail(m, country);
-  const r = await notifyOwnerResult(env, subject, lines, origin + "/admin.html?tab=messages", { replyTo: m.email });
+  if (!ids) return { ok: false, status: 0, error: "not sent: too many mails today" };
+  const r = await send();
   if (!r.ok) await forget(env, ids).catch(() => {});
-  return r.ok;
+  return r;
 }
+
+/* Needs no account: a message, a new sign-up. */
+export const fromAnyone = (env, send) => withinShare(env, ["mail", [[mailsPerDay(env, FORM_SHARE), DAY]]], send);
+
+/* Set off by a customer: a new order, a cancel, a UPI reference, a request to be deleted. All of it is in the admin page as well. */
+export const fromCustomer = (env, userId, send) => withinShare(env, ["customer:" + userId, [[LIMITS.mailsPerCustomer, DAY]]], send);

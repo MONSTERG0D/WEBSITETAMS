@@ -18,6 +18,7 @@ import {
 import { notifyOwnerResult } from "../_lib/mail.js";
 import { receivedMail, payMail, mailCustomer, safeMail } from "../_lib/ordermail.js";
 import { cleanLine, cleanList } from "../_lib/text.js";
+import { fromCustomer } from "../_lib/contact.js";
 
 const bad = (code, msg) => new HttpError(400, code, msg);
 
@@ -128,7 +129,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const toCustomer = safeMail(() => o.instant
       ? payMail(lang, { ref, title: o.title, amountMinor: o.amount * 100, currency, n: 1, total: 1, origin })
       : receivedMail(lang, { ref, title: o.title, free: o.info.free, origin }));
-    await logEmail(env, orderId, "customer", o.instant ? "pay" : "received", await mailCustomer(env, user.email, toCustomer));
+    await logEmail(env, orderId, "customer", o.instant ? "pay" : "received", await fromCustomer(env, user.id, () => mailCustomer(env, user.email, toCustomer)));
     const lines = safeMail(() => {
       const i = o.info;
       return [
@@ -143,7 +144,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         "", "Brief:", { typed: o.brief },
       ];
     }) || [`New order ${ref}`, "Open it in the admin page."];
-    await logEmail(env, orderId, "owner", "new_order", await notifyOwnerResult(env, `${o.instant ? "New order" : "New request"} ${ref}: ${o.title}`, lines, `${origin}/admin.html?order=${ref}`, { replyTo: user.email }));
+    await logEmail(env, orderId, "owner", "new_order", await fromCustomer(env, user.id, () => notifyOwnerResult(env, `${o.instant ? "New order" : "New request"} ${ref}: ${o.title}`, lines, `${origin}/admin.html?order=${ref}`, { replyTo: user.email })));
   })().catch((e) => console.error("order emails failed", e && e.stack));
   if (waitUntil) waitUntil(notices); else await notices;
 

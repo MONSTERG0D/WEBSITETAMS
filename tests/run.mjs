@@ -1013,6 +1013,56 @@ test("later mails are in the language of the order, and Reply reaches a person",
   eq(w.mailsTo(INBOX, /New request/)[0].reply_to, ["customer@example.com"], "the owner's Reply goes to the customer");
 });
 
+/* ================================================================ found by attacking it */
+about("attacks");
+
+test("sixty new accounts in a day do not use up the day's mail", async () => {
+  const w = await world();
+  for (let i = 0; i < 60; i++) await w.visitor().signIn(`p${i}@example.com`);
+  ok(w.mails.length <= 90, `sixty sign-ups set off ${w.mails.length} mails (the mail service gives 100 a day)`);
+  eq(w.mailsTo(INBOX, /New sign-up/).length, 30, "the owner hears about the first thirty, the rest are in Admin");
+});
+
+test("customers who order and cancel all day do not stop sign-in codes and receipts", async () => {
+  const w = await world(), own = await w.owner(), many = [];
+  for (let i = 0; i < 6; i++) many.push(await w.customer(`c${i}@example.com`));
+  w.mails.length = 0;
+  const refs = [];
+  for (const v of many) for (let i = 0; i < 6; i++) refs.push((await askFor(v)).json.order.ref);
+  for (const [i, v] of many.entries()) for (let k = 0; k < 5; k++) await v.post("/api/account/order", { ref: refs[i * 6 + k], action: "cancel" });
+  eq(refs.length, 36, "every order is taken");
+  ok(w.mails.length <= 40, `their orders set off ${w.mails.length} mails within an hour`);
+  const o = (await own.get("/api/admin/order?ref=" + refs[35])).json.order;
+  ok(o.history.some((h) => h.action === "order.email" && !h.data.ok && /too many mails/.test(h.data.error)), "the history of an order says that its mail was held back");
+  await w.visitor().signIn("new@example.com");
+  eq((await admin(own, refs[35], { action: "price", parts: [500] })).json.email.ok, true, "what the owner sends is never held back");
+});
+
+test("one customer sets off fifteen mails a day, and everybody else's still go out", async () => {
+  const w = await world(), a = await w.customer("a@example.com"), b = await w.customer("b@example.com");
+  w.mails.length = 0;
+  for (let h = 0; h < 4; h++) {
+    for (let i = 0; i < 5; i++) { const r = await askFor(a); if (r.status === 201) await a.post("/api/account/order", { ref: r.json.order.ref, action: "cancel" }); }
+    w.forward(HOUR + 1);
+  }
+  await a.post("/api/account/deletion", { action: "request" });
+  eq(w.mails.length, 15, "mails from twenty orders, twenty cancels and a request to be deleted");
+  const ref = (await placeLogo(b)).json.order.ref; await pay(b, ref, 1);
+  eq(w.mails.length, 18, "the next customer: ready to pay, new order, payment to check");
+  w.forward(DAY); w.mails.length = 0; await askFor(a);
+  eq(w.mails.length, 2, "the first customer, a day later");
+});
+
+test("a mail that failed does not count against the customer", async () => {
+  const w = await world(), v = await w.customer();
+  w.mailMode = { status: 422 };
+  for (let i = 0; i < 6; i++) await askFor(v);
+  w.forward(HOUR + 1); await askFor(v); await askFor(v);
+  w.mailMode = "ok"; w.mails.length = 0; w.forward(HOUR + 1);
+  await placeLogo(v);
+  eq(w.mails.length, 2, "once the mail works again");
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");

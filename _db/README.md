@@ -125,7 +125,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 - Shows users (name, email, how they signed in, status, order count, sign-up time, last login), orders and payments. There are no passwords to show; none exist.
 - Clicking an order number opens the order in a side panel: details, customer, brief, price and parts, status buttons, a private note and the history. A link in an order email opens it directly (`/admin.html?order=TAS-XXXXXX`).
 - Search covers email, name, order number, title, status and UPI reference. The CSV follows the search. A cell that a spreadsheet could run as a formula is prefixed with an apostrophe. Every export is written to `audit_log`.
-- On each new sign-up the owner gets an email at `NOTIFY_EMAIL` (default `ak4418561@gmail.com`). If that email fails, the visitor still signs in. Every new order is emailed too (step 4). 
+- On each new sign-up the owner gets an email at `NOTIFY_EMAIL` (default `ak4418561@gmail.com`). If that email fails, the visitor still signs in. Every new order is emailed too (step 4). On a day with a flood of either, the mails stop at their share ("The day's mail" below).
 
 ## Services, prices and orders (step 4)
 
@@ -137,6 +137,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 - Length-based services (YouTube video per minute, motion tracking per 10 seconds, explainer per 3 minutes, and the ranges per 10 seconds) multiply by the length the customer picks, up to 10 units. "Longer" becomes a request.
 - **Customer cancel:** possible while the order is `requested` or `pending` and nothing has been paid or submitted. The owner gets an email.
 - **Limits per account:** 6 orders an hour, 20 a day, 10 open requests at once.
+- **The day's mail** (100 on the free plan): 60 for sign-in codes, 40 for everything else that visitors and customers set off, of which messages and new accounts together at most 30 and one customer at most 15. Past that nothing is lost: the order, the message or the account is in Admin, and the history of an order says "not sent: too many mails today". What you send yourself (a price, a receipt) is never held back.
 - **Emails:** the customer gets "request received" or "ready to pay" in their language; the owner gets every new order (with a link that opens it in the admin page) and every customer cancel. The WhatsApp and Gmail buttons on the order form work exactly as before.
 - Every change is written to `audit_log` (`order.created`, `order.priced`, `order.part_opened`, `order.status`, `order.note`, `order.cancelled`).
 - The pay link opens the order on the account page (`/account.html?order=TAS-XXXXXX`), where the customer pays (step 5).
@@ -156,7 +157,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 ## The message form (version 4)
 
 - A message goes into the table `messages` and to you by mail; press Reply to answer. One of the two is enough, so it works before the migration, without the mail service and without the database. Only if both fail is the visitor told, and nothing they typed is lost.
-- **Against spam:** the human check, a hidden field only bots fill in (those go to the list as spam, without a mail), 5 messages an hour from one connection and 3 from one address. At most 30 mails a day come from the form; the rest wait in Admin → Messages.
+- **Against spam:** the human check, a hidden field only bots fill in (those go to the list as spam, without a mail), 5 messages an hour from one connection and 3 from one address. At most 30 mails a day come from the form and from new accounts together; the rest wait in Admin.
 - Kept for a year, spam for 30 days. Deleting a person's data deletes their messages too.
 
 ## Privacy and deleting data (step 6)
@@ -191,7 +192,7 @@ Entered by hand in Cloudflare (Settings → Variables and Secrets), for Producti
 | `EMAIL_API_KEY` | secret | step 2 | API key of the email service (Resend) that sends codes and notices. |
 | `ADMIN_EMAIL` | text | step 3 | The one address allowed into the admin page: the address you sign in with. |
 | `NOTIFY_EMAIL` | text | step 3 | Optional. Where sign-up and order notices go. Leave it out to use `ak4418561@gmail.com`. |
-| `MAIL_PER_DAY` | text | version 4 | Optional. How many mails a day the plan at Resend allows. Leave it out on the free plan (100). Codes get 60% of it, the message form 30%. |
+| `MAIL_PER_DAY` | text | version 4 | Optional. How many mails a day the plan at Resend allows. Leave it out on the free plan (100). Codes get 60% of it, everything else that visitors and customers set off 40%. |
 | `MAIL_FROM` | text | step 2 | The sender, for example `THE AAMIR SHEIKH <login@theaamirsheikh.com>`. The domain must be verified at the email service. |
 | `UPI_ID` | text | step 5 | The main UPI ID, used by the pay button and the QR code. |
 | `UPI_ID_BACKUP` | text | step 5 | Optional. Other UPI IDs for the same account, comma-separated, shown under "If the payment fails". |

@@ -7,6 +7,7 @@ import { HttpError, json, readJson } from "../../_lib/http.js";
 import { requireUser, requestMeta, now } from "../../_lib/auth.js";
 import { siteOrigin } from "../../_lib/orders.js";
 import { notifyOwnerResult } from "../../_lib/mail.js";
+import { fromCustomer } from "../../_lib/contact.js";
 
 const ASKS_PER_DAY = 3;      // asking, taking it back and asking again: each time the owner gets a mail
 
@@ -39,11 +40,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (await openRequest(env, user.id)) throw new HttpError(409, "already_requested", "You already asked.");
       throw new HttpError(429, "rate_limited", "Too many requests today.", { retry_after: 86400 });
     }
-    const notice = notifyOwnerResult(env, `Deletion request: ${user.email}`, [
+    const notice = fromCustomer(env, user.id, () => notifyOwnerResult(env, `Deletion request: ${user.email}`, [
       `${user.name || user.email} asked you to delete their data.`, "",
       "Email: " + user.email,
       "The privacy page promises it within 30 days. Open the Deletions tab in the admin page and press Delete data.",
-    ], `${siteOrigin(request)}/admin.html?tab=deletions`, { replyTo: user.email }).catch(() => {});
+    ], `${siteOrigin(request)}/admin.html?tab=deletions`, { replyTo: user.email })).catch(() => {});
     if (waitUntil) waitUntil(notice); else await notice;
     return json({ ok: true, request: { created_at: t } });
   }
