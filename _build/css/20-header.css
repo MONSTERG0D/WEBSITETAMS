@@ -6,7 +6,7 @@
 .wm-the { font-size: .62em; color: var(--accent); }
 [data-ui="village"] .wm-the { font-family: var(--f-hand); font-size: .9em; text-transform: lowercase; }
 .nav { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); margin-inline-start: auto; }
-.nav a { font-size: var(--fs-2); position: relative; color: var(--fg-2); transition: color .2s; padding: 11px 0; }
+.nav a { font-size: var(--fs-2); white-space: nowrap; position: relative; color: var(--fg-2); transition: color .2s; padding: 11px 0; }
 .nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 .nav a:hover, .nav a[aria-current] { color: var(--fg); }
 .nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
@@ -35,3 +35,13 @@
 @media (max-width: 480px) { .wordmark { font-size: 1.28rem; } .head-r { gap: 6px; } .head-r .btn { padding-inline: 14px; } }
 @media (max-width: 380px) { .head-r .btn { display: none; } }
 @media (max-width: 340px) { .wordmark { font-size: 1.12rem; } }
+
+/* ---------- Not enough room for the words: js/main/55-header.js measures and adds these one after the other ---------- */
+.site-head.snug .wrap { gap: 10px; }
+.site-head.snug .nav { gap: 14px; }
+.site-head.snug .wordmark { font-size: 1.12rem; }
+.site-head.snug .head-r { gap: 6px; }
+.site-head.snug .head-r .btn { padding-inline: 11px; font-size: var(--fs-1); }
+.site-head.slim :is(.nav, .lang, .set-btn), .site-head.bare .head-r .btn { display: none; }
+.site-head.slim .menu-btn { display: inline-flex; }
+.site-head.slim .head-r { margin-inline-start: auto; }

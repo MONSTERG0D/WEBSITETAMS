@@ -7,7 +7,8 @@ function applyVisual() {
   if (S.motion) root.setAttribute("data-motion", S.motion); else root.removeAttribute("data-motion");
   if (S.links) root.setAttribute("data-links", "1"); else root.removeAttribute("data-links");
   var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", S.cvd === "contrast" ? "#000000" : UI[S.ui].color);
-  drawings(); syncPanel();
+  root.toggleAttribute("data-big", +S.text >= 115);
+  drawings(); syncPanel(); fitHead();
 }
 /* The line drawings (robot, arm, bin) move by themselves and don't know "Reduce motion", so they are stopped and started here. */
 function drawings() {
