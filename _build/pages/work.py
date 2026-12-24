@@ -36,7 +36,7 @@ ALT = {
 
 # ================================================================= WORK
 def build_work():
-    c = {k: clip_html(CLIP[k], sizes="(max-width: 860px) 47vw, 400px") for k in ("money-follows", "liquid-death")}
+    c = {k: clip_html(CLIP[k], sizes="(max-width: 860px) 44vw, 342px", eager=True) for k in ("money-follows", "liquid-death")}      # on the first screen: not lazy
     c.update({k: clip_html(CLIP[k], sizes=HALF) for k in ("meant-to-be-felt", "design-is-a-game", "create-blue", "chalamet-edit")})
     early = "".join(clip_html(x, sizes=THIRD) for x in CLIPS2)
 

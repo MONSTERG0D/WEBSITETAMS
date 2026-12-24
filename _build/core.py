@@ -419,23 +419,35 @@ def more(href, text):
     """A link that leads on, with an arrow."""
     return f'<a class="more" href="{href}">{text} {ico("arrow-right")}</a>'
 
+def webp_width(path):
+    """How wide a .webp really is, read from its first bytes. A wrong number in srcset makes phones fetch the big picture for nothing."""
+    with open(os.path.join(ROOT, path), "rb") as f: b = f.read(30)
+    if b[12:16] == b"VP8X": return 1 + int.from_bytes(b[24:27], "little")
+    if b[12:16] == b"VP8L": return 1 + (int.from_bytes(b[21:25], "little") & 0x3FFF)
+    return int.from_bytes(b[26:28], "little") & 0x3FFF
+
+def srcset(src, sizes):
+    """The two sizes of a picture for the browser to choose from, or nothing when there is only one. src without .webp."""
+    f = src.replace("../", "")
+    if not os.path.exists(os.path.join(ROOT, f + "-sm.webp")): return ""
+    return f' srcset="{src}-sm.webp {webp_width(f + "-sm.webp")}w, {src}.webp {webp_width(f + ".webp")}w" sizes="{sizes}"'
+
 def picture(src, alt, w=1600, h=900, sizes="100vw", cls="", eager=False):
     """A picture with a half-size copy for small screens: src "assets/img/3d/somna" has somna.webp and somna-sm.webp."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     c = f' class="{cls}"' if cls else ""
-    return f'<img{c} src="{src}.webp" srcset="{src}-sm.webp {w // 2}w, {src}.webp {w}w" sizes="{sizes}" alt="{esc(alt)}" width="{w}" height="{h}" {load} decoding="async">'
+    return f'<img{c} src="{src}.webp"{srcset(src, sizes)} alt="{esc(alt)}" width="{w}" height="{h}" {load} decoding="async">'
 
-def video_tile_media(slug, p="", full=False, sizes="(max-width: 620px) 92vw, 640px"):
+def video_tile_media(slug, p="", full=False, sizes="(max-width: 620px) 92vw, 640px", eager=False):
     """A film's still picture with its short silent loop on top. The loop plays under the pointer, or in view on touch screens."""
     w, h = (1080, 1920) if CLIP[slug][4] == "v" else (1920, 1080)
-    src, sm = p + M + slug, M + slug + "-sm.webp"
-    small = f' srcset="{p}{sm} {540 if h > w else 800}w, {src}.webp {w}w" sizes="{sizes}"' if os.path.exists(os.path.join(ROOT, sm)) else ""
-    return f'''<div class="tile-media" data-preview><img src="{src}.webp"{small} alt="" loading="lazy" decoding="async" width="{w}" height="{h}"><video muted loop playsinline preload="none" data-src="{src}-loop.mp4" aria-hidden="true" tabindex="-1"></video></div>'''
+    src, small = p + M + slug, srcset(p + M + slug, sizes)
+    return f'''<div class="tile-media" data-preview><img src="{src}.webp"{small} alt="" {'fetchpriority="high"' if eager else 'loading="lazy"'} decoding="async" width="{w}" height="{h}"><video muted loop playsinline preload="none" data-src="{src}-loop.mp4" aria-hidden="true" tabindex="-1"></video></div>'''
 
-def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px"):
+def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px", eager=False):
     """A film tile: press it and the film opens in the player. Below it the name, a few words, and a quiet way to order one like it."""
     slug, title, kind, year, ori, hls = c
-    return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a></div></div>'''
+    return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes, eager=eager)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a></div></div>'''
 
 def art_media(name, mode=""):
     """One of the line drawings, without the tiny words inside it: at the size of a card nobody can read them."""

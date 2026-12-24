@@ -1,7 +1,7 @@
 """Services: five packages with a film or picture each, everything else with its price, the order panel (services.html),
 and the price list written out as code (catalog.js twice). Prices are not here: they live in _build/catalog.py."""
 import os, json
-from core import (CATD, M, SD, ROOT, CLIP, esc, ico, play_attrs, picture, page, page_head, closing)
+from core import (CATD, M, SD, ROOT, CLIP, esc, ico, play_attrs, picture, srcset, page, page_head, closing)
 
 ITEMS = CATD["items"]
 UNITS = CATD["unitWords"]
@@ -90,24 +90,24 @@ def line(iid, styles=False):
     return out + "</li>"
 
 # ================================================================= THE FILM OR PICTURE OF EACH PACKAGE
-def loop(src, poster, w, h, cls=""):
+def loop(src, poster, w, h, cls="", sizes="(max-width: 860px) 100vw, 55vw", eager=False):
     """A silent loop that runs while it is on screen (_build/js/shop/40-loops.js). Before that, and with reduced motion, its poster shows."""
     c = f" {cls}" if cls else ""
-    return (f'<span class="pkg-f{c}" data-loop><img src="{poster}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">'
+    return (f'<span class="pkg-f{c}" data-loop><img src="{poster}"{srcset(poster[:-5], sizes)} alt="" width="{w}" height="{h}" {'fetchpriority="high"' if eager else 'loading="lazy"'} decoding="async">'
             f'<video muted loop playsinline preload="none" data-src="{src}" width="{w}" height="{h}" aria-hidden="true" tabindex="-1"></video></span>')
 
-def film(slug, words, cls=""):
+def film(slug, words, cls="", **k):
     """One of his films: the loop on the page, and the whole film in the player."""
     c, v = CLIP[slug], CLIP[slug][4] == "v"
     w, h = (1080, 1920) if v else (1920, 1080)
-    return (f'<a class="pkg-play" href="{M}{slug}.mp4" {play_attrs(slug)} aria-label="{esc(words)}: {esc(c[1])}">{loop(f"{M}{slug}-loop.mp4", f"{M}{slug}.webp", w, h, cls)}'
+    return (f'<a class="pkg-play" href="{M}{slug}.mp4" {play_attrs(slug)} aria-label="{esc(words)}: {esc(c[1])}">{loop(f"{M}{slug}-loop.mp4", f"{M}{slug}.webp", w, h, cls, **k)}'
             f'<span class="pkg-go">{ico("play")}<span>{esc(words)}</span></span></a>')
 
 def media(pid):
     if pid == "reels":
-        return f'<div class="arch">{film("money-follows", "Watch with sound")}</div>', "“Money Follows”, a vertical ad.", ""
+        return f'<div class="arch">{film("money-follows", "Watch with sound", sizes="(max-width: 860px) 300px, 366px", eager=True)}</div>', "“Money Follows”, a vertical ad.", ""
     if pid == "youtube":
-        return film("coca-cola-doc", "Watch the film", "pkg-f--bars"), "A practice piece, remade after MagnatesMedia. Not a job for the brand.", ""
+        return film("coca-cola-doc", "Watch the film", "pkg-f--bars", sizes="(max-width: 860px) 112vw, 68vw"), "A practice piece, remade after MagnatesMedia. Not a job for the brand.", ""
     if pid == "three-d":
         return loop(f"{M}turn-engine.mp4", f"{M}turn-engine.webp", 960, 720), "A steam engine from my game, modelled in Blender.", ("work/3d.html", "See more models")
     if pid == "websites":
