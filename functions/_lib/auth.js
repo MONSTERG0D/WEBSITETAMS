@@ -25,9 +25,9 @@ export const OWNER_IDLE_SECONDS = 12 * HOUR; // and after twelve hours without u
 export const CODE_SECONDS = 10 * 60;
 export const CODE_MAX_TRIES = 5;
 
-/* Rate limits: [how many, in how many seconds]. Counted from login_events, per email address and per connection. */
+/* Rate limits: [how many, in how many seconds], per inbox and per connection. */
 export const LIMITS = {
-  resendWait: 60,                         // seconds between two codes for the same address
+  resendWait: 60,                         // seconds between two codes for the same inbox
   codesPerEmail: [3, 15 * 60],            // 3 codes per 15 minutes
   codesPerEmailDay: [8, DAY],             // 8 codes per day
   codesPerIp: [10, HOUR],                 // 10 codes per hour from one connection
@@ -131,18 +131,34 @@ export async function refuseTooManyFailures(env, meta) {
 
 /* ---------------------------------------------------------------- codes by email */
 const CODE_RULES = [
-  ["email", [1, LIMITS.resendWait]], ["email", LIMITS.codesPerEmail], ["email", LIMITS.codesPerEmailDay],
+  ["inbox", [1, LIMITS.resendWait]], ["inbox", LIMITS.codesPerEmail], ["inbox", LIMITS.codesPerEmailDay],
   ["ip_hash", LIMITS.codesPerIp], ["ip_hash", LIMITS.codesPerIpDay],
 ];
+
+/* The inbox an address leads to. What stands after a + never matters, and Gmail does not look at dots, so all spellings of an
+   address share its limits: nobody can fill a stranger's inbox by writing it a little differently each time. */
+export function inboxOf(email) {
+  const at = email.indexOf("@"), name = email.slice(0, at).split("+")[0], host = email.slice(at);
+  return host === "@gmail.com" || host === "@googlemail.com" ? name.replaceAll(".", "") + "@gmail.com" : name + host;
+}
+/* The same, worked out by the database for the addresses of the codes it holds. */
+const NAME = "substr(email, 1, instr(replace(email, '+', '@'), '@') - 1)", HOST = "substr(email, instr(email, '@'))";
+const INBOX = `CASE WHEN ${HOST} IN ('@gmail.com', '@googlemail.com') THEN replace(${NAME}, '.', '') || '@gmail.com' ELSE ${NAME} || ${HOST} END`;
+
+/* The codes that count for a rule. Both take the key and the moment since when. A code's row is there for a day after it expired. */
+const SENT = {
+  inbox: `FROM login_codes WHERE ${INBOX} = ? AND expires_at > ? + ${CODE_SECONDS}`,
+  ip_hash: "FROM login_events WHERE ip_hash = ? AND event = 'code_sent' AND created_at > ?",
+};
 
 /* Makes a new code, if every limit allows one at this very moment, and retires the older codes of that address.
    Answers { id, eventId, code }, or null when a limit is reached. `perDay` is the most codes the whole site may mail in a day. */
 export async function newCode(env, meta, { email, userId, silent, perDay }) {
   const t = now(), id = crypto.randomUUID(), code = randomDigits(6);
-  const key = { email, ip_hash: meta.ipHash }, args = [], rules = [];
-  for (const [column, [max, seconds]] of CODE_RULES) {
-    rules.push(`(SELECT COUNT(*) FROM login_events WHERE ${column} = ? AND event = 'code_sent' AND created_at > ?) < ?`);
-    args.push(key[column], t - seconds, max);
+  const key = { inbox: inboxOf(email), ip_hash: meta.ipHash }, args = [], rules = [];
+  for (const [by, [max, seconds]] of CODE_RULES) {
+    rules.push(`(SELECT COUNT(*) ${SENT[by]}) < ?`);
+    args.push(key[by], t - seconds, max);
   }
   rules.push("(SELECT COUNT(*) FROM login_codes WHERE expires_at > ?) < ?");
   args.push(t + CODE_SECONDS - DAY, perDay);
@@ -170,10 +186,10 @@ export async function dropCode(env, made) {
 /* Seconds until the next code may be asked for: when the oldest one that still counts falls out of its window.
    An hour when none of these limits is the reason (the site has sent all the codes it may send today). */
 export async function codeWait(env, meta, email) {
-  const t = now(), key = { email, ip_hash: meta.ipHash };
-  const rows = await env.DB.batch(CODE_RULES.map(([column, [max, seconds]]) =>
-    env.DB.prepare(`SELECT created_at + ? - ? AS wait FROM login_events WHERE ${column} = ? AND event = 'code_sent' AND created_at > ? ORDER BY created_at DESC LIMIT 1 OFFSET ?`)
-      .bind(seconds, t, key[column], t - seconds, max - 1)));
+  const t = now(), key = { inbox: inboxOf(email), ip_hash: meta.ipHash };
+  const rows = await env.DB.batch(CODE_RULES.map(([by, [max, seconds]]) =>
+    env.DB.prepare(`SELECT created_at + ? - ? AS wait ${SENT[by]} ORDER BY created_at DESC LIMIT 1 OFFSET ?`)
+      .bind(seconds, t, key[by], t - seconds, max - 1)));
   return Math.max(0, ...rows.map((r) => (r.results[0] ? r.results[0].wait : 0))) || HOUR;
 }
 

@@ -89,7 +89,7 @@ const post = (path, body, cookie = "", ip = "10.0.0." + (++guest % 250)) => run(
 /* Goes through the real sign-in: asks for a code, reads it from the mail, types it in. Answers the cookies. */
 async function signIn(email) {
   const before = quiet; quiet = true;
-  db.raw.prepare("DELETE FROM login_events WHERE email = ?").run(email);              // no waiting between two codes here
+  for (const t of ["login_events", "login_codes"]) db.raw.prepare(`DELETE FROM ${t} WHERE email = ?`).run(email);              // no waiting between two codes here
   await post("auth/email/start", { email, turnstile: "local" });
   const code = [...mails].reverse().find((m) => m.to[0] === email && /^\d{6} /.test(m.subject)).subject.slice(0, 6);
   const res = await post("auth/email/verify", { email, code });

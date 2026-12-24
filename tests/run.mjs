@@ -1063,6 +1063,19 @@ test("a mail that failed does not count against the customer", async () => {
   eq(w.mails.length, 2, "once the mail works again");
 });
 
+test("one inbox gets eight codes a day, however its address is spelled", async () => {
+  const w = await world(), ask = async (email) => (await w.visitor().post("/api/auth/email/start", { email, turnstile: w.human() })).status;
+  const spelled = (i) => ["stranger", "s.tranger", "str.anger", "s.t.r.a.n.g.e.r"][i % 4] + (i % 3 ? "+" + i : "") + (i % 5 ? "@gmail.com" : "@googlemail.com");
+  eq((await all(8, (i) => ask(spelled(i)))).filter((s) => s === 200).length, 1, "eight spellings at the same instant");
+  let sent = 1;
+  for (let i = 8; i < 60; i++) { w.forward(400); if (await ask(spelled(i)) === 200) sent++; }
+  eq(sent, 8, "codes in six hours for one Gmail inbox");
+  eq([await ask("a.b@example.com"), await ask("ab@example.com"), await ask("stranger2@gmail.com")], [200, 200, 200], "outside Gmail a dot makes another person, and other people are not held up");
+  eq([await ask("ab+x@example.com"), await ask("ab@example.com")], [429, 429], "a + never does");
+  const soon = await w.visitor().post("/api/auth/email/start", { email: "ab+y@example.com", turnstile: w.human() });
+  ok(soon.json.retry_after > 0 && soon.json.retry_after <= 60, "and it says how long to wait: " + soon.json.retry_after);
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
