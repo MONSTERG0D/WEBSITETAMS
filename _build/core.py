@@ -12,6 +12,9 @@ EMAIL = "ak4418561@gmail.com"
 WHATSAPP = "918082285886"          # +91 80822 85886 (wa.me format, no +)
 GITHUB = "https://github.com/MONSTERG0D"
 INSTAGRAM = [("the_aamir_sheikh", "https://www.instagram.com/the_aamir_sheikh/"), ("stry.tas", "https://www.instagram.com/stry.tas/")]
+# Empty until there is one. Fill it in, run the build, and it shows in the footer, on About and on Contact.
+LINKEDIN = ""                      # the full address: "https://www.linkedin.com/in/..."
+CV = ""                            # the file, put in assets/ first: "assets/aamir-sheikh-cv.pdf"
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -165,7 +168,7 @@ JSONLD = '<script type="application/ld+json">' + json.dumps({
          "affiliation": {"@type": "CollegeOrUniversity", "name": "Tezpur University"},
          "address": {"@type": "PostalAddress", "addressLocality": "Tezpur", "addressRegion": "Assam", "addressCountry": "IN"},
          "knowsAbout": ["Motion design", "Video editing", "Colour grading", "3D modelling", "Blender", "Game development", "Robotics", "Web development"],
-         "sameAs": [GITHUB] + [u for _, u in INSTAGRAM]},
+         "sameAs": [GITHUB, *(u for _, u in INSTAGRAM), *([LINKEDIN] if LINKEDIN else [])]},
         {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "url": SITE + "/", "publisher": {"@id": SITE + "/#person"},
          "inLanguage": ["en", "de", "fr", "ja", "es", "ru", "ar", "zh", "ko"]},
     ]}, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
@@ -341,11 +344,19 @@ def intro():
   </div>
 </div>'''
 
+def find_me(p, contact=True):
+    """Where to find him, as list items: Instagram, GitHub, LinkedIn and the CV when there are any, WhatsApp and email."""
+    out = [f'<a href="{u}" rel="me noopener" target="_blank" data-no-i18n dir="ltr">@{h}</a>' for h, u in INSTAGRAM]
+    out.append(f'<a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a>')
+    if LINKEDIN: out.append(f'<a href="{LINKEDIN}" rel="me noopener" target="_blank">LinkedIn</a>')
+    if CV: out.append(f'<a href="{p}{CV}" target="_blank">CV (PDF)</a>')
+    if contact: out += [f'<a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>', f'<a href="mailto:{EMAIL}" data-no-i18n dir="ltr">{EMAIL}</a>']
+    return "".join(f"<li>{a}</li>" for a in out)
+
 def footer(p):
     pages = "".join(f'<li><a href="{p}{f}">{label}</a></li>' for f, label in PRIMARY)
     play = "".join(f'<li><a href="{p}{f}">{t}</a></li>' for f, t in [
         ("sundown-trail/", "Sundown Trail"), ("sundown-trail/download/", "Sundown Trail for Android"), ("play.html", "Lighthouse game"), ("90-day-progress/", "90 Day Progress")])
-    social = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank" data-no-i18n dir="ltr">@{h}</a></li>' for h, u in INSTAGRAM)
     return f'''<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -355,7 +366,7 @@ def footer(p):
       </div>
       <nav aria-label="Pages"><h2>Pages</h2><ul class="foot-list">{pages}</ul></nav>
       <nav aria-label="Games and apps"><h2>Games and apps</h2><ul class="foot-list">{play}</ul></nav>
-      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{social}<li><a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a></li><li><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:{EMAIL}" data-no-i18n dir="ltr">{EMAIL}</a></li></ul></nav>
+      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{find_me(p)}</ul></nav>
     </div>
     <div class="foot-base">
       <span>© <span data-year>2026</span> {BRAND}</span>
