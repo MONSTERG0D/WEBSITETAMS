@@ -29,14 +29,34 @@ export function redirect(location, setCookies = []) {
   return res;
 }
 
+/* The body as text, read piece by piece. The moment there is more than `maxBytes`, reading stops:
+   nobody can make the server hold a huge upload in memory. */
+async function readText(request, maxBytes) {
+  const tooBig = () => new HttpError(413, "bad_request", "Too much data.");
+  if (Number(request.headers.get("Content-Length")) > maxBytes) throw tooBig();
+  if (!request.body) return "";
+  const reader = request.body.getReader(), parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) { reader.cancel().catch(() => {}); throw tooBig(); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { all.set(p, at); at += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
 /* Reads a small JSON object from the request body. Insisting on a JSON content type also
    means a plain HTML form on another website can never post to these routes. */
-export async function readJson(request, maxBytes = 4096) {
+export async function readJson(request, maxBytes = 8192) {
   if (!/^application\/json\b/i.test(request.headers.get("Content-Type") || "")) {
     throw new HttpError(415, "bad_request", "Send JSON.");
   }
-  const text = await request.text();
-  if (text.length > maxBytes) throw new HttpError(413, "bad_request", "Too much data.");
+  const text = await readText(request, maxBytes);
   let data = null;
   try { data = JSON.parse(text); } catch (e) { data = null; }
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "bad_request", "Bad JSON.");
@@ -44,7 +64,7 @@ export async function readJson(request, maxBytes = 4096) {
 }
 
 export function cookies(request) {
-  const out = {};
+  const out = Object.create(null);
   for (const part of (request.headers.get("Cookie") || "").split(";")) {
     const i = part.indexOf("=");
     if (i < 1) continue;

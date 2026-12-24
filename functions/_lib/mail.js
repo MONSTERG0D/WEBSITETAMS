@@ -1,26 +1,45 @@
 /* Outgoing email. One small function talks to the email service (Resend), so changing
-   service later means changing only sendMail(). The API key lives in Cloudflare as EMAIL_API_KEY. */
+   service later means changing only sendMailResult(). The API key lives in Cloudflare as EMAIL_API_KEY. */
+import { cleanEmail } from "./auth.js";
+import { cleanLine, cleanText, escHtml } from "./text.js";
+
+const BRAND = "THE AAMIR SHEIKH";
+
+/* The address already printed on the site. Notices go to it unless NOTIFY_EMAIL names another one,
+   and customers who press Reply on an order mail reach it. */
+export const PUBLIC_EMAIL = "ak4418561@gmail.com";
+
+/* The mail service allows a number of mails a day (100 on the free plan). Sign-in codes and the message form are the two
+   things a stranger can set off, so each gets only a share of the day. What is left always goes to orders and receipts.
+   MAIL_PER_DAY in Cloudflare raises the number after an upgrade. */
+export const CODE_SHARE = 0.6, FORM_SHARE = 0.3;
+export const mailsPerDay = (env, share) => Math.floor((Number(env.MAIL_PER_DAY) > 0 ? Number(env.MAIL_PER_DAY) : 100) * share);
 
 /* Sends one email and says what happened: { ok, status, error }. A refusal for too many requests
-   (Resend allows about 2 a second) or a fault on their side is tried once more after a short wait.
-   The reason for any failure also goes to the Cloudflare log. */
-export async function sendMailResult(env, { to, subject, text, html }) {
+   (Resend allows about 2 a second) or a fault on their side is tried once more after a short wait. An empty quota is not.
+   The reason for any failure also goes to the Cloudflare log.
+   Whatever the caller passes, the subject is one line, and an odd Reply-To is left out. */
+export async function sendMailResult(env, { to, subject, text, html, replyTo }) {
+  const mail = { from: env.MAIL_FROM, to: [to], subject: cleanLine(subject, 250), text, html }, reply = cleanEmail(replyTo);
+  if (reply) mail.reply_to = [reply];
+  const key = crypto.randomUUID();                       // the second try carries the same key, so the mail can't arrive twice
   let last = { ok: false, status: 0, error: "not sent" };
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 1200));
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: "Bearer " + env.EMAIL_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, html }),
+        headers: { Authorization: "Bearer " + env.EMAIL_API_KEY, "Content-Type": "application/json", "Idempotency-Key": key },
+        body: JSON.stringify(mail),
+        signal: AbortSignal.timeout(10000),
       });
       if (res.ok) return { ok: true, status: res.status, error: null };
       const body = (await res.text()).slice(0, 400);
-      let msg = body;
-      try { const j = JSON.parse(body); msg = j.message || j.error || body; } catch (e) {}
-      console.error("email service said", res.status, body);
+      let name = "", msg = body;
+      try { const j = JSON.parse(body); name = String(j.name || ""); msg = j.message || j.error || body; } catch (e) {}
+      console.error("email service said", res.status, name, String(msg).slice(0, 200));
       last = { ok: false, status: res.status, error: String(msg).slice(0, 200) };
-      if (res.status !== 429 && res.status < 500) break;
+      if ((res.status !== 429 && res.status < 500) || /quota/i.test(name + " " + msg)) break;
     } catch (err) {
       console.error("email service unreachable", err && err.message);
       last = { ok: false, status: 0, error: "email service unreachable" };
@@ -33,21 +52,36 @@ export async function sendMail(env, mail) {
   return (await sendMailResult(env, mail)).ok;
 }
 
-/* A short plain note to the site owner (new sign-up, new order). Goes to NOTIFY_EMAIL, or the
+/* A short plain note to the site owner (new sign-up, new order, a message). Goes to NOTIFY_EMAIL, or the
    address already printed on the site. `link` opens the admin page on the site that sent the notice
-   (the preview or the live domain). Never throws: a notice that fails must not break a sign-in or an order. */
-const OWNER_DEFAULT = "ak4418561@gmail.com";
-const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+   (the preview or the live domain). `replyTo` is where Reply goes: the person the note is about.
+   Never throws: a notice that fails must not break a sign-in or an order.
 
-export async function notifyOwner(env, subject, lines, link) {
-  return (await notifyOwnerResult(env, subject, lines, link)).ok;
+   A line is plain text on one line. What a stranger typed at length goes in as { typed: "..." }: it is set apart and every
+   line of it starts with ">", so a brief can never pass for a line of the note itself ("Admin page: https://..."). */
+export async function notifyOwner(env, subject, lines, link, more) {
+  return (await notifyOwnerResult(env, subject, lines, link, more)).ok;
 }
 
-export async function notifyOwnerResult(env, subject, lines, link = "https://theaamirsheikh.com/admin.html") {
+export async function notifyOwnerResult(env, subject, lines, link = "https://theaamirsheikh.com/admin.html", { replyTo } = {}) {
   if (!env.EMAIL_API_KEY || !env.MAIL_FROM) return { ok: false, status: 0, error: "email settings missing" };
-  const text = lines.join("\n") + "\n\nAdmin page: " + link;
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0b0b0d">${lines.map((l) => `<div style="white-space:pre-wrap">${escHtml(l) || "&nbsp;"}</div>`).join("")}<p style="margin-top:16px"><a href="${escHtml(link)}">Open the admin page</a></p></div>`;
-  return sendMailResult(env, { to: env.NOTIFY_EMAIL || OWNER_DEFAULT, subject: subject + " — THE AAMIR SHEIKH", text, html });
+  const text = [], html = [];
+  for (const l of lines) {
+    if (l && typeof l === "object") {
+      const typed = cleanText(l.typed, 5000) || "—";
+      text.push(typed.split("\n").map((x) => "> " + x).join("\n"));
+      html.push(`<blockquote dir="auto" style="margin:6px 0;padding:2px 0 2px 12px;border-left:3px solid #d9d2c3;white-space:pre-wrap">${escHtml(typed)}</blockquote>`);
+    } else {
+      const line = cleanLine(l, 1200);
+      text.push(line);
+      html.push(`<div>${escHtml(line) || "&nbsp;"}</div>`);
+    }
+  }
+  return sendMailResult(env, {
+    to: env.NOTIFY_EMAIL || PUBLIC_EMAIL, replyTo, subject: cleanLine(subject, 200) + " — " + BRAND,
+    text: text.join("\n") + "\n\nAdmin page: " + link,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0b0b0d">${html.join("")}<p style="margin-top:16px"><a href="${escHtml(link)}">Open the admin page</a></p></div>`,
+  });
 }
 
 export function signupNotice(env, user, method, meta) {

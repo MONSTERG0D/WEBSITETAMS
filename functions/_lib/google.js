@@ -7,6 +7,7 @@ const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const CERTS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
+const patience = () => AbortSignal.timeout(10000);   // Google answers in well under a second, or not at all
 
 export function googleAuthUrl({ clientId, redirectUri, state, nonce, challenge, lang }) {
   const q = new URLSearchParams({
@@ -36,6 +37,7 @@ export async function exchangeCode(env, { code, redirectUri, verifier }) {
       grant_type: "authorization_code",
       code_verifier: verifier,
     }).toString(),
+    signal: patience(),
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || !data || typeof data.id_token !== "string") {
@@ -48,7 +50,7 @@ export async function exchangeCode(env, { code, redirectUri, verifier }) {
 let keyCache = null, keyCacheUntil = 0;
 async function googleKeys(refresh) {
   if (!refresh && keyCache && Date.now() < keyCacheUntil) return keyCache;
-  const res = await fetch(CERTS_URL);
+  const res = await fetch(CERTS_URL, { signal: patience() });
   if (!res.ok) throw new Error("google keys unavailable: " + res.status);
   const age = /max-age=(\d+)/.exec(res.headers.get("Cache-Control") || "");
   keyCache = (await res.json()).keys || [];
