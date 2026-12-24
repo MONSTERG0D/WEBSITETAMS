@@ -432,10 +432,11 @@ def video_tile_media(slug, p="", full=False, sizes="(max-width: 620px) 92vw, 640
     small = f' srcset="{p}{sm} {540 if h > w else 800}w, {src}.webp {w}w" sizes="{sizes}"' if os.path.exists(os.path.join(ROOT, sm)) else ""
     return f'''<div class="tile-media" data-preview><img src="{src}.webp"{small} alt="" loading="lazy" decoding="async" width="{w}" height="{h}"><video muted loop playsinline preload="none" data-src="{src}-loop.mp4" aria-hidden="true" tabindex="-1"></video></div>'''
 
-def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px"):
-    """A film tile: press it and the film opens in the player. Below it the name, a few words, and a quiet way to order one like it."""
+def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px", want=False):
+    """A film tile: press it and the film opens in the player. Below it the name, a few words and, with want=True, a quiet way to order one like it."""
     slug, title, kind, year, ori, hls = c
-    return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a></div></div>'''
+    like = f'<a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a>' if want else ""
+    return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p>{like}</div></div>'''
 
 def art_media(name, mode=""):
     """One of the line drawings, without the tiny words inside it: at the size of a card nobody can read them."""

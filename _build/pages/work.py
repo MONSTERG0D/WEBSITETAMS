@@ -36,8 +36,8 @@ ALT = {
 
 # ================================================================= WORK
 def build_work():
-    c = {k: clip_html(CLIP[k], sizes="(max-width: 860px) 47vw, 400px") for k in ("money-follows", "liquid-death")}
-    c.update({k: clip_html(CLIP[k], sizes=HALF) for k in ("meant-to-be-felt", "design-is-a-game", "create-blue", "chalamet-edit")})
+    c = {k: clip_html(CLIP[k], sizes="(max-width: 860px) 47vw, 400px", want=True) for k in ("money-follows", "liquid-death")}
+    c.update({k: clip_html(CLIP[k], sizes=HALF, want=True) for k in ("meant-to-be-felt", "design-is-a-game", "create-blue", "chalamet-edit")})
     early = "".join(clip_html(x, sizes=THIRD) for x in CLIPS2)
 
     def card(id_, art, title, line, status, link=""):

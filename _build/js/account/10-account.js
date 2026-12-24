@@ -9,7 +9,7 @@ TAS.ready(function () {
   var status = $("[data-acct-status]", box), views = $$("[data-view]", box);
   var fEmail = $("[data-email-form]", box), fCode = $("[data-code-form]", box), gBtn = $("[data-google]", box), orEl = $("[data-or]", box);
   var q = new URLSearchParams(location.search), next = q.get("next") || "";
-  if (!/^\/[A-Za-z0-9_\-.\/?=&]{0,160}$/.test(next) || next.indexOf("//") >= 0) next = "";   // only pages on this site
+  if (!/^\/[A-Za-z0-9_\-.\/?=&]{0,160}$/.test(next) || next.indexOf("//") >= 0 || /^\/api(\/|$)/i.test(next)) next = "";   // only pages on this site, never a file or a list from the backend
   var orderRef = (q.get("order") || "").toUpperCase();
   if (!/^TAS-[2-9A-HJ-NP-Z]{6}$/.test(orderRef)) orderRef = "";
   var cfg = { google: false, email: false }, email = "", tsToken = "", tsId = null, busy = false;

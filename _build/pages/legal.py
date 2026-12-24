@@ -27,7 +27,7 @@ def build_credits():
 # ================================================================= PRIVACY (step 6)
 # Plain words for what the site keeps. Keep it true: when the code starts keeping something new, say so here
 # and change PRIVACY_UPDATED. The text is translated in _build/i18n_privacy.py.
-PRIVACY_UPDATED = ("2026-12-24", "24 Dec 2026")
+PRIVACY_UPDATED = ("2026-12-25", "25 Dec 2026")
 PRIVACY = [
     ("Who looks after your data", [
         "THE AAMIR SHEIKH, Tezpur, Assam, India.",
@@ -52,7 +52,8 @@ PRIVACY = [
         "Email codes are stored only in scrambled form and stop working after 10 minutes.",
     ], None),
     ("When you order and pay", [
-        "What you ordered, your brief, the timing and the price, and your WhatsApp number if you give it.",
+        "What you ordered, your brief, the timing and the price, and your name and how to reach you if you give them.",
+        "A scrambled form of your IP address with each order, for 90 days. It stops abuse.",
         "UPI payments go straight from your UPI app to my account. This site never sees your bank details or UPI PIN. It keeps the amount, the date and the 12-digit UPI reference you type in.",
         "I use these only to do the work, send you prices and receipts, and keep my accounts.",
     ], None),
@@ -70,7 +71,7 @@ PRIVACY = [
         "Your account: until you ask me to delete it.",
         "Sign-in history: 90 days.",
         "Messages: up to a year. Spam: a month.",
-        "Orders and payments: kept for my accounts. When your account is deleted, your name, email, WhatsApp number and briefs are removed, and only order numbers, services, amounts, dates and UPI references stay.",
+        "Orders and payments: kept for my accounts. When your account is deleted, your name, email, contact details and briefs are removed, and only order numbers, services, amounts, dates and UPI references stay.",
     ], None),
     ("Your choices", [
         "See your orders any time on your account page. You can sign out on all your devices there too.",
