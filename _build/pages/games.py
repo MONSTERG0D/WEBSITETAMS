@@ -173,9 +173,9 @@ def build_download():
   <div class="dl-t">
     <h1 class="h-xl">Sundown Trail <em>for Android.</em></h1>
     <p class="lead muted">A western in your pocket. Free, plays offline, no account.</p>
-    <div class="m-links">{get}<a class="btn" href="{p}sundown-trail/">Play in your browser</a></div>
+    <div class="m-links">{get}<a class="btn" href="{p}sundown-trail/">Play the early version</a></div>
     <dl class="dl-facts">{dl}</dl>
-    <p class="mini muted">Not on Google Play yet. This is the same game, signed by THE AAMIR SHEIKH.</p>
+    <p class="mini muted">Not on Google Play yet. The early version runs in your browser, without the castle, the temple and the new cast.</p>
   </div>
   <div class="arch dl-pic">{picture(p + SD + "falkenrath-rider", "Sundown Trail: the rider in front of Falkenrath castle in evening light", sizes="(max-width: 860px) 88vw, 40vw", eager=True)}</div>
 </section>
