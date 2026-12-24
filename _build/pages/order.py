@@ -54,7 +54,7 @@ def like(slug):
     return (f'<label class="lk" data-for="{packs}"><input type="checkbox" name="like" value="{esc(title)}" data-slug="{slug}" data-svc="{svc}">'
             f'<span class="lk-in"><img src="{PIC}{slug}.webp" alt="" width="400" height="250" loading="lazy" decoding="async"><span{keep}>{esc(name or film[1])}</span></span></label>')
 
-TRAP = '<div class="trap" aria-hidden="true"><label>Leave this empty <input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>'
+TRAP = '<div class="trap" aria-hidden="true"><label data-no-i18n>Leave this empty <input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>'
 
 def elsewhere(mail_first=False):
     """WhatsApp and email. Hidden until the form can't send; the script fills in the text that was typed."""
@@ -62,7 +62,7 @@ def elsewhere(mail_first=False):
 
 def without_script(line):
     """Shown when JavaScript is off: the form needs it, WhatsApp and email don't."""
-    return f'''<noscript><div class="m-off"><p>{line}</p><p class="m-links"><a class="btn btn--solid" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="mailto:{EMAIL}" data-no-i18n>{EMAIL}</a></p></div></noscript>'''
+    return f'''<noscript><div class="m-off" data-no-i18n><p>{line}</p><p class="m-links"><a class="btn btn--solid" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="mailto:{EMAIL}" data-no-i18n>{EMAIL}</a></p></div></noscript>'''
 
 def sent(extra):
     """The thank-you that takes the form's place. Safed, the fox from FLOODGAME, runs off with the message."""
