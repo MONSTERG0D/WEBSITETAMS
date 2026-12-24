@@ -383,17 +383,21 @@ function openPlayer(t) {
   player.classList.add("open"); player.setAttribute("aria-hidden", "false"); root.style.overflow = "hidden";
   duck(0, .4);
   var go = function () { var p = pv.play(); if (p && p.catch) p.catch(function () {}); };
-  if (m3u8 && pv.canPlayType("application/vnd.apple.mpegurl")) { pv.src = m3u8; pq.textContent = "Adaptive · up to 4K"; go(); }
+  if (m3u8 && pv.canPlayType("application/vnd.apple.mpegurl")) { pv.src = m3u8; go(); }
   else if (m3u8) {
     loadHlsJs(function (err) {
       if (err || !window.Hls || !window.Hls.isSupported()) { pv.src = mp4; go(); return; }
       hls = new window.Hls({ capLevelToPlayerSize: true, startLevel: -1 });
       hls.loadSource(m3u8); hls.attachMedia(pv);
-      hls.on(window.Hls.Events.LEVEL_SWITCHED, function (e, d) { var l = hls.levels[d.level]; if (l) pq.textContent = (l.height >= 2160 ? "4K" : l.height + "p") + " · original quality"; });
+      hls.on(window.Hls.Events.LEVEL_SWITCHED, function (e, d) { var l = hls.levels[d.level]; if (l) pq.textContent = l.height >= 2160 ? "4K" : l.height + "p"; });
       hls.on(window.Hls.Events.ERROR, function (e, d) { if (d.fatal) { hls.destroy(); hls = null; pv.src = mp4; go(); } });
       go();
     });
-  } else { pv.src = mp4; pq.textContent = "Original quality"; go(); }
+<<<<<<< HEAD
+  } else { pv.src = mp4; go(); }
+=======
+  } else { pv.src = mp4; pq.textContent = t.hasAttribute("data-plain") ? "" : "Original quality"; go(); }
+>>>>>>> v4-work
   sfx("open");
   setTimeout(function () { $(".player-close", player).focus(); }, 60);
 }
@@ -447,16 +451,29 @@ function paintAccount(on) {
 function signedInHint() { return /(?:^|;\s*)tas_in=1(?:;|$)/.test(doc.cookie); }
 paintAccount(signedInHint());
 
-/* Films in tiles: they play silently under the pointer, or when they are in view on touch screens. */
+/* Films in tiles. With a mouse they play silently under the pointer (or on keyboard focus). On touch screens, and for films
+   marked data-loop everywhere, they play while they are in view. Never more than three at once: the ones nearest the middle win. */
 function loadVid(v) { if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src; }
-function playIn(m) { if (reduced()) return; var v = $("video", m); if (!v) return; loadVid(v); var p = v.play(); if (p && p.then) p.then(function () { m.classList.add("playing"); }).catch(function () {}); }
+function playIn(m) { if (reduced()) return; var v = $("video", m); if (!v) return; loadVid(v); var p = v.play(); if (p && p.then) p.then(function () { if (!v.paused) m.classList.add("playing"); }).catch(function () {}); }
 function stopIn(m) { var v = $("video", m); if (!v) return; v.pause(); m.classList.remove("playing"); }
-var previews = $$(".tile-media[data-preview]");
-if (canHover) {
-  previews.forEach(function (m) { var host = m.closest(".tile, .clip-a") || m; host.addEventListener("mouseenter", function () { playIn(m); }); host.addEventListener("mouseleave", function () { stopIn(m); }); });
-} else if ("IntersectionObserver" in window) {
-  var vio = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting && en.intersectionRatio > .6) playIn(en.target); else stopIn(en.target); }); }, { threshold: [0, .6, 1] });
-  previews.forEach(function (m) { vio.observe(m); });
+var previews = $$(".tile-media[data-preview]"), inView = $$(".tile-media[data-loop]"), MAX_FILMS = 3;
+if (canHover) previews.forEach(function (m) {
+  var host = m.closest(".tile, .clip-a") || m;
+  ["mouseenter", "focus"].forEach(function (e) { host.addEventListener(e, function () { playIn(m); }); });
+  ["mouseleave", "blur"].forEach(function (e) { host.addEventListener(e, function () { stopIn(m); }); });
+}); else inView = inView.concat(previews);
+if (inView.length && "IntersectionObserver" in window) {
+  var seenFilms = [];
+  var vio = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      var i = seenFilms.indexOf(en.target), on = en.isIntersecting && en.intersectionRatio > .45;
+      if (on && i < 0) seenFilms.push(en.target); else if (!on && i > -1) { seenFilms.splice(i, 1); stopIn(en.target); }
+    });
+    var far = function (m) { var r = m.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - window.innerHeight / 2); };
+    seenFilms.map(function (m) { return [far(m), m]; }).sort(function (a, b) { return a[0] - b[0]; })
+      .forEach(function (x, i) { if (i < MAX_FILMS && !x[1].hasAttribute("data-held")) playIn(x[1]); else if (i >= MAX_FILMS) stopIn(x[1]); });
+  }, { threshold: [0, .25, .46, .75, 1] });
+  inView.forEach(function (m) { vio.observe(m); });
 }
 
 /* Titles split into words, and blocks that appear as they come into view. */

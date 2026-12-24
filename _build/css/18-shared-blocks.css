@@ -36,15 +36,15 @@
 .kit li::before { content: "▸ "; color: var(--accent); }
 @media (max-width: 800px) { .kit { grid-template-columns: 1fr; } }
 
-/* ---------- Facts list (Work, the Android page) and a row of buttons ---------- */
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin-top: 20px; font-size: .92rem; }
-.facts dt { font-family: var(--f-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); display: inline-flex; gap: .4em; align-items: center; }
+/* ---------- Facts list and a row of buttons ---------- */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin-top: 20px; }
+.facts dt { color: var(--fg-2); display: inline-flex; gap: .4em; align-items: center; }
 .m-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
-/* ---------- Pictures and videos inside a tile; the drawings in day and night colours ---------- */
+/* ---------- Pictures and films inside a tile ---------- */
 .tile-media { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-2); }
-.tile-media img, .tile-media video, .tile-media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease), opacity .5s; }
-.tile-media video { opacity: 0; }
+.tile-media img, .tile-media video, .tile-media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile-media video { opacity: 0; transition: opacity .4s; }
 .tile-media.playing video { opacity: 1; }
 .badge-live { color: var(--accent-2) !important; }
 .art-night { --a-bg: #0c0b0a; --a-ink: #ece6da; --a-mute: #a59e92; --a-grid: rgba(236,230,218,.08); }
@@ -55,37 +55,41 @@
 .days circle.d { fill: var(--a-ink); stroke: none; }
 .days circle.today { fill: var(--a-red); stroke: none; }
 
-/* ---------- Film tiles, in their real shape on every device (Work, skill pages) ---------- */
-.reel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 18px); grid-auto-flow: dense; align-items: start; }
-.clip { grid-column: span 4; display: grid; gap: 10px; }
-.clip.h { grid-column: span 6; }
-.clip.v { grid-column: span 3; grid-row: span 2; }
-.clip-a { position: relative; display: block; overflow: hidden; background: #000; border-radius: var(--radius); }
+/* ---------- Film tiles, in their real shape on every device (Work and wherever a film is shown) ---------- */
+.reel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(22px, 2.4vw, 34px) clamp(10px, 1.4vw, 18px); align-items: start; }
+.reel-grid > .clip { grid-column: span 4; }
+.reel-grid > .clip.h { grid-column: span 6; }
+.reel-grid > .clip.v { grid-column: span 3; grid-row: span 2; }
+.clip { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.clip-a { position: relative; display: block; overflow: hidden; background: #000; border-radius: var(--r-img); }
 .clip .tile-media { aspect-ratio: 16 / 9; }
 .clip.v .tile-media { aspect-ratio: 9 / 16; }
-.clip-a:hover .tile-media img { transform: scale(1.04); }
-.play-ico { position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transition: transform .3s var(--ease); }
-.play-ico .i { width: 18px; height: 18px; margin-left: 2px; }
-.clip-a:hover .play-ico { transform: scale(1.12); }
-.q-badge { position: absolute; right: 10px; top: 10px; font-family: var(--f-mono); font-size: .78rem; font-weight: 700; background: var(--accent-2); color: #000; padding: 3px 7px; letter-spacing: .06em; }
-.clip .tile-cap { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
-.clip h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.2; }
-.tile-kind { color: var(--fg-2); font-size: .86rem; grid-column: 1 / -1; }
-.want { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .4em; font-size: .82rem; color: var(--accent); margin-top: 4px; width: fit-content; }
-.want:hover { text-decoration: underline; }
+/* the play mark: dark glass, so it reads on white films and on black ones */
+.play-ico { position: absolute; inset-inline-start: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(8, 10, 20, .62); color: #fff; border: 1px solid rgba(255, 255, 255, .35); transition: background .2s, color .2s, border-color .2s; }
+.play-ico .i { width: 17px; height: 17px; margin-left: 2px; }
+a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tile-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.tile-cap h3 { flex: 1 0 100%; font-size: var(--fs-3); font-weight: 600; line-height: 1.3; }
+.tile-kind { flex: 1 1 0; min-width: 9em; color: var(--fg-2); font-size: var(--fs-2); line-height: 1.4; }
+.want { font-size: var(--fs-2); line-height: 1.4; color: var(--fg-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .25em; transition: color .2s, text-decoration-color .2s; }
+.want:hover { color: var(--accent); text-decoration-color: currentColor; }
+@media (pointer: coarse) { .want { display: inline-flex; align-items: center; min-height: 44px; } }
 [data-ui="riot"] .clip-a { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
-[data-ui="noir"] .clip-a { border-radius: 18px; }
-@media (max-width: 1000px) { .clip { grid-column: span 6; } .clip.h { grid-column: span 12; } .clip.v { grid-column: span 6; } }
-@media (max-width: 560px) { .reel-grid { grid-template-columns: 1fr 1fr; } .clip, .clip.h { grid-column: 1 / -1; } .clip.v { grid-column: span 1; grid-row: auto; } .clip.v .tile-cap h3 { font-size: .92rem; } }
+@media (max-width: 1000px) { .reel-grid > .clip, .reel-grid > .clip.v { grid-column: span 6; } .reel-grid > .clip.h { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .reel-grid > .clip, .reel-grid > .clip.h { grid-column: 1 / -1; } .reel-grid > .clip.v { grid-column: span 6; grid-row: auto; } }
 
-/* ---------- Picture gallery (Work, 3D Modelling) ---------- */
+/* ---------- A picture that opens larger (its script is js/work/20-pictures.js); without JavaScript the file itself opens ---------- */
+.zoom { position: relative; display: block; overflow: hidden; border-radius: var(--r-img); background: #0f1628; cursor: zoom-in; }
+.zoom img { width: 100%; height: 100%; object-fit: cover; transition: transform calc(.7s * var(--spd)) var(--ease); }
+@media (hover: hover) { .zoom:hover img { transform: scale(1.02); } }
+
+/* ---------- Picture gallery ---------- */
 .bgal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.bgal figure { grid-column: span 2; position: relative; overflow: hidden; border-radius: var(--radius); }
+.bgal figure { grid-column: span 2; position: relative; overflow: hidden; border-radius: var(--r-img); }
 .bgal figure.big { grid-column: span 4; grid-row: span 2; }
 .bgal img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; }
-.bgal figure.big img { aspect-ratio: auto; }
-.bgal figcaption { position: absolute; left: 10px; bottom: 10px; font-family: var(--f-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #fff; padding: 4px 8px; }
-@media (max-width: 760px) { .bgal { grid-template-columns: 1fr 1fr; } .bgal figure, .bgal figure.big { grid-column: span 1; grid-row: auto; } .bgal figure.big { grid-column: 1 / -1; } .bgal figure.big img { aspect-ratio: 16 / 9; } }
+.bgal figcaption { position: absolute; inset-inline-start: 10px; bottom: 10px; font-size: var(--fs-1); background: rgba(0,0,0,.6); color: #fff; padding: 3px 8px; border-radius: 6px; }
+@media (max-width: 760px) { .bgal { grid-template-columns: 1fr 1fr; } .bgal figure, .bgal figure.big { grid-column: span 1; grid-row: auto; } .bgal figure.big { grid-column: 1 / -1; } }
 
 /* ---------- What every box does. A new kind of box: add its class to these lists. ---------- */
 

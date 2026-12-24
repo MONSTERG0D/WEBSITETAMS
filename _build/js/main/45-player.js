@@ -23,7 +23,11 @@ function openPlayer(t) {
       hls.on(window.Hls.Events.ERROR, function (e, d) { if (d.fatal) { hls.destroy(); hls = null; pv.src = mp4; go(); } });
       go();
     });
+<<<<<<< HEAD
   } else { pv.src = mp4; go(); }
+=======
+  } else { pv.src = mp4; pq.textContent = t.hasAttribute("data-plain") ? "" : "Original quality"; go(); }
+>>>>>>> v4-work
   sfx("open");
   setTimeout(function () { $(".player-close", player).focus(); }, 60);
 }

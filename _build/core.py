@@ -48,26 +48,26 @@ M = "assets/media/"
 SD = "assets/img/sundown/"
 B = "assets/img/blender/"
 I = "assets/img/insp/"
-# slug, title, kind, label, orientation (v = vertical 9:16, h = 16:9 wide, t = 16:9 third), hls?
+# slug, title, a few words, year, shape (v = vertical 9:16, h and t = 16:9), streamed in 4K?
 CLIPS = [
-    ("money-follows", "Money Follows", "Vertical ad · 4K original", "2026", "v", True),
-    ("liquid-death", "Liquid Death — spec", "Motion graphics · ad", "2026", "v", False),
+    ("money-follows", "Money Follows", "Vertical ad in 4K", "2026", "v", True),
+    ("liquid-death", "Liquid Death", "Spec ad, motion graphics", "2026", "v", False),
     ("meant-to-be-felt", "Text Isn’t Just Text", "Kinetic type", "2026", "h", False),
     ("design-is-a-game", "Design Is Like a Game", "Kinetic type", "2026", "t", False),
     ("create-blue", "Create Something New", "Title design", "2026", "t", False),
-    ("chalamet-edit", "Chalamet — Fan Edit", "Edit · rhythm", "2026", "t", False),
+    ("chalamet-edit", "Chalamet", "Fan edit, cut to the rhythm", "2026", "t", False),
 ]
 CLIPS2 = [
-    ("drift-grade", "Drift — Colour Grade", "Grade · footage © 19Bozzy92", "Grade", "h", False),
-    ("blind-justice", "Blind Justice", "3D motion", "3D", "h", False),
-    ("drift-tracking", "Drift in the Rain", "Tracking · footage © 19Bozzy92", "Track", "t", False),
-    ("coca-cola-doc", "Coca-Cola — How They Sell", "Doc explainer · spec", "Doc", "t", False),
-    ("physics-robotics", "Physics × Robotics", "Glass UI motion", "Motion", "t", False),
-    ("lego-engineering", "LEGO — Engineering", "Motion · spec", "Motion", "t", False),
-    ("this-is-my", "This Is My…", "Text motion", "Type", "t", False),
-    ("ink-reveal", "Ink Reveal", "Animated render", "Render", "t", False),
+    ("blind-justice", "Blind Justice", "3D motion", "", "h", False),
+    ("drift-grade", "Drift", "Colour grade. Footage: 19Bozzy92", "", "h", False),
+    ("drift-tracking", "Drift in the Rain", "Motion tracking. Footage: 19Bozzy92", "", "t", False),
+    ("coca-cola-doc", "How Coca-Cola Sells", "Spec, remade after MagnatesMedia", "", "t", False),   # the film itself credits the original
+    ("physics-robotics", "Physics × Robotics", "Glass panels in motion", "", "t", False),
+    ("lego-engineering", "LEGO Engineering", "Spec, motion graphics", "", "t", False),
+    ("this-is-my", "This Is My…", "Text motion", "", "t", False),
 ]
 CLIP = {c[0]: c for c in CLIPS + CLIPS2}
+CLIP["ink-reveal"] = ("ink-reveal", "Ink Reveal", "Study with footage by 19Bozzy92", "", "t", False)   # not shown on Work
 # Sundown Trail's in-game film (v3.11, from Aamir's "Timeline 1"): shown with the game on Work, not in the motion reel
 CLIP["sundown-trail"] = ("sundown-trail", "Sundown Trail — in-game film", "Test build · riding, rain, night", "2026", "h", False)
 HLS = {"money-follows": M + "money-follows/master.m3u8"}
@@ -436,16 +436,18 @@ def picture(src, alt, w=1600, h=900, sizes="100vw", cls="", eager=False):
     c = f' class="{cls}"' if cls else ""
     return f'<img{c} src="{src}.webp" srcset="{src}-sm.webp {w // 2}w, {src}.webp {w}w" sizes="{sizes}" alt="{esc(alt)}" width="{w}" height="{h}" {load} decoding="async">'
 
-def video_tile_media(slug, p="", full=False):
-    c = CLIP[slug]
-    w, h = (1080, 1920) if c[4] == "v" else (1920, 1080)
-    src = p + M + slug + "-loop.mp4"
-    return f'''<div class="tile-media wipe" data-preview><img src="{p}{M}{slug}.webp" alt="" loading="lazy" decoding="async" width="{w}" height="{h}"><video muted loop playsinline preload="none" data-src="{src}" aria-hidden="true"></video></div>'''
+def video_tile_media(slug, p="", full=False, sizes="(max-width: 620px) 92vw, 640px"):
+    """A film's still picture with its short silent loop on top. The loop plays under the pointer, or in view on touch screens."""
+    w, h = (1080, 1920) if CLIP[slug][4] == "v" else (1920, 1080)
+    src, sm = p + M + slug, M + slug + "-sm.webp"
+    small = f' srcset="{p}{sm} {540 if h > w else 800}w, {src}.webp {w}w" sizes="{sizes}"' if os.path.exists(os.path.join(ROOT, sm)) else ""
+    return f'''<div class="tile-media" data-preview><img src="{src}.webp"{small} alt="" loading="lazy" decoding="async" width="{w}" height="{h}"><video muted loop playsinline preload="none" data-src="{src}-loop.mp4" aria-hidden="true" tabindex="-1"></video></div>'''
 
-def clip_html(c, p=""):
+def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px"):
+    """A film tile: press it and the film opens in the player. Below it the name, a few words, and a quiet way to order one like it."""
     slug, title, kind, year, ori, hls = c
-    q = '<span class="q-badge">4K</span>' if hls else ""
-    return f'''<div class="clip {ori} rv"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)} aria-label="Play {esc(title)}, {esc(kind)}">{video_tile_media(slug, p=p)}<span class="play-ico" aria-hidden="true">{ico("play")}</span>{q}</a><div class="tile-cap"><h3>{esc(title)}</h3><span class="label">{year}</span><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}">{ico("shopping-bag")} I want one like this</a></div></div>'''
+    return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a></div></div>'''
 
-def art_media(name, mode):
-    return f'<div class="tile-media wipe {mode}">{art(name)}</div>'
+def art_media(name, mode=""):
+    """One of the line drawings, without the tiny words inside it: at the size of a card nobody can read them."""
+    return f'<div class="tile-media {mode}">{re.sub(r"<g font-family=.*?</g>", "", art(name), flags=re.S)}</div>'
