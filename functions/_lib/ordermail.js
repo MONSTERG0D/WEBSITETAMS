@@ -3,7 +3,8 @@
    pay       an amount is due now (a fixed-price order, a price the owner set, or the next part)
    accepted  the owner accepted a free order
    Each email links to the order on the account page. Never throws: a failed email must not undo an order. */
-import { sendMailResult } from "./mail.js";
+import { sendMailResult, PUBLIC_EMAIL } from "./mail.js";
+import { cleanLine, escHtml as esc } from "./text.js";
 
 const T = {
   en: { recS: "Request {ref} received", recH: "I got your request", recB: "I’ll read your brief and email you the price.", free: "Your first thumbnail is free.",
@@ -35,7 +36,6 @@ const T = {
         okS: "주문 {ref} 수락", okH: "주문이 수락되었어요", okB: "결제할 금액이 없어요. 작업을 시작했어요.", see: "주문 보기", pay: "확인하고 결제하기" },
 };
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
 
 export function money(lang, minor, currency = "INR") {
@@ -47,8 +47,8 @@ export function money(lang, minor, currency = "INR") {
 }
 
 /* One plain card, the same look as the sign-in code email. */
-function card(lang, { heading, lines, title, ref, button, href }) {
-  const rtl = lang === "ar", align = rtl ? "right" : "left";
+function card(lang, { heading, lines, title: anyTitle, ref, button, href }) {
+  const rtl = lang === "ar", align = rtl ? "right" : "left", title = cleanLine(anyTitle, 160);
   const html = `<!doctype html><html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><body style="margin:0;padding:24px;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;color:#0b0b0d">
 <div style="max-width:440px;margin:0 auto;background:#ffffff;border:1px solid #e3ded2;padding:28px;text-align:${align}">
 <p style="margin:0 0 18px;font-size:13px;letter-spacing:1px;color:#6b665c" dir="ltr">THE AAMIR SHEIKH</p>
@@ -132,11 +132,12 @@ export function deletedMail(lang, { origin, hadOrders }) {
   return { subject: h + " — THE AAMIR SHEIKH", ...card(lang, { heading: h, lines: hadOrders ? [b1, b2] : [b1], title: "", ref: "", button: visit, href: origin + "/" }) };
 }
 
-/* Sends one customer email. Returns { ok, status, error }; never throws. */
+/* Sends one customer email. Returns { ok, status, error }; never throws. Reply goes to the address printed on the site:
+   the sender address (login@...) is only for sending, and an answer to it would be lost. */
 export async function mailCustomer(env, to, mail) {
   if (!env.EMAIL_API_KEY || !env.MAIL_FROM) return { ok: false, status: 0, error: "email settings missing" };
   if (!to || !mail) return { ok: false, status: 0, error: "nothing to send" };
-  try { return await sendMailResult(env, { to, subject: mail.subject, text: mail.text, html: mail.html }); }
+  try { return await sendMailResult(env, { to, subject: mail.subject, text: mail.text, html: mail.html, replyTo: PUBLIC_EMAIL }); }
   catch (e) { console.error("customer email failed", e && e.stack); return { ok: false, status: 0, error: "could not send" }; }
 }
 

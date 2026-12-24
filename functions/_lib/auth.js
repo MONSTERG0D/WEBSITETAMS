@@ -1,8 +1,12 @@
 /* Accounts, sessions and the sign-in history.
    No passwords exist. People sign in with Google or with a one-time code sent by email.
-   The session token lives only in the visitor's cookie; the database keeps a SHA-256 hash of it. */
+   The session token lives only in the visitor's cookie; the database keeps a SHA-256 hash of it.
+
+   Every limit and every counter here is one single database statement ("write this row only if there are fewer than
+   ten"). Reading a number first and writing afterwards would let a hundred requests that arrive together all read
+   the same number. */
 import { HttpError, cookies } from "./http.js";
-import { hmacHex, randomToken, sha256Hex } from "./crypto.js";
+import { hmacHex, randomDigits, randomToken, sha256Hex } from "./crypto.js";
 
 export const LANGS = ["en", "de", "fr", "ja", "es", "ru", "ar", "zh", "ko"];
 
@@ -10,16 +14,24 @@ export const SESSION_COOKIE = "__Host-tas_session"; // HttpOnly: scripts can nev
 export const HINT_COOKIE = "tas_in";                // "1" while signed in, so pages can label the header button without a request
 export const OAUTH_COOKIE = "__Host-tas_oauth";     // short-lived, used only during the trip to Google and back
 
-export const SESSION_SECONDS = 30 * 24 * 3600;
+const COOKIE_TAIL = "; Path=/; Secure; SameSite=Lax";
+const HOUR = 3600, DAY = 86400;
+
+/* How long a browser stays signed in. The owner sees every customer's data, so the owner's sessions are short. */
+export const SESSION_SECONDS = 30 * DAY;
+export const OWNER_SECONDS = 7 * DAY;        // the owner signs in again after a week in any case
+export const OWNER_IDLE_SECONDS = 12 * HOUR; // and after twelve hours without use
+
 export const CODE_SECONDS = 10 * 60;
 export const CODE_MAX_TRIES = 5;
 
-/* Rate limits. Counted from login_events, per email address and per (hashed) IP address. */
+/* Rate limits: [how many, in how many seconds]. Counted from login_events, per email address and per connection. */
 export const LIMITS = {
   resendWait: 60,                         // seconds between two codes for the same address
   codesPerEmail: [3, 15 * 60],            // 3 codes per 15 minutes
-  codesPerEmailDay: [8, 24 * 3600],       // 8 codes per day
-  codesPerIp: [10, 3600],                 // 10 codes per hour from one connection
+  codesPerEmailDay: [8, DAY],             // 8 codes per day
+  codesPerIp: [10, HOUR],                 // 10 codes per hour from one connection
+  codesPerIpDay: [30, DAY],               // 30 codes per day from one connection
   failsPerIp: [30, 15 * 60],              // 30 wrong tries per 15 minutes from one connection
 };
 
@@ -46,51 +58,140 @@ export function requireReady(env, part) {
   return c;
 }
 
+/* A plain address: ASCII only, one @, nothing that could end a mail header or start a second address. */
 export function cleanEmail(v) {
-  if (typeof v !== "string") return null;
+  if (typeof v !== "string" || v.length > 320) return null;
   const e = v.trim().toLowerCase();
   if (e.length < 6 || e.length > 254) return null;
-  return /^[^\s@<>"',;:\\()\[\]]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(e) ? e : null;
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(e) ? e : null;
 }
 
 export const cleanLang = (v) => (LANGS.includes(v) ? v : "en");
 
-/* Only paths on this site, so a sign-in link can never bounce someone to another website.
-   A short query is allowed (letters, digits, ? = &) so a visitor can come back to the service they picked. */
+/* Only pages on this site, so a sign-in link can never bounce someone to another website or into the API.
+   A short query is allowed (letters, digits, ? = &) so a visitor can come back to the service they picked.
+   The address must already be in its final form: "/./x" and "/a/../x" are turned away. */
+const HOME = "/account.html";
 export function cleanNext(v) {
-  return typeof v === "string" && /^\/[A-Za-z0-9_\-./?=&]{0,160}$/.test(v) && !v.includes("//") && !v.startsWith("/api/") ? v : "/account.html";
+  if (typeof v !== "string" || !/^\/[A-Za-z0-9_\-./?=&]{0,160}$/.test(v) || v.includes("//")) return HOME;
+  const u = new URL(v, "https://site.invalid");
+  return u.host === "site.invalid" && u.pathname + u.search === v && !/^\/api(\/|$)/i.test(u.pathname) ? v : HOME;
 }
 
-/* What we note about a request: a keyed hash of the IP (never the IP itself), the country and the browser name. */
+/* The part of an address that stands for one connection. With IPv6 every home gets a whole /64 network, more
+   addresses than anyone can count, so the network is what counts: a new address in it is not a new visitor. */
+export function networkOf(ip) {
+  const s = String(ip || "").trim().toLowerCase().split("%")[0];
+  if (!s.includes(":")) return s;
+  const v4 = /^::(?:ffff:)?(\d+\.\d+\.\d+\.\d+)$/.exec(s);     // an IPv4 address written the IPv6 way
+  if (v4) return v4[1];
+  const [head, tail = ""] = s.split("::");
+  const left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
+  while (s.includes("::") && left.length + right.length < 8) left.push("0");
+  return [...left, ...right].slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(":") + "::/64";
+}
+
+/* What we note about a request: a keyed hash of the connection (never the IP address itself), the country and the browser name. */
 export async function requestMeta(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "";
   return {
     ip,
-    ipHash: ip ? (await hmacHex(env.SESSION_SECRET, "ip:" + ip)).slice(0, 32) : null,
+    ipHash: ip && config(env).secret ? (await hmacHex(env.SESSION_SECRET, "ip:" + networkOf(ip))).slice(0, 32) : null,
     country: (request.cf && request.cf.country) || request.headers.get("CF-IPCountry") || null,
     ua: (request.headers.get("User-Agent") || "").slice(0, 200) || null,
   };
 }
 
-export async function logEvent(env, meta, { userId = null, email = null, method, event, reason = null }) {
+/* ---------------------------------------------------------------- the sign-in history */
+const EVENT_COLUMNS = "user_id, email, method, event, reason, ip_hash, country, user_agent, created_at";
+const eventValues = (meta, { userId = null, email = null, method, event, reason = null }, t) =>
+  [userId, email, method, event, reason, meta.ipHash, meta.country, meta.ua, t];
+
+export function eventStatement(env, meta, e, t = now()) {
+  return env.DB.prepare(`INSERT INTO login_events (${EVENT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...eventValues(meta, e, t));
+}
+
+/* Writes a failed try down, but never more than the limit: past it, a flood of junk costs no more writes. */
+export async function logFailure(env, meta, e) {
+  const [max, seconds] = LIMITS.failsPerIp, t = now();
   await env.DB.prepare(
-    "INSERT INTO login_events (user_id, email, method, event, reason, ip_hash, country, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-  ).bind(userId, email, method, event, reason, meta.ipHash, meta.country, meta.ua, now()).run();
+    `INSERT INTO login_events (${EVENT_COLUMNS}) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE (SELECT COUNT(*) FROM login_events WHERE ip_hash = ? AND event = 'failed' AND created_at > ?) < ?`
+  ).bind(...eventValues(meta, { ...e, event: "failed" }, t), meta.ipHash, t - seconds, max).run();
 }
 
-/* How many matching events happened in the last `seconds`. */
-export async function countEvents(env, { event, email = null, ipHash = null, seconds }) {
-  if (!email && !ipHash) return 0;
-  const col = email ? "email" : "ip_hash";
-  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM login_events WHERE event = ? AND ${col} = ? AND created_at > ?`)
-    .bind(event, email || ipHash, now() - seconds).first("n");
-  return n || 0;
+/* Turns a connection away once it has failed too often. Asked before anything that costs something. */
+export async function refuseTooManyFailures(env, meta) {
+  if (!meta.ipHash) return;
+  const [max, seconds] = LIMITS.failsPerIp;
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_events WHERE ip_hash = ? AND event = 'failed' AND created_at > ?")
+    .bind(meta.ipHash, now() - seconds).first("n");
+  if (n >= max) throw new HttpError(429, "rate_limited", "Too many tries.", { retry_after: seconds });
 }
 
-export async function lastEventAt(env, { event, email }) {
-  return (await env.DB.prepare("SELECT MAX(created_at) AS t FROM login_events WHERE event = ? AND email = ?").bind(event, email).first("t")) || 0;
+/* ---------------------------------------------------------------- codes by email */
+const CODE_RULES = [
+  ["email", [1, LIMITS.resendWait]], ["email", LIMITS.codesPerEmail], ["email", LIMITS.codesPerEmailDay],
+  ["ip_hash", LIMITS.codesPerIp], ["ip_hash", LIMITS.codesPerIpDay],
+];
+
+/* Makes a new code, if every limit allows one at this very moment, and retires the older codes of that address.
+   Answers { id, eventId, code }, or null when a limit is reached. `perDay` is the most codes the whole site may mail in a day. */
+export async function newCode(env, meta, { email, userId, silent, perDay }) {
+  const t = now(), id = crypto.randomUUID(), code = randomDigits(6);
+  const key = { email, ip_hash: meta.ipHash }, args = [], rules = [];
+  for (const [column, [max, seconds]] of CODE_RULES) {
+    rules.push(`(SELECT COUNT(*) FROM login_events WHERE ${column} = ? AND event = 'code_sent' AND created_at > ?) < ?`);
+    args.push(key[column], t - seconds, max);
+  }
+  rules.push("(SELECT COUNT(*) FROM login_codes WHERE expires_at > ?) < ?");
+  args.push(t + CODE_SECONDS - DAY, perDay);
+  const made = "EXISTS (SELECT 1 FROM login_codes WHERE id = ?)";
+  const out = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO login_codes (id, email, code_hash, ip_hash, created_at, expires_at) SELECT ?, ?, ?, ?, ?, ? WHERE ${rules.join(" AND ")} RETURNING id`)
+      .bind(id, email, await codeHash(env, email, code), meta.ipHash, t, t + CODE_SECONDS, ...args),
+    env.DB.prepare(`UPDATE login_codes SET used_at = ? WHERE email = ? AND used_at IS NULL AND id <> ? AND ${made}`).bind(t, email, id, id),
+    env.DB.prepare(`INSERT INTO login_events (${EVENT_COLUMNS}) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${made} RETURNING id`)
+      .bind(...eventValues(meta, { userId, email, method: "email", event: "code_sent", reason: silent ? "blocked" : null }, t), id),
+  ]);
+  return out[0].results.length ? { id, eventId: out[2].results[0].id, code } : null;
 }
 
+export const codeHash = (env, email, code) => hmacHex(env.SESSION_SECRET, "code:" + email + ":" + code);
+
+/* The mail did not go out: the code is taken back, and the try no longer counts against the address. */
+export async function dropCode(env, made) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM login_codes WHERE id = ?").bind(made.id),
+    env.DB.prepare("UPDATE login_events SET event = 'failed', reason = 'email_failed' WHERE id = ?").bind(made.eventId),
+  ]);
+}
+
+/* Seconds until the next code may be asked for: when the oldest one that still counts falls out of its window.
+   An hour when none of these limits is the reason (the site has sent all the codes it may send today). */
+export async function codeWait(env, meta, email) {
+  const t = now(), key = { email, ip_hash: meta.ipHash };
+  const rows = await env.DB.batch(CODE_RULES.map(([column, [max, seconds]]) =>
+    env.DB.prepare(`SELECT created_at + ? - ? AS wait FROM login_events WHERE ${column} = ? AND event = 'code_sent' AND created_at > ? ORDER BY created_at DESC LIMIT 1 OFFSET ?`)
+      .bind(seconds, t, key[column], t - seconds, max - 1)));
+  return Math.max(0, ...rows.map((r) => (r.results[0] ? r.results[0].wait : 0))) || HOUR;
+}
+
+/* Tries a code. The try is counted and the code is used up in the same statement, so a hundred guesses sent at the same
+   instant are still five tries, and a right code opens one session. Answers "ok", "none", "wrong" or "worn", and the tries left. */
+export async function tryCode(env, email, code) {
+  const t = now(), hash = await codeHash(env, email, code);
+  const newest = "SELECT id FROM login_codes WHERE email = ? AND used_at IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 1";
+  const row = await env.DB.prepare(
+    `UPDATE login_codes SET attempts = attempts + 1, used_at = CASE WHEN code_hash = ? THEN ? END
+      WHERE id = (${newest}) AND attempts < ? RETURNING attempts, used_at`
+  ).bind(hash, t, email, t, CODE_MAX_TRIES).first();
+  if (row) return row.used_at ? { state: "ok" } : { state: "wrong", left: Math.max(CODE_MAX_TRIES - row.attempts, 0) };
+  const worn = await env.DB.prepare(newest).bind(email, t).first("id");
+  return { state: worn ? "worn" : "none", left: 0 };
+}
+
+/* ---------------------------------------------------------------- accounts */
 /* Finds the account for a verified sign-in, or makes one.
    Google: matched by Google's own account id first, then by the (Google-verified) email address. */
 export async function findOrCreateUser(env, { email, name = null, googleSub = null, method, lang = "en" }) {
@@ -124,22 +225,21 @@ export async function findOrCreateUser(env, { email, name = null, googleSub = nu
   return { user, created };
 }
 
-export async function createSession(env, userId, method, client = "web") {
-  const token = randomToken(32);
-  const t = now();
-  await env.DB.prepare(
-    "INSERT INTO sessions (id, user_id, token_hash, client, method, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), userId, await sha256Hex(token), client, method, t, t, t + SESSION_SECONDS).run();
-  return token;
-}
-
-const COOKIE_TAIL = "; Path=/; Secure; SameSite=Lax";
-
-export function sessionCookies(token) {
-  return [
-    `${SESSION_COOKIE}=${token}; Max-Age=${SESSION_SECONDS}; HttpOnly${COOKIE_TAIL}`,
-    `${HINT_COOKIE}=1; Max-Age=${SESSION_SECONDS}${COOKIE_TAIL}`,
-  ];
+/* ---------------------------------------------------------------- sessions */
+/* Starts a session and writes the sign-in down. The session this browser had before (this person's or another's) is
+   closed for good: a copy of the old cookie is worth nothing. Answers the cookies to set. */
+export async function openSession(request, env, { user, method, event, meta, client = "web" }) {
+  const token = randomToken(32), t = now(), life = isAdmin(user, env) ? OWNER_SECONDS : SESSION_SECONDS;
+  const before = cookies(request)[SESSION_COOKIE], steps = [];
+  if (before && before.length <= 200) {
+    steps.push(env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL").bind(t, await sha256Hex(before)));
+  }
+  steps.push(
+    env.DB.prepare("INSERT INTO sessions (id, user_id, token_hash, client, method, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), user.id, await sha256Hex(token), client, method, t, t, t + life),
+    eventStatement(env, meta, { userId: user.id, email: user.email, method, event }, t));
+  await env.DB.batch(steps);
+  return [`${SESSION_COOKIE}=${token}; Max-Age=${life}; HttpOnly${COOKIE_TAIL}`, `${HINT_COOKIE}=1; Max-Age=${life}${COOKIE_TAIL}`];
 }
 
 export function clearSessionCookies() {
@@ -154,17 +254,35 @@ export async function getSession(request, env) {
   if (!token || token.length > 200) return null;
   const t = now();
   const row = await env.DB.prepare(
-    `SELECT s.id AS session_id, s.method AS session_method, s.last_seen_at AS seen, u.*
+    `SELECT s.id AS session_id, s.method AS session_method, s.created_at AS session_start, s.last_seen_at AS seen, u.*
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND u.status = 'active'`
   ).bind(await sha256Hex(token), t).first();
   if (!row) return null;
-  if (t - row.seen > 3600) await env.DB.prepare("UPDATE sessions SET last_seen_at = ? WHERE id = ?").bind(t, row.session_id).run();
+  const owner = isAdmin(row, env);
+  if (owner && (t - row.session_start >= OWNER_SECONDS || t - row.seen >= OWNER_IDLE_SECONDS)) {
+    await endSession(env, row.session_id);
+    return null;
+  }
+  if (t - row.seen > (owner ? 300 : HOUR)) await env.DB.prepare("UPDATE sessions SET last_seen_at = ? WHERE id = ?").bind(t, row.session_id).run();
   return { user: row, sessionId: row.session_id, method: row.session_method };
 }
 
 export async function endSession(env, sessionId) {
   await env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").bind(now(), sessionId).run();
+}
+
+/* Every browser this person is signed in with, this one too. */
+export async function endEverySession(env, userId) {
+  await env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL").bind(now(), userId).run();
+}
+
+/* The session of someone who must be signed in for this route. */
+export async function requireUser(request, env) {
+  requireReady(env);
+  const session = await getSession(request, env);
+  if (!session) throw new HttpError(401, "signed_out", "Sign in first.");
+  return session;
 }
 
 /* The site owner. Decided by the ADMIN_EMAIL setting in Cloudflare, never by anything in the database,
@@ -174,10 +292,12 @@ export function isAdmin(user, env) {
   return !!owner && !!user && user.email_verified === 1 && String(user.email).toLowerCase() === owner;
 }
 
+/* Only the owner, and only from the site itself or typed into the address bar. A link on another website must not be able
+   to make the owner's browser download the customer lists. */
 export async function requireAdmin(request, env) {
-  requireReady(env);
-  const session = await getSession(request, env);
-  if (!session) throw new HttpError(401, "signed_out", "Sign in first.");
+  const from = request.headers.get("Sec-Fetch-Site");
+  if (from && from !== "same-origin" && from !== "none") throw new HttpError(403, "bad_origin", "This request did not come from the site.");
+  const session = await requireUser(request, env);
   if (!isAdmin(session.user, env)) throw new HttpError(403, "forbidden", "This page is only for the site owner.");
   return session;
 }

@@ -2,8 +2,8 @@
 
 home.py          index.html
 work.py          projects.html
-about.py         purpose.html (Story), struggles.html, skills.html, skills/*.html
-inspirations.py  inspirations.html
+about.py         purpose.html (About: one page)
+inspirations.py  inspirations.html (Things I love)
 services.py      services.html, and the price list as code
 order.py         order.html (Start a project: the order form)
 contact.py       contact.html (a short message form)
