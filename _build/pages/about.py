@@ -112,7 +112,7 @@ def build():
   <div><h2 class="h-m">On the desk now</h2>
     <p class="pull"><a href="work/floodgame.html">FLOODGAME</a>, in <span class="nb">Unreal Engine 5.</span> <a href="work/sundown-trail.html">Sundown Trail</a>, on its way to Google Play. And <a href="projects.html#echo-balancer">a robot</a> that has to learn to balance.</p></div>
   <div><h2 class="h-m">Things I love</h2>
-    <p class="pull">Wolves. Red Dead Redemption 2. A black-and-white film about two men and a lighthouse.</p>
+    <p class="pull">Wolves. Red Dead <span class="nb">Redemption 2.</span> A black-and-white film about two men and a lighthouse.</p>
     {more("inspirations.html", "What I took from each")}</div>
 </section>
 {closing("")}'''

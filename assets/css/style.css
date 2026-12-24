@@ -1285,6 +1285,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .in-line { margin-top: 16px; font-size: var(--fs-4); line-height: 1.35; max-width: 24em; text-wrap: pretty; }
 .in-where { margin-top: 12px; color: var(--fg-2); max-width: 32em; text-wrap: pretty; }
 .in-loved .more { margin-top: 4px; }
+.no-js .in-loved button { display: none; }      /* it opens the settings panel, which needs the script */
 .in-draw { width: min(100%, 300px); aspect-ratio: 3 / 4; margin: 9px 0 34px 9px; }
 
 /* ---------- And also: names only ---------- */
