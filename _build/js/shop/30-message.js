@@ -140,7 +140,7 @@ TAS.ready(function () {
       e.preventDefault();
       if (busy || shut) return;
       right(el); elsewhere(false);
-      var bad = o.check(); if (bad) return refuse(bad.code, bad.at, bad.n);
+      var bad = o.check(); if (bad) return bad.code ? refuse(bad.code, bad.at, bad.n) : undefined;
       lock(true); say(T("Sending…"));
       status().then(function (s) {
         if (!s.open) return close("closed");
