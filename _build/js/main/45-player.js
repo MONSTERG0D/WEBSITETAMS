@@ -13,17 +13,17 @@ function openPlayer(t) {
   player.classList.add("open"); player.setAttribute("aria-hidden", "false"); root.style.overflow = "hidden";
   duck(0, .4);
   var go = function () { var p = pv.play(); if (p && p.catch) p.catch(function () {}); };
-  if (m3u8 && pv.canPlayType("application/vnd.apple.mpegurl")) { pv.src = m3u8; pq.textContent = "Adaptive · up to 4K"; go(); }
+  if (m3u8 && pv.canPlayType("application/vnd.apple.mpegurl")) { pv.src = m3u8; go(); }
   else if (m3u8) {
     loadHlsJs(function (err) {
       if (err || !window.Hls || !window.Hls.isSupported()) { pv.src = mp4; go(); return; }
       hls = new window.Hls({ capLevelToPlayerSize: true, startLevel: -1 });
       hls.loadSource(m3u8); hls.attachMedia(pv);
-      hls.on(window.Hls.Events.LEVEL_SWITCHED, function (e, d) { var l = hls.levels[d.level]; if (l) pq.textContent = (l.height >= 2160 ? "4K" : l.height + "p") + " · original quality"; });
+      hls.on(window.Hls.Events.LEVEL_SWITCHED, function (e, d) { var l = hls.levels[d.level]; if (l) pq.textContent = l.height >= 2160 ? "4K" : l.height + "p"; });
       hls.on(window.Hls.Events.ERROR, function (e, d) { if (d.fatal) { hls.destroy(); hls = null; pv.src = mp4; go(); } });
       go();
     });
-  } else { pv.src = mp4; pq.textContent = "Original quality"; go(); }
+  } else { pv.src = mp4; go(); }
   sfx("open");
   setTimeout(function () { $(".player-close", player).focus(); }, 60);
 }
