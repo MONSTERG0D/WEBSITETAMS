@@ -35,8 +35,6 @@
 .s-head h2 { max-width: 18em; }
 .s-head p { max-width: 38em; }
 .s-head .more { white-space: nowrap; }
-/* anchors stop below the header */
-[id] { scroll-margin-top: 88px; }
 
 /* ---------- Cards: a picture, a title, one line ---------- */
 .grid-2 { display: grid; gap: clamp(28px, 3vw, 44px) clamp(16px, 2vw, 28px); grid-template-columns: repeat(2, minmax(0, 1fr)); }

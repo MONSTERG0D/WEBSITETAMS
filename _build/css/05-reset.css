@@ -1,7 +1,7 @@
 /* Reset and plain elements, screen-reader text, the skip link, icons, keys. */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--bg); overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--bg); overflow-x: clip; }      /* 88px: whatever is jumped or tabbed to stops below the header */
 body {
   background: var(--bg); color: var(--fg);
   font-family: var(--f-body); font-size: var(--fs-3); line-height: 1.55;
