@@ -659,7 +659,7 @@ P = [
  "Unreal Engine 5とC++で制作。絵画のような見た目です。",
  "Hecho con Unreal Engine 5 y C++, con un aspecto pictórico.",
  "Сделано на Unreal Engine 5 и C++, с живописной картинкой.",
- "مبنية بـUnreal Engine 5 وC++ بمظهر يشبه اللوحات.",
+ "مبنية بـUnreal Engine 5 وC++\u200e بمظهر يشبه اللوحات.",
  "用 Unreal Engine 5 和 C++ 制作，画面带绘画质感。",
  "Unreal Engine 5와 C++로 만들고, 그림 같은 화면을 가졌어요."),
 ("PC and console come first, then Mac, iPhone and Android.",
