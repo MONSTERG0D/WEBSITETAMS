@@ -44,6 +44,10 @@ const env = {
   TURNSTILE_SITE_KEY: "1x00000000000000000000AA", TURNSTILE_SECRET_KEY: "local",        // Cloudflare's own test key: the check always passes
   EMAIL_API_KEY: "local", MAIL_FROM: "THE AAMIR SHEIKH <login@localhost>", NOTIFY_EMAIL: "inbox@example.com", ADMIN_EMAIL: "owner@example.com",
   UPI_ID: "test.payee@upi", UPI_ID_BACKUP: "spare@upi", UPI_PAYEE_NAME: "Test Payee",
+  ASSETS: { async fetch(req) {                                                          // the files of the site, the way a function gets them from Pages
+    const p = page({ headers: Object.fromEntries(req.headers) }, new URL(req.url)), body = req.method === "HEAD" || p.status === 304 ? null : p.body;
+    return new Response(body, { status: p.status, headers: [...p.headers, ...(p.body ? [["content-length", String(p.body.length)]] : [])] });
+  } },
 };
 const yes = (body) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 globalThis.fetch = async (input, init = {}) => {

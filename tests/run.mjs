@@ -12,7 +12,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeWorld, SITE, OWNER, INBOX, now, wrongKey, logged } from "./lib/world.mjs";
 import { FakeD1, migrate } from "./lib/d1.mjs";
-import { parseHeaders, headersFor, parseRedirects, redirectFor, fileFor } from "./lib/pages.mjs";
+import { loadFunctions, parseHeaders, headersFor, parseRedirects, redirectFor, fileFor } from "./lib/pages.mjs";
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : null; };
@@ -1131,6 +1131,48 @@ test("an object where a number belongs is refused, it does not crash", async () 
     const r = await v.post("/api/orders", { service: "youtube", units, timing: "month", brief: BRIEF });
     eq([r.status, r.code], [400, "bad_units"], "units " + JSON.stringify(units));
   }
+});
+
+/* ================================================================ films and music in parts */
+about("films in parts");
+const film = Buffer.from(Array.from({ length: 1300007 }, (_, i) => (i * 31 + (i >> 9)) % 251));       // no two places look alike
+async function filmWorld() {
+  const w = await world();
+  w.env.ASSETS = { async fetch(req) {                                   // Pages: always the whole file, whatever part was asked for
+    const path = new URL(req.url).pathname, etag = '"abc"';
+    if (/gone/.test(path)) return new Response("no such page", { status: 404, headers: { "Content-Type": "text/html" } });
+    if (req.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+    return new Response(req.method === "HEAD" ? null : film, { headers: { "Content-Type": "video/mp4", "Content-Length": String(film.length), ETag: etag } });
+  } };
+  const get = async (path, headers = {}, method = "GET") => {
+    const r = await (await loadFunctions(ROOT))(new Request("https://theaamirsheikh.com" + path, { method, headers }), w.env);
+    return { status: r.status, h: (k) => r.headers.get(k), body: Buffer.from(await r.arrayBuffer()) };
+  };
+  return get;
+}
+
+test("a part of a film is exactly that part, wherever it lies", async () => {
+  const get = await filmWorld(), n = film.length;
+  for (const [range, a, b] of [["bytes=0-1", 0, 1], ["bytes=0-", 0, n - 1], ["bytes=1-", 1, n - 1], ["bytes=524288-524288", 524288, 524288], ["bytes=524287-1048577", 524287, 1048577], ["bytes=700000-", 700000, n - 1], ["bytes=-5", n - 5, n - 1], [`bytes=${n - 1}-${n + 99}`, n - 1, n - 1], ["bytes=-9999999", 0, n - 1]]) {
+    const r = await get("/assets/media/x.mp4", { Range: range });
+    eq([r.status, r.h("content-range"), r.h("content-length"), r.h("content-type")], [206, `bytes ${a}-${b}/${n}`, String(b - a + 1), "video/mp4"], range);
+    ok(r.body.equals(film.subarray(a, b + 1)), range + ": the bytes are the right ones");
+  }
+  const m = await get("/assets/audio/x.m4a", { Range: "bytes=10-19" });
+  ok(m.status === 206 && m.body.equals(film.subarray(10, 20)), "music as well");
+});
+
+test("everything else about films and pictures stays as Pages sends it", async () => {
+  const get = await filmWorld(), whole = async (path, headers) => { const r = await get(path, headers); return [r.status, r.body.length]; };
+  eq(await whole("/assets/media/x.mp4"), [200, film.length], "no part asked for"); eq((await get("/assets/media/x.mp4")).h("accept-ranges"), "bytes", "parts are offered");
+  for (const range of ["bytes=5-2", "bytes=-", "bytes=a-b", "lines=0-1", "bytes=0-1,5-9"]) eq(await whole("/assets/media/x.mp4", { Range: range }), [200, film.length], range);
+  eq(await whole("/assets/media/x.mp4", { Range: "bytes=0-1", "If-Range": '"old"' }), [200, film.length], "the file has changed since");
+  eq(await whole("/assets/media/x.mp4", { Range: "bytes=0-1", "If-Range": '"abc"' }), [206, 2], "the file is still the same");
+  eq(await whole("/assets/media/x.mp4", { "If-None-Match": '"abc"' }), [304, 0], "the browser has it already");
+  eq(await whole("/assets/media/x.webp", { Range: "bytes=0-1" }), [200, film.length], "a picture");
+  eq((await get("/assets/media/gone.mp4", { Range: "bytes=0-1" })).status, 404, "a film that isn't there");
+  const past = await get("/assets/media/x.mp4", { Range: `bytes=${film.length}-` }); eq([past.status, past.h("content-range"), past.body.length], [416, "bytes */" + film.length, 0], "past the end");
+  const head = await get("/assets/media/x.mp4", { Range: "bytes=0-1" }, "HEAD"); eq([head.status, head.h("content-length"), head.h("accept-ranges"), head.body.length], [200, String(film.length), "bytes", 0], "only the headers");
 });
 
 /* ================================================================ _headers and _redirects */

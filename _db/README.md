@@ -31,6 +31,7 @@ No new setting is needed. `EMAIL_API_KEY`, `MAIL_FROM`, `TURNSTILE_SITE_KEY`, `T
 | `functions/api/_middleware.js` | Runs first on every API request: refuses writes from other websites, closes the API on old copies of the site, turns crashes into JSON errors, puts the security headers on every answer. |
 | `functions/api/contact.js`, `functions/_lib/contact.js` | `GET` and `POST /api/contact` — the message form (a message, a price request or feedback), no account needed. |
 | `functions/api/admin/messages.js` | The owner's list of messages. `POST { id, action }`: `done`, `reopen`, `spam`, `delete`. |
+| `functions/assets/media/`, `functions/assets/audio/`, `functions/_lib/parts.js` | Send films and music in parts. Cloudflare Pages only sends whole files, and then iPhones may not play them and nobody can jump inside a film. No data, no sign-in. |
 | `functions/_lib/text.js` | Cleans what people type before it is stored or mailed. |
 | `_headers`, `_redirects` | Security headers and caching of the files, and old addresses. The comments in them say how they work. |
 | `tests/` | `node tests/run.mjs` tests the whole backend, `node tests/serve.mjs` runs the site on this computer. |
@@ -59,7 +60,7 @@ No new setting is needed. `EMAIL_API_KEY`, `MAIL_FROM`, `TURNSTILE_SITE_KEY`, `T
 | `_db/migrations/` | The database schema, one numbered file per change. |
 | `_db/setup/` | Two one-line files that label each database as live or preview. |
 
-The rest of the site is untouched: only addresses under `/api/` reach the Functions.
+The rest of the site is untouched: only addresses under `/api/`, `/assets/media/` and `/assets/audio/` reach the Functions. The free plan allows 100,000 of these requests a day; one visit to Work makes about 30.
 
 ## Databases
 

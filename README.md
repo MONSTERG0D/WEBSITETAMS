@@ -33,7 +33,7 @@ Plain HTML, CSS and JavaScript. No framework, and nothing is built on the server
 - **Accessibility:** colour-vision modes, high contrast, brightness, text size, reduced motion, underlined links, read-aloud. Every page works with the keyboard alone, and can be read without JavaScript.
 - **Your photo:** save an upright picture, 1200 × 1600 with your face in the upper half, as `assets/img/aamir.webp` and run the build. It takes the fox's place on About.
 - **Your drawings:** save them as `assets/img/insp/drawn/<key>.webp`, 900 × 1200, and run the build: `wolves`, `rdr2`, `hollow`, `lighthouse`, `dmc`, `mackesy`, `spidey`, `pentagram`.
-- **Films:** `CLIPS` and `CLIPS2` in `_build/core.py`. Each film needs `assets/media/<name>.mp4`, `<name>-loop.mp4` (short, no sound) and `<name>.webp`. Money Follows streams in steps up to 4K from `assets/media/money-follows/` (Cloudflare Pages allows 25 MB per file).
+- **Films:** `CLIPS` and `CLIPS2` in `_build/core.py`. Each film needs `assets/media/<name>.mp4`, `<name>-loop.mp4` (short, no sound) and `<name>.webp`. Keep a loop under 600 KB (960 px wide is enough). Money Follows streams in steps up to 4K from `assets/media/money-follows/` (Cloudflare Pages allows 25 MB per file). A small function sends films and music in parts, so that iPhones play them (`functions/_lib/parts.js`).
 - **3D models that turn:** `assets/media/turn-*.mp4`, one full turn each. Drag, or use the slider.
 - **Pictures:** `picture()` in `_build/core.py` uses `<name>.webp` and, when it exists, the 640 px copy `<name>-sm.webp`. Only pictures and films of the games belong here, never models or game files: this repository is public.
 - **Prices:** `_build/catalog.py`. The page, the order panel and the server all follow.
