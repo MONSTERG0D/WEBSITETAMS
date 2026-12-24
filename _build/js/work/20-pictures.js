@@ -11,7 +11,7 @@ TAS.ready(function () {
     img = $("img", box); cap = $(".lbox-cap", box); num = $(".lbox-n", box);
     $(".lbox-x", box).textContent = T("Close"); $(".lbox-prev", box).setAttribute("aria-label", T("Previous picture")); $(".lbox-next", box).setAttribute("aria-label", T("Next picture"));
     box.addEventListener("click", function (e) {
-      if (e.target.closest(".lbox-prev")) go(-1); else if (e.target.closest(".lbox-next")) go(1); else if (e.target.closest(".lbox-x") || e.target.closest(".lbox-stage") && e.target !== img) close();
+      if (e.target.closest(".lbox-prev")) go(-1); else if (e.target.closest(".lbox-next")) go(1); else if (e.target.closest(".lbox-x") || e.target.closest(".lbox-stage") && e.target !== img && e.detail < 2) close();      // detail 2 is the second half of the double click that opened it
     });
     box.addEventListener("pointerdown", function (e) { down = e.isPrimary ? e.clientX : null; });
     box.addEventListener("pointerup", function (e) { if (down === null || e.target.closest("button")) return; var d = e.clientX - down; down = null; if (Math.abs(d) > 48) go((d < 0) === (doc.documentElement.dir !== "rtl") ? 1 : -1); });

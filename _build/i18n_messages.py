@@ -562,4 +562,7 @@ P = [
  "حدث خطأ ما. حاول مرة أخرى أو راسلني هنا:",
  "出了点问题。请再试一次，或从这里联系我：",
  "문제가 생겼어요. 다시 시도하거나 여기로 보내 주세요:"),
+# the film player
+("Loading…", "Lädt…", "Chargement…", "読み込み中…", "Cargando…", "Загрузка…", "جارٍ التحميل…", "加载中…", "불러오는 중…"),
+("This film doesn’t load right now.", "Dieser Film lädt gerade nicht.", "Ce film ne se charge pas pour le moment.", "この映像はいま読み込めません。", "Este vídeo no carga ahora mismo.", "Этот ролик сейчас не загружается.", "هذا الفيلم لا يُحمَّل الآن.", "这个影片现在无法加载。", "지금은 이 영상을 불러올 수 없어요."),
 ]

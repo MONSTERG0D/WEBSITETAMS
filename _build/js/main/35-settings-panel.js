@@ -20,8 +20,8 @@ function trap(box, e) {
   if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
 }
 function openPanel() {
-  if (!panel) return; closePause(true);
-  panelLast = doc.activeElement; panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
+  if (!panel) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true);
+  panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; syncPanel(); sfx("open");
   setTimeout(function () { var c = $("[data-panel-close]", panel); if (c) c.focus(); }, 60);
@@ -35,7 +35,7 @@ function closePanel() {
 }
 $$("[data-panel-open]").forEach(function (b) { b.addEventListener("click", openPanel); });
 if (panel) {
-  panel.addEventListener("click", function (e) { if (e.target === panel || e.target.closest("[data-panel-close]")) closePanel(); });
+  panel.addEventListener("click", function (e) { if (e.target === panel && e.detail < 2 || e.target.closest("[data-panel-close]")) closePanel(); });
   panel.addEventListener("keydown", function (e) { trap($(".panel-card", panel), e); });
   panel.addEventListener("change", function (e) {
     var t = e.target, n = t.name;

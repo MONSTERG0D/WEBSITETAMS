@@ -16,7 +16,7 @@ function closePause(silent) {
 }
 $$(".menu-btn").forEach(function (b) { b.addEventListener("click", openPause); });
 if (pause) {
-  pause.addEventListener("click", function (e) { if (e.target === pause || e.target.closest("[data-resume]")) closePause(); });
+  pause.addEventListener("click", function (e) { if (e.target === pause && e.detail < 2 || e.target.closest("[data-resume]")) closePause(); });
   pause.addEventListener("keydown", function (e) {
     var items = $$(".pause-list a, .pause-list button", pause);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
