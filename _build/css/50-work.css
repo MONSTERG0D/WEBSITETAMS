@@ -29,7 +29,8 @@
   .films--early > .clip:first-child { grid-column: 1 / -1; }
 }
 /* phones: the two short type films share a row, the others get the full width */
-@media (max-width: 560px) { .films-mid > .clip:first-child, .films:not(.films--early) > .clip:last-child { grid-column: 1 / -1; } .films .play-ico { width: 38px; height: 38px; inset-inline-start: 9px; bottom: 9px; } }
+@media (max-width: 560px) { .films, .films--early { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.2rem, (100% - 18px) / 2)), 1fr)); }      /* never more than two; one with big text */
+  .films-mid > .clip:first-child, .films:not(.films--early) > .clip:last-child { grid-column: 1 / -1; } .films .play-ico { width: 38px; height: 38px; inset-inline-start: 9px; bottom: 9px; } }
 .work-top .jump a { min-width: 28px; justify-content: center; }
 
 /* ---------- Two games, one picture each ---------- */
@@ -68,7 +69,7 @@ a.arch-in:not([data-zoom]) { cursor: pointer; }
 .bot .tile-media { aspect-ratio: auto; height: 100%; }
 .bot .bot-s { color: var(--fg); font-size: var(--fs-2); margin-top: 10px; }
 @media (max-width: 1000px) { .bots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .bots { grid-template-columns: minmax(0, 1fr); } .bot { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 560px) { .bots { grid-template-columns: minmax(0, 1fr); } .bot { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } [data-big] .bot { grid-template-columns: minmax(0, 1fr); } [data-big] .bot .card-m { width: 160px; } }
 
 /* ================= The project pages ================= */
 .shot { min-width: 0; }

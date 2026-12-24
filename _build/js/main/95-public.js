@@ -9,6 +9,7 @@ var names = {
   doc: doc, root: root, ROOT: ROOT,            // document, <html>, the path back to the site's root ("" or "../")
   $: $, $$: $$, ss: ss,                        // one element, a list of elements, sessionStorage: ss(key) reads, ss(key, value) writes
   canHover: canHover, reduced: reduced,        // a mouse is in use; reduced() is true when motion is switched off
+  calm: calm,                                  // true when films should stay pictures: motion off, data saver on, or a very slow line
   announce: announce,                          // says a line to screen readers
   on: on, emit: emit,                          // messages: "interface", "start", "skip-intro" (00-helpers.js)
   WA: WA, MAIL: MAIL,                          // WhatsApp number, email address
@@ -27,6 +28,7 @@ var names = {
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
+  wholeFilm: wholeFilm,                        // wholeFilm(video, address, then): fetches a film whole and hands it over from memory
   signedInHint: signedInHint, paintAccount: paintAccount   // looks signed in (a cookie, only a hint); paintAccount(true | false) sets the header, menu and footer links
 };
 Object.keys(names).forEach(function (k) { TAS[k] = names[k]; });

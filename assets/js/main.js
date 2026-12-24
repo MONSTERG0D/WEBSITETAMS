@@ -23,7 +23,8 @@ var WA = "918082285886", MAIL = "ak4418561@gmail.com";
 /* Messages between the parts and the page files: TAS.on("interface", fn).
    "interface"   the visitor changed the interface (Riot, Noir, Village)
    "start"       the page is on show: the intro is over, or there was none (home page only)
-   "skip-intro"  Esc was pressed while the intro is open */
+   "skip-intro"  Esc was pressed while the intro is open
+   "film"        a film the browser first refused is there now, fetched whole (60-previews.js) */
 var heard = {};
 function on(name, fn) { (heard[name] = heard[name] || []).push(fn); }
 function emit(name) { (heard[name] || []).forEach(function (fn) { fn(); }); }
@@ -47,6 +48,8 @@ if (!UI[S.ui]) S.ui = "noir";
 if (S.link || !UI[S.track]) S.track = S.ui;
 function save() { try { localStorage.setItem("tas", JSON.stringify(S)); } catch (e) {} }
 function reduced() { return sysReduce || S.motion === "reduce"; }
+/* Films stay pictures and nothing loads by itself: motion is switched off, the browser saves data, or the line is very slow. */
+function calm() { var net = navigator.connection || {}; return reduced() || net.saveData === true || /2g/.test(net.effectiveType || ""); }
 
 /* The nine languages: T("English text") gives the visitor's language. The text of the page itself is swapped once, here. */
 var LANG = { en: "English", de: "Deutsch", fr: "Français", ja: "日本語", es: "Español", ru: "Русский", ar: "العربية", zh: "中文", ko: "한국어" };
@@ -59,6 +62,10 @@ function translatePage() {
   var w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var pa = n.parentNode; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName) || (pa.closest && pa.closest("svg, [data-no-i18n], [lang]:not(html)"))) return 2; return n.nodeValue.trim() ? 1 : 2; } });
   var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(function (n) { var raw = n.nodeValue, k = raw.replace(/\s+/g, " ").trim(); if (DICT[k] !== undefined) n.nodeValue = raw.match(/^\s*/)[0] + DICT[k] + raw.match(/\s*$/)[0]; });
+  if (S.lang === "ar") {      // "90 Day Progress" would read "Day Progress 90", and "This Is My…" "…This Is My". An invisible mark keeps them left to right
+    w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { var n = w.currentNode, v = n.nodeValue; if (/^\s*\d+ [A-Za-z]/.test(v)) n.nodeValue = "\u200e" + v; else if (/^[A-Z][^\u0600-\u06ff]*[…*]$/.test(v)) n.nodeValue = v + "\u200e"; }
+  }
   ["aria-label", "placeholder", "alt"].forEach(function (a) { $$("[" + a + "]").forEach(function (el) { if (el.closest("[lang]:not(html)")) return; var v = el.getAttribute(a); if (DICT[v] !== undefined) el.setAttribute(a, DICT[v]); }); });
   var parts = doc.title.split(" — "); if (DICT[parts[0]] !== undefined) { parts[0] = DICT[parts[0]]; doc.title = parts.join(" — "); }
 }
@@ -237,7 +244,8 @@ function applyVisual() {
   if (S.motion) root.setAttribute("data-motion", S.motion); else root.removeAttribute("data-motion");
   if (S.links) root.setAttribute("data-links", "1"); else root.removeAttribute("data-links");
   var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", S.cvd === "contrast" ? "#000000" : UI[S.ui].color);
-  drawings(); syncPanel();
+  root.toggleAttribute("data-big", +S.text >= 115);
+  drawings(); syncPanel(); fitHead();
 }
 /* The line drawings (robot, arm, bin) move by themselves and don't know "Reduce motion", so they are stopped and started here. */
 function drawings() {
@@ -283,8 +291,8 @@ function trap(box, e) {
   if (e.shiftKey && doc.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && doc.activeElement === z) { e.preventDefault(); a.focus(); }
 }
 function openPanel() {
-  if (!panel) return; closePause(true);
-  panelLast = doc.activeElement; panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
+  if (!panel) return; panelLast = menuOpen() ? lastFocus : doc.activeElement; closePause(true);
+  panel.classList.add("open"); panel.setAttribute("aria-hidden", "false");
   $$("[data-panel-open]").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
   root.style.overflow = "hidden"; syncPanel(); sfx("open");
   setTimeout(function () { var c = $("[data-panel-close]", panel); if (c) c.focus(); }, 60);
@@ -298,7 +306,7 @@ function closePanel() {
 }
 $$("[data-panel-open]").forEach(function (b) { b.addEventListener("click", openPanel); });
 if (panel) {
-  panel.addEventListener("click", function (e) { if (e.target === panel || e.target.closest("[data-panel-close]")) closePanel(); });
+  panel.addEventListener("click", function (e) { if (e.target === panel && e.detail < 2 || e.target.closest("[data-panel-close]")) closePanel(); });
   panel.addEventListener("keydown", function (e) { trap($(".panel-card", panel), e); });
   panel.addEventListener("change", function (e) {
     var t = e.target, n = t.name;
@@ -365,7 +373,7 @@ function closePause(silent) {
 }
 $$(".menu-btn").forEach(function (b) { b.addEventListener("click", openPause); });
 if (pause) {
-  pause.addEventListener("click", function (e) { if (e.target === pause || e.target.closest("[data-resume]")) closePause(); });
+  pause.addEventListener("click", function (e) { if (e.target === pause && e.detail < 2 || e.target.closest("[data-resume]")) closePause(); });
   pause.addEventListener("keydown", function (e) {
     var items = $$(".pause-list a, .pause-list button", pause);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -376,7 +384,7 @@ if (pause) {
 }
 
 /* The video player: HLS for the 4K originals, plain files for the rest. Any link or button with data-play opens it. */
-var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null;
+var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null, playerNo = 0;
 function loadHlsJs(cb) {
   if (window.Hls) return cb();
   var s = doc.createElement("script"); s.src = ROOT + "assets/js/vendor/hls.light.min.js"; s.onload = function () { cb(); }; s.onerror = function () { cb(true); }; doc.head.appendChild(s);
@@ -384,15 +392,20 @@ function loadHlsJs(cb) {
 function openPlayer(t) {
   if (!player) return;
   var mp4 = t.getAttribute("data-play"), m3u8 = t.getAttribute("data-hls"), title = t.getAttribute("data-ptitle") || t.getAttribute("data-title"), ori = t.getAttribute("data-ori") || "h";
-  playerLast = doc.activeElement;
+  if (!playerOpen()) playerLast = doc.activeElement;
+  var no = ++playerNo, stale = function () { return no !== playerNo; };      // closed, or another film was opened, while this one was still on its way
+  if (hls) { hls.destroy(); hls = null; }
   player.classList.remove("v", "h"); player.classList.add(ori);
   pv.poster = t.getAttribute("data-poster") || ""; pt.textContent = title || ""; pq.textContent = "";
   player.classList.add("open"); player.setAttribute("aria-hidden", "false"); root.style.overflow = "hidden";
   duck(0, .4);
   var go = function () { var p = pv.play(); if (p && p.catch) p.catch(function () {}); };
+  // the browser refuses the file (60-previews.js says why): fetch it whole
+  pv.onerror = function () { pv.onerror = null; if (stale() || hls || !pv.getAttribute("src")) return; pq.textContent = T("Loading…"); fetch(mp4).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (stale()) return; pq.textContent = ""; pv.src = URL.createObjectURL(b); go(); }).catch(function () { if (!stale()) pq.textContent = T("This film doesn’t load right now."); }); };
   if (m3u8 && pv.canPlayType("application/vnd.apple.mpegurl")) { pv.src = m3u8; go(); }
   else if (m3u8) {
     loadHlsJs(function (err) {
+      if (stale()) return;
       if (err || !window.Hls || !window.Hls.isSupported()) { pv.src = mp4; go(); return; }
       hls = new window.Hls({ capLevelToPlayerSize: true, startLevel: -1 });
       hls.loadSource(m3u8); hls.attachMedia(pv);
@@ -407,13 +420,13 @@ function openPlayer(t) {
 function playerOpen() { return !!player && player.classList.contains("open"); }
 function closePlayer() {
   if (!playerOpen()) return;
-  pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
+  playerNo++; pv.onerror = null; pv.pause(); if (hls) { hls.destroy(); hls = null; } pv.removeAttribute("src"); pv.load();
   player.classList.remove("open"); player.setAttribute("aria-hidden", "true"); root.style.overflow = "";
   duck(1, .8);
   sfx("close"); if (playerLast && playerLast.focus) playerLast.focus();
 }
 if (player) {
-  player.addEventListener("click", function (e) { if (e.target === player || e.target.closest(".player-close") || e.target.classList.contains("player-stage")) closePlayer(); });
+  player.addEventListener("click", function (e) { if (e.detail > 1 && !e.target.closest(".player-close")) return; if (e.target === player || e.target.closest(".player-close") || e.target.classList.contains("player-stage")) closePlayer(); });
   player.addEventListener("keydown", function (e) { trap(player, e); });
 }
 doc.addEventListener("click", function (e) { var t = e.target.closest("[data-play]"); if (!t) return; e.preventDefault(); unlock(); openPlayer(t); });
@@ -439,10 +452,21 @@ doc.addEventListener("keydown", function (e) {
   else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["noir", "riot", "village"][+e.key - 1]); }
 });
 
-/* The header: its border while scrolling, and the sign-in links (header, menu, footer). */
+/* The header: its border while scrolling, how it makes room, and the sign-in links (header, menu, footer). */
 var head = $(".site-head");
 function onScroll() { if (head) head.classList.toggle("scrolled", window.scrollY > 8); }
 window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* Long words, the wide letters of Riot or bigger text: then name, links and buttons don't fit side by side, and the last button would
+   stand outside the screen. One step after the other until it fits: "snug" everything moves closer together, "slim" the links go into
+   the menu as they do on phones, "bare" the button does too (it stands in the menu). */
+function fitHead() {
+  var row = head && $(".wrap", head), steps = ["snug", "slim", "bare"], i = 0; if (!row) return;
+  var out = function () { var a = row.getBoundingClientRect(), b = row.lastElementChild.getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingLeft); return b.right > a.right - pad + 1 || b.left < a.left + pad - 1; };
+  steps.forEach(function (c) { head.classList.remove(c); });
+  while (i < steps.length && out()) head.classList.add(steps[i++]);
+}
+window.addEventListener("resize", fitHead); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fitHead);
 
 /* header, menu and footer links say "Account" while signed in. The tas_in cookie is only a hint
    for this label; the real session cookie cannot be read by scripts. */
@@ -456,8 +480,17 @@ paintAccount(signedInHint());
 
 /* Films in tiles. With a mouse they play silently under the pointer (or on keyboard focus). On touch screens, and for films
    marked data-loop everywhere, they play while they are in view. Never more than three at once: the ones nearest the middle win. */
-function loadVid(v) { if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src; }
-function playIn(m) { if (reduced()) return; var v = $("video", m); if (!v) return; loadVid(v); var p = v.play(); if (p && p.then) p.then(function () { if (!v.paused) m.classList.add("playing"); }).catch(function () {}); }
+function loadVid(v) {
+  if (!v.dataset.src || v.getAttribute("src")) return;
+  v.addEventListener("error", function () { wholeFilm(v, v.dataset.src, function () { emit("film"); }); }, { once: true });
+  v.src = v.dataset.src;
+}
+/* Cloudflare Pages always sends a whole file, never a part of one. A browser that wants films in parts (Safari) may refuse it, and
+   no browser can jump inside a film that comes that way. Fetched whole and played from memory, both work. */
+function wholeFilm(v, address, then) {
+  return fetch(address).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); if (then) then(); });
+}
+function playIn(m) { if (calm()) return; var v = $("video", m); if (!v) return; loadVid(v); var p = v.play(); if (p && p.then) p.then(function () { if (!v.paused) m.classList.add("playing"); }).catch(function () {}); }
 function stopIn(m) { var v = $("video", m); if (!v) return; v.pause(); m.classList.remove("playing"); }
 var previews = $$(".tile-media[data-preview]"), inView = $$(".tile-media[data-loop]"), MAX_FILMS = 3;
 if (canHover) previews.forEach(function (m) {
@@ -467,15 +500,19 @@ if (canHover) previews.forEach(function (m) {
 }); else inView = inView.concat(previews);
 if (inView.length && "IntersectionObserver" in window) {
   var seenFilms = [];
-  var vio = new IntersectionObserver(function (es) {
-    es.forEach(function (en) {
-      var i = seenFilms.indexOf(en.target), on = en.isIntersecting && en.intersectionRatio > .45;
-      if (on && i < 0) seenFilms.push(en.target); else if (!on && i > -1) { seenFilms.splice(i, 1); stopIn(en.target); }
-    });
+  var nearest = function () {
     var far = function (m) { var r = m.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - window.innerHeight / 2); };
     seenFilms.map(function (m) { return [far(m), m]; }).sort(function (a, b) { return a[0] - b[0]; })
       .forEach(function (x, i) { if (i < MAX_FILMS && !x[1].hasAttribute("data-held")) playIn(x[1]); else if (i >= MAX_FILMS) stopIn(x[1]); });
+  };
+  var vio = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      var i = seenFilms.indexOf(en.target), here = en.isIntersecting && en.intersectionRatio > .45;
+      if (here && i < 0) seenFilms.push(en.target); else if (!here && i > -1) { seenFilms.splice(i, 1); stopIn(en.target); }
+    });
+    nearest();
   }, { threshold: [0, .25, .46, .75, 1] });
+  on("film", nearest);
   inView.forEach(function (m) { vio.observe(m); });
 }
 
@@ -633,6 +670,7 @@ var names = {
   doc: doc, root: root, ROOT: ROOT,            // document, <html>, the path back to the site's root ("" or "../")
   $: $, $$: $$, ss: ss,                        // one element, a list of elements, sessionStorage: ss(key) reads, ss(key, value) writes
   canHover: canHover, reduced: reduced,        // a mouse is in use; reduced() is true when motion is switched off
+  calm: calm,                                  // true when films should stay pictures: motion off, data saver on, or a very slow line
   announce: announce,                          // says a line to screen readers
   on: on, emit: emit,                          // messages: "interface", "start", "skip-intro" (00-helpers.js)
   WA: WA, MAIL: MAIL,                          // WhatsApp number, email address
@@ -651,6 +689,7 @@ var names = {
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
+  wholeFilm: wholeFilm,                        // wholeFilm(video, address, then): fetches a film whole and hands it over from memory
   signedInHint: signedInHint, paintAccount: paintAccount   // looks signed in (a cookie, only a hint); paintAccount(true | false) sets the header, menu and footer links
 };
 Object.keys(names).forEach(function (k) { TAS[k] = names[k]; });

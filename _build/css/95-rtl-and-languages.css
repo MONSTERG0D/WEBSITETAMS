@@ -6,6 +6,8 @@ html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animati
 :root[lang="ja"][data-ui="noir"], :root[lang="ja"][data-ui="village"] { --f-display: "Instrument Serif", "Shippori Mincho", serif; }
 :root[lang="ja"] .label { letter-spacing: .04em; }
 :root[lang="ja"] .h-xl, :root[lang="ja"] .pull { line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+/* titles break between words, and no letter is left alone on the last line (browsers that can't do this keep the line above) */
+:root[lang="ja"] :is(.h-xl, .h-l, .pull) { word-break: auto-phrase; text-wrap: balance; }
 :root[lang="ru"] { --f-body: "Space Grotesk", "Manrope", system-ui, sans-serif; --f-serif: "Instrument Serif", "Playfair Display", Georgia, serif; }
 :root[lang="ru"][data-ui="riot"] { --f-display: "Anton", "Oswald", Impact, sans-serif; }
 :root[lang="ru"][data-ui="noir"], :root[lang="ru"][data-ui="village"] { --f-display: "Instrument Serif", "Playfair Display", serif; }

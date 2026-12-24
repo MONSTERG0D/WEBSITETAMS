@@ -3,7 +3,7 @@
 .acct [hidden] { display: none !important; }
 .acct-card { width: min(100%, 540px); display: grid; gap: 20px; padding: clamp(20px, 3vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-card); }
 .acct-h { font-size: var(--fs-3); font-weight: 600; line-height: 1.3; }
-.acct-status { width: min(100%, 540px); scroll-margin-top: 84px; }
+.acct-status { width: min(100%, 540px); }
 .acct-status:empty { display: none; }
 .acct-form { display: grid; gap: 14px; }
 .acct-form > .btn, .acct .g-btn { width: 100%; }

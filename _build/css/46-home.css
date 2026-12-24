@@ -44,6 +44,7 @@
 .film .film-m { height: var(--fh); }
 .film-t { display: grid; margin-top: 12px; font-size: var(--fs-2); line-height: 1.4; }
 .film-t b { font-weight: 600; white-space: nowrap; }
+[data-big] .film-t b { white-space: normal; }
 .film-t b .i { width: .8em; height: .8em; margin-inline-start: .35em; vertical-align: -.02em; color: var(--accent); }
 .film-t span:not(.sr) { color: var(--fg-2); }
 .film a:hover b { color: var(--accent); }
@@ -101,3 +102,12 @@
   .films-go .more { margin-inline-end: auto; }
   .me-p { grid-column: 1 / span 8; }
 }
+
+/* ---------- Bigger text (Settings): name, words and price of an offer one below the other ---------- */
+@media (max-width: 1360px) {
+  [data-big] .offer a { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  [data-big] .of-n { grid-column: 1; }
+  [data-big] .of-p { grid-column: 2; grid-row: 1; }
+  [data-big] .of-w { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { [data-big] .offer a { grid-template-columns: minmax(0, 1fr); } [data-big] .of-p { grid-column: 1; grid-row: auto; justify-self: start; } }

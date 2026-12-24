@@ -87,7 +87,7 @@ TAS.ready(function () {
   ["pointerleave", "focusout"].forEach(function (e) { bar.addEventListener(e, function () { held = false; }); });
 
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; go(); }, { threshold: .15 }).observe($(".show-stage", show));
-  doc.addEventListener("visibilitychange", go);
+  doc.addEventListener("visibilitychange", go); TAS.on("film", go);
   if ("MutationObserver" in window) new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ["data-motion"] });   // the switch in Settings
   TAS.on("start", function () {
     var first = function () { begun = true; go(); };

@@ -46,7 +46,7 @@
 .lh-panel .lead { margin: 0; color: rgba(244,241,234,.86); }
 .lh-panel .mini { margin: 0; color: rgba(244,241,234,.72); }
 .lh-panel .btn { --b: #f4f1ea; color: #f4f1ea; }
-.lh-panel .btn--solid { color: #0b0b0d; }
+.lh-panel .btn--solid { color: var(--on-accent, #0b0b0d); }
 .lh-panel .m-links { justify-content: center; }
 .lh-rank { display: grid; justify-items: center; font-family: var(--f-display); line-height: .9; }
 .lh-rank b { font-size: var(--fs-6); font-weight: 400; color: var(--accent); }

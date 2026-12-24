@@ -12,7 +12,8 @@ var WA = "918082285886", MAIL = "ak4418561@gmail.com";
 /* Messages between the parts and the page files: TAS.on("interface", fn).
    "interface"   the visitor changed the interface (Riot, Noir, Village)
    "start"       the page is on show: the intro is over, or there was none (home page only)
-   "skip-intro"  Esc was pressed while the intro is open */
+   "skip-intro"  Esc was pressed while the intro is open
+   "film"        a film the browser first refused is there now, fetched whole (60-previews.js) */
 var heard = {};
 function on(name, fn) { (heard[name] = heard[name] || []).push(fn); }
 function emit(name) { (heard[name] || []).forEach(function (fn) { fn(); }); }

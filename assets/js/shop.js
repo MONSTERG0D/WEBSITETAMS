@@ -9,15 +9,16 @@ TAS.ready(function () {
 
   var CAT = window.TAS_CAT || null;
   var NUMLOC = S.lang === "en" ? "en-IN" : S.lang;   // English pages show Indian grouping: ₹1,00,000
+  // Arabic: an amount and "low–high" stay in reading order inside right-to-left text (the marks Intl adds would flip them)
+  function ltr(s) { return S.lang === "ar" ? "\u2066" + s.replace(/[\u200e\u200f\u2066\u2069]/g, "") + "\u2069" : s; }
   function inr(r) {
-    try { return new Intl.NumberFormat(NUMLOC, { style: "currency", currency: "INR", maximumFractionDigits: r % 1 ? 2 : 0 }).format(r); } catch (e) { return "₹" + r; }
+    try { return ltr(new Intl.NumberFormat(NUMLOC, { style: "currency", currency: "INR", maximumFractionDigits: r % 1 ? 2 : 0 }).format(r)); } catch (e) { return "₹" + r; }
   }
   function inrRange(a, b) {
     var s = null;
     try { var f = new Intl.NumberFormat(NUMLOC, { style: "currency", currency: "INR", maximumFractionDigits: 0 }); if (f.formatRange) s = f.formatRange(a, b); } catch (e) {}
     if (!s) s = inr(a) + "–" + inr(b);
-    // Arabic: keep "low–high" in reading order inside right-to-left text (the marks Intl adds would flip it)
-    return S.lang === "ar" ? "\u2066" + s.replace(/[\u200e\u200f]/g, "") + "\u2069" : s;
+    return ltr(s);
   }
   function inrMinor(m) { return m === null || m === undefined ? "" : inr(m / 100); }
   function estText(est) {
@@ -441,9 +442,8 @@ TAS.ready(function () {
 TAS.ready(function () {
   var $ = TAS.$, $$ = TAS.$$, boxes = $$("[data-loop]");
   if (!boxes.length || !("IntersectionObserver" in window)) return;
-  var saving = navigator.connection && navigator.connection.saveData;
   function play(box) {
-    var v = $("video", box); if (saving || TAS.reduced()) return stop(box);
+    var v = $("video", box); if (TAS.calm()) return stop(box);
     TAS.loadVid(v); var p = v.play();
     if (p && p.then) p.then(function () { box.classList.add("on"); }, function () {});
   }
@@ -453,5 +453,6 @@ TAS.ready(function () {
   }, { threshold: .35 });
   boxes.forEach(function (b) { seen.observe(b); });
   // "Reduce motion" in Settings takes effect at once
-  new MutationObserver(function () { boxes.forEach(function (b) { if (b.tasSeen) play(b); }); }).observe(TAS.root, { attributes: true, attributeFilter: ["data-motion"] });
+  function again() { boxes.forEach(function (b) { if (b.tasSeen) play(b); }); }
+  new MutationObserver(again).observe(TAS.root, { attributes: true, attributeFilter: ["data-motion"] }); TAS.on("film", again);
 });

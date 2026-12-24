@@ -35,8 +35,6 @@
 .s-head h2 { max-width: 18em; }
 .s-head p { max-width: 38em; }
 .s-head .more { white-space: nowrap; }
-/* anchors stop below the header */
-[id] { scroll-margin-top: 88px; }
 
 /* ---------- Cards: a picture, a title, one line ---------- */
 .grid-2 { display: grid; gap: clamp(28px, 3vw, 44px) clamp(16px, 2vw, 28px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -64,6 +62,7 @@
 /* ---------- Riot keeps its blade under the title ---------- */
 [data-ui="riot"] .slash-in::after { content: ""; position: absolute; left: -2%; bottom: -.14em; width: 0; height: 8px; background: linear-gradient(90deg, var(--blood), var(--crimson) 40%, var(--accent)); clip-path: polygon(0 30%, 93% 0, 100% 50%, 93% 100%, 0 70%); }
 [data-ui="riot"] .slash-in.in::after { animation: under .7s .4s var(--ease-io) forwards; }
+[dir="rtl"][data-ui="riot"] .slash-in::after { left: auto; right: -2%; transform: scaleX(-1); }
 @keyframes under { to { width: 40%; } }
 
 /* ---------- A smaller heading with a rule under it ---------- */
