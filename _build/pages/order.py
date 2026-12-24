@@ -16,7 +16,7 @@ LIKES = {
     "drift-grade": ("Drift", "reels", "colour"),
     "drift-tracking": (None, "reels", "tracking"),
     "chalamet-edit": ("Chalamet", "reels youtube", "reels"),
-    "coca-cola-doc": ("How They Sell", "youtube", "explainer"),
+    "coca-cola-doc": ("How Coca-Cola Sells", "youtube", "explainer"),
     "blind-justice": (None, "youtube three-d", "anim3d"),
     "lego-engineering": ("LEGO", "youtube", "explainer"),
     "physics-robotics": (None, "youtube", "explainer"),

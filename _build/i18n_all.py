@@ -4,44 +4,17 @@ import importlib, json, os, re
 
 from core import ROOT, I18N_LANGS, i18n_versions
 
-# The files with one row per string: (English, de, fr, ja, es, ru, ar, zh, ko), in a list called P.
-# When two files have the same English text, the later one in this list wins.
-# A NEW FILE: save it as _build/i18n_<name>.py with a list called P. Add its name at the end here if the order matters;
-# a file that is not named here is still used, after all of these.
-ROW_FILES = [
-    "i18n_p0",          # the first fixes: header, menu, intro, forms
-    "i18n_acct",        # account and sign-in
-    "i18n_admin",       # admin
-    "i18n_shop",        # prices, the order panel, orders, payments
-    "i18n_privacy",     # the privacy page
-    "i18n_polish",      # home strip, order form in steps, work timeline and terminal, the 404 ride
-    "i18n_game",        # Sundown Trail in the browser
-    "i18n_download",    # Sundown Trail for Android
-    "i18n_update",      # December 2026: story, struggles, FLOODGAME
-    "i18n_base",        # version 4: header, menu, settings, footer
-]
-# The first three files are older and have fewer languages in each row: i18n.py (de, fr, ja), i18n_more.py (es, ru, ar),
-# i18n_cjk.py (zh, ko). They come before the list above.
-OLDER = ("i18n_more", "i18n_cjk", "i18n_all")
-
+# One file per page or part: _build/i18n_<name>.py with a list called P, one row per text:
+# (English, de, fr, ja, es, ru, ar, zh, ko). A heading with markup inside is written as "html:Every <em>word</em>".
+# A new file is found by itself. When two files have the same English text, i18n_shared.py wins.
 def row_files():
     here = os.path.dirname(os.path.abspath(__file__))
-    found = sorted(f[:-3] for f in os.listdir(here) if re.fullmatch(r"i18n_\w+\.py", f))
-    return ROW_FILES + [f for f in found if f not in ROW_FILES and f not in OLDER]
+    found = sorted(f[:-3] for f in os.listdir(here) if re.fullmatch(r"i18n_\w+\.py", f) and f != "i18n_all.py")
+    return [f for f in found if f != "i18n_shared"] + ["i18n_shared"]
 
 def tables():
     """{"de": {English: German, ...}, ...} from all the files."""
-    import i18n, i18n_more, i18n_cjk
-    data = i18n.build_js()
-    keys = [t[0] for t in i18n.T]
-    missing = [k for k in keys if k not in i18n_more.M]
-    if missing: print("WARNING missing es/ru/ar:", missing[:10])
-    for i, code in enumerate(("es", "ru", "ar")):
-        data[code] = {k: v[i] for k, v in i18n_more.M.items()}
-    miss2 = [k for k in keys if k not in i18n_cjk.C]
-    if miss2: print("WARNING missing zh/ko:", miss2[:10])
-    for i, code in enumerate(("zh", "ko")):
-        data[code] = {k: v[i] for k, v in i18n_cjk.C.items()}
+    data = {code: {} for code in I18N_LANGS}
     for name in row_files():
         for row in importlib.import_module(name).P:
             assert len(row) == 9, (name, row[0])

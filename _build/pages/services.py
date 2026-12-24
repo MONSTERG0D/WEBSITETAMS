@@ -107,12 +107,12 @@ def media(pid):
     if pid == "reels":
         return f'<div class="arch">{film("money-follows", "Watch with sound")}</div>', "“Money Follows”, a vertical ad.", ""
     if pid == "youtube":
-        return film("coca-cola-doc", "Watch the film", "pkg-f--bars"), "“How They Sell”, a practice piece of mine. Not a job for the brand.", ""
+        return film("coca-cola-doc", "Watch the film", "pkg-f--bars"), "A practice piece, remade after MagnatesMedia. Not a job for the brand.", ""
     if pid == "three-d":
         return loop(f"{M}turn-engine.mp4", f"{M}turn-engine.webp", 960, 720), "A steam engine from my game, modelled in Blender.", ("work/3d.html", "See more models")
     if pid == "websites":
         return picture("assets/img/order/this-site", "The first screen of this website, cut into its three looks: Noir, Riot and Village", 1600, 1000, "(max-width: 860px) 100vw, 55vw"), "This site: my own work, in three looks and nine languages.", ""
-    return picture(SD + "train", "Sundown Trail: a steam train waits at a desert station in front of a red rock", 1600, 900, "(max-width: 860px) 100vw, 55vw"), "Sundown Trail, my own western.", ("sundown-trail/", "Play it in your browser")
+    return picture(SD + "train", "Sundown Trail: a steam train waits at a desert station in front of a red rock", 1600, 900, "(max-width: 860px) 100vw, 55vw"), "Sundown Trail, my own western.", ("work/sundown-trail.html", "See the game")
 
 def package(p):
     pic, words, link = media(p["id"])
