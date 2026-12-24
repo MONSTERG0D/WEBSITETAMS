@@ -21,7 +21,6 @@ LIKES = {
     "lego-engineering": ("LEGO", "youtube", "explainer"),
     "physics-robotics": (None, "youtube", "explainer"),
     "create-blue": (None, "youtube", "titles"),
-    "ink-reveal": (None, "", "reels"),
     "turn-engine": ("Steam engine", "three-d", "model"),
     "turn-coach": ("Stagecoach", "three-d", "model"),
     "turn-car": ("Steam car", "three-d", "model"),

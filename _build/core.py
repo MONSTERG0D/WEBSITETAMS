@@ -67,18 +67,7 @@ CLIPS2 = [
     ("this-is-my", "This Is My…", "Text motion", "", "t", False),
 ]
 CLIP = {c[0]: c for c in CLIPS + CLIPS2}
-CLIP["ink-reveal"] = ("ink-reveal", "Ink Reveal", "Study with footage by 19Bozzy92", "", "t", False)   # not shown on Work
-# Sundown Trail's in-game film (v3.11, from Aamir's "Timeline 1"): shown with the game on Work, not in the motion reel
-CLIP["sundown-trail"] = ("sundown-trail", "Sundown Trail — in-game film", "Test build · riding, rain, night", "2026", "h", False)
 HLS = {"money-follows": M + "money-follows/master.m3u8"}
-
-BLENDER = [
-    ("blender-2.webp", "Close-up · warm key", "Blender render: a pink-iced donut with sprinkles beside a ceramic mug in warm light"),
-    ("blender-5.webp", "Walnut table", "Blender render: a walnut coffee table with tapered legs on a light wooden floor"),
-    ("blender-1.webp", "A beam of sun", "Blender render: donut and mug on a dark concrete floor crossed by a beam of sunlight"),
-    ("blender-3.webp", "Depth of field", "Blender render: donut, spoon and mug with shallow depth of field"),
-    ("blender-4.webp", "Top-down · cool fill", "Blender render: top-down view of the donut and mug with blue shadows"),
-]
 
 def play_attrs(slug, p=""):
     c = CLIP[slug]

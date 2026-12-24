@@ -1,7 +1,7 @@
 """About (purpose.html): one page about him. Who he is, what he works with, how a fox gets made, the run so far,
 the part that usually gets cut, and what is on the desk now. Its styles are in css/55-about.css, its words in i18n_v4_about.py."""
 import os
-from core import ROOT, B, M, BLENDER, esc, ico, page, closing, more, picture
+from core import ROOT, B, M, ico, page, closing, more, picture
 
 A = "assets/img/about/"
 
@@ -95,7 +95,7 @@ def build():
 
 <section class="wrap section ab-so-far cv">
   <div><h2 class="h-l">The run so far</h2>
-    <figure class="ab-donut"><img src="{B}blender-2.webp" alt="{esc(BLENDER[0][2])}" width="1600" height="900" loading="lazy" decoding="async">
+    <figure class="ab-donut"><img src="{B}blender-2.webp" alt="Blender render: a pink-iced donut with sprinkles beside a ceramic mug in warm light" width="1600" height="900" loading="lazy" decoding="async">
       <figcaption>The donut in question.</figcaption></figure></div>
   <ol class="ab-times">{run}</ol>
 </section>
