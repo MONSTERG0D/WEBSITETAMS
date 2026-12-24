@@ -2,9 +2,11 @@
    Order (70-order.css) uses the price lines' small print too. The account page uses .os-total. */
 
 /* Big prices. The display fonts have no ₹, so the sign comes from the text font and not from whatever the computer has. */
-:root { --f-price: "Instrument Serif", "Space Grotesk", var(--f-display); }
+/* The serif has no rupee sign, Space Grotesk lends it one. It is called italic here so that no browser slants it into the first digit. */
+@font-face { font-family: "Rupee"; src: url("../fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; unicode-range: U+20B9; }
+:root { --f-price: "Instrument Serif", "Rupee", "Space Grotesk", var(--f-display); }
 :root[data-ui="riot"] { --f-price: "Anton", "Space Grotesk", var(--f-display); }
-.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); font-weight: 300; letter-spacing: var(--d-track); }
+.pkg-p, .os-total { font-family: var(--f-price); font-style: var(--d-style); font-weight: 300; letter-spacing: .015em; }
 [data-ui="riot"] :is(.pkg-p, .os-total) { font-weight: 700; font-synthesis: none; }
 
 /* ---------- A package: its film or picture on one side, what it is and what it costs on the other ---------- */
