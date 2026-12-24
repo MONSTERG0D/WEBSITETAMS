@@ -1,4 +1,4 @@
-/* Services: prices in the visitor's language, and the order panel. */
+/* Services: the order panel. One panel, filled for the service that was pressed. */
 TAS.ready(function () {
   var doc = TAS.doc, $ = TAS.$, $$ = TAS.$$, S = TAS.S, T = TAS.T, ROOT = TAS.ROOT, ss = TAS.ss, sfx = TAS.sfx,
     signedInHint = TAS.signedInHint, CAT = TAS.shop.CAT, inr = TAS.shop.inr, inrRange = TAS.shop.inrRange, estText = TAS.shop.estText,
@@ -11,9 +11,6 @@ TAS.ready(function () {
   var tierBox = $("[data-os-tiers]", el), tierList = $("[data-os-tier-list]", el), lenBox = $("[data-os-len]", el), units = $("[data-os-units]", el);
   var total = $("[data-os-total]", el), totalK = $("[data-os-total-k]", el), how = $("[data-os-how]", el), go = $("[data-os-submit]", el), goT = $("[data-os-submit-t]", el), outNote = $("[data-os-out]", el);
   var cur = null, busy = false;
-  // prices on the page, in the visitor's language
-  $$("[data-price]").forEach(function (p) { var it = items[p.getAttribute("data-price")]; if (it) p.textContent = basePrice(it); });
-  $$("[data-tier-price]").forEach(function (p) { var v = p.getAttribute("data-tier-price").split("-"); p.textContent = inrRange(+v[0], +v[1]); });
 
   function val(name) { var i = $('input[name="' + name + '"]:checked', form); return i ? i.value : null; }
   function choice() { return { tier: val("tier"), units: lenBox.hidden ? null : +units.value, timing: val("timing") }; }
