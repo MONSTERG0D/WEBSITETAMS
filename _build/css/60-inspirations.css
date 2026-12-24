@@ -15,7 +15,7 @@
 .in-loved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 80px); }
 .in-loved ul { display: grid; gap: clamp(56px, 8vw, 124px); align-content: start; }
 .in-loved ul + ul { margin-top: clamp(80px, 13vw, 200px); }
-.in-line { margin-top: 16px; font-size: var(--fs-4); line-height: 1.35; max-width: 24em; text-wrap: balance; }
+.in-line { margin-top: 16px; font-size: var(--fs-4); line-height: 1.35; max-width: 24em; text-wrap: pretty; }
 .in-where { margin-top: 12px; color: var(--fg-2); max-width: 32em; text-wrap: pretty; }
 .in-loved .more { margin-top: 4px; }
 .in-draw { width: min(100%, 300px); aspect-ratio: 3 / 4; margin: 9px 0 34px 9px; }
