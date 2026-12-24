@@ -7,7 +7,7 @@ TAS.ready(function () {
   var stage = $("[data-ride-stage]", box), cv = $("[data-ride-canvas]", box), g = cv.getContext("2d");
   var card = $("[data-ride-card]", box), endp = $("[data-ride-end]", box), say = $("[data-ride-say]", box);
   var elDist = $("[data-ride-dist]", box), elApples = $("[data-ride-apples]", box), elBest = $("[data-ride-best]", box);
-  var RL = ["D", "C", "B", "A", "S", "SS", "SSS"], RW = ["Dull", "Cool", "Bravo", "Absolute", "Stylish", "Sensational", "Smokin' Sexy Style"];
+  var RL = ["D", "C", "B", "A", "S", "SS", "SSS"], RW = ["Warm-up", "Cool", "Bravo", "Absolute", "Stylish", "Sensational", "Smokin' Sexy Style"];
   var best = 0; try { best = +localStorage.getItem("tasRide") || 0; } catch (e) {}
   elBest.textContent = best ? String(best) : "—";
   var W = 0, H = 0, s = 1, gy = 0, dpr = 1, HX = 0;

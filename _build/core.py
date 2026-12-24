@@ -12,6 +12,9 @@ EMAIL = "ak4418561@gmail.com"
 WHATSAPP = "918082285886"          # +91 80822 85886 (wa.me format, no +)
 GITHUB = "https://github.com/MONSTERG0D"
 INSTAGRAM = [("the_aamir_sheikh", "https://www.instagram.com/the_aamir_sheikh/"), ("stry.tas", "https://www.instagram.com/stry.tas/")]
+# Empty until there is one. Fill it in, run the build, and it shows in the footer, on About and on Contact.
+LINKEDIN = ""                      # the full address: "https://www.linkedin.com/in/..."
+CV = ""                            # the file, put in assets/ first: "assets/aamir-sheikh-cv.pdf"
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -165,7 +168,7 @@ JSONLD = '<script type="application/ld+json">' + json.dumps({
          "affiliation": {"@type": "CollegeOrUniversity", "name": "Tezpur University"},
          "address": {"@type": "PostalAddress", "addressLocality": "Tezpur", "addressRegion": "Assam", "addressCountry": "IN"},
          "knowsAbout": ["Motion design", "Video editing", "Colour grading", "3D modelling", "Blender", "Game development", "Robotics", "Web development"],
-         "sameAs": [GITHUB] + [u for _, u in INSTAGRAM]},
+         "sameAs": [GITHUB, *(u for _, u in INSTAGRAM), *([LINKEDIN] if LINKEDIN else [])]},
         {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "url": SITE + "/", "publisher": {"@id": SITE + "/#person"},
          "inLanguage": ["en", "de", "fr", "ja", "es", "ru", "ar", "zh", "ko"]},
     ]}, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
@@ -184,10 +187,14 @@ def ver(rel):
         with open(os.path.join(ROOT, rel), "rb") as f: _VER[rel] = hashlib.sha256(f.read()).hexdigest()[:10]
     return _VER[rel]
 
+def address(path):
+    """The address a page answers on: Cloudflare Pages serves projects.html as /projects and sends the longer form there."""
+    return re.sub(r"(^|/)index$", r"\1", re.sub(r"\.html$", "", path))
+
 def head(title, desc, path, p, scripts=(), og=None):
     """scripts: the page's own files in assets/js/, in the order they need each other. main.js is on every page and comes first;
     the others wait for it (TAS.ready). What each folder in _build/js/ holds is in README.md."""
-    url = SITE + "/" + ("" if path == "index.html" else path)
+    url = SITE + "/" + address(path)
     full = title if title.startswith(BRAND) else f"{title} — {BRAND}"
     return f'''<!doctype html>
 <html lang="en" class="no-js" data-ui="noir">
@@ -204,13 +211,13 @@ def head(title, desc, path, p, scripts=(), og=None):
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/{og or "assets/img/og.jpg"}">
+<meta property="og:image" content="{SITE}/{og or "assets/img/og.jpg"}?v={ver(og or "assets/img/og.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
 {JSONLD if path == "index.html" else ""}<link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="{p}assets/css/style.css?v={ver("assets/css/style.css")}">
-<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/instrument-serif-italic.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/space-grotesk-var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/instrument-serif-italic.woff2?v={ver("assets/fonts/instrument-serif-italic.woff2")}" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/space-grotesk-var.woff2?v={ver("assets/fonts/space-grotesk-var.woff2")}" crossorigin>
 {"".join(f'<script src="{p}assets/js/{js}?v={ver("assets/js/" + js)}" defer></script>' + chr(10) for js in ("main.js", *scripts))}</head>
 '''
 
@@ -337,11 +344,19 @@ def intro():
   </div>
 </div>'''
 
+def find_me(p, contact=True):
+    """Where to find him, as list items: Instagram, GitHub, LinkedIn and the CV when there are any, WhatsApp and email."""
+    out = [f'<a href="{u}" rel="me noopener" target="_blank" data-no-i18n dir="ltr">@{h}</a>' for h, u in INSTAGRAM]
+    out.append(f'<a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a>')
+    if LINKEDIN: out.append(f'<a href="{LINKEDIN}" rel="me noopener" target="_blank">LinkedIn</a>')
+    if CV: out.append(f'<a href="{p}{CV}" target="_blank">CV (PDF)</a>')
+    if contact: out += [f'<a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a>', f'<a href="mailto:{EMAIL}" data-no-i18n dir="ltr">{EMAIL}</a>']
+    return "".join(f"<li>{a}</li>" for a in out)
+
 def footer(p):
     pages = "".join(f'<li><a href="{p}{f}">{label}</a></li>' for f, label in PRIMARY)
     play = "".join(f'<li><a href="{p}{f}">{t}</a></li>' for f, t in [
         ("sundown-trail/", "Sundown Trail"), ("sundown-trail/download/", "Sundown Trail for Android"), ("play.html", "Lighthouse game"), ("90-day-progress/", "90 Day Progress")])
-    social = "".join(f'<li><a href="{u}" rel="me noopener" target="_blank" data-no-i18n>@{h}</a></li>' for h, u in INSTAGRAM)
     return f'''<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
@@ -351,7 +366,7 @@ def footer(p):
       </div>
       <nav aria-label="Pages"><h2>Pages</h2><ul class="foot-list">{pages}</ul></nav>
       <nav aria-label="Games and apps"><h2>Games and apps</h2><ul class="foot-list">{play}</ul></nav>
-      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{social}<li><a href="{GITHUB}" rel="me noopener" target="_blank">GitHub</a></li><li><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:{EMAIL}" data-no-i18n>{EMAIL}</a></li></ul></nav>
+      <nav aria-label="Find me"><h2>Find me</h2><ul class="foot-list">{find_me(p)}</ul></nav>
     </div>
     <div class="foot-base">
       <span>© <span data-year>2026</span> {BRAND}</span>
