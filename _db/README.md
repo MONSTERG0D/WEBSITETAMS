@@ -54,8 +54,8 @@ No new setting is needed. `EMAIL_API_KEY`, `MAIL_FROM`, `TURNSTILE_SITE_KEY`, `T
 | `functions/_lib/` | Shared helpers. Not routes. `auth.js` holds accounts, sessions, the sign-in history and the rate limits. |
 | `functions/api/admin/` | `users.js`, `orders.js`, `payments.js`, `deletions.js` — owner-only lists. `?q=` searches, `?format=csv` downloads a CSV. `order.js` — one order, and the owner's changes to it. |
 | `functions/_lib/admin.js` | Search, paging (200 rows on screen, 5000 per CSV) and safe CSV writing for the admin routes. |
-| `admin.html` | The admin page (built by `_build/build.py`; its script is the "admin page" part of `assets/js/main.js`). |
-| `account.html` | The account page (built by `_build/build.py`; its script is the "account + sign-in" part of `assets/js/main.js`). |
+| `admin.html` | The admin page (built by `_build/build.py`; its script is `assets/js/admin.js`, from `_build/js/admin/`). |
+| `account.html` | The account page (built by `_build/build.py`; its script is `assets/js/account.js`, from `_build/js/account/`). |
 | `_db/migrations/` | The database schema, one numbered file per change. |
 | `_db/setup/` | Two one-line files that label each database as live or preview. |
 
@@ -66,7 +66,7 @@ The rest of the site is untouched: only addresses under `/api/` reach the Functi
 | Database | Used by | Label in `/api/health` |
 | --- | --- | --- |
 | `tas-db` | theaamirsheikh.com (Production) | `production` |
-| `tas-db-preview` | the v3-preview site and every other preview | `preview` |
+| `tas-db-preview` | the v4 preview and every other preview | `preview` |
 
 Both are connected to the Pages project `websitetams` under the variable name `DB` (Settings → Bindings, once for Production and once for Preview). Anything tested on the preview — sign-ups, orders, payments — stays out of the live database.
 
