@@ -34,3 +34,6 @@ html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animati
 
 /* Arabic: monospace fonts rarely join Arabic letters, so prices and labels in the new parts use the body font */
 :root[lang="ar"] .svc-p, :root[lang="ar"] .svc-tp, :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }
+
+/* Scripts without real italics stay upright: no browser-made slant (Latin words beside them keep the true italic). */
+:root:is([lang="ja"], [lang="zh"], [lang="ko"], [lang="ar"]) { font-synthesis-style: none; }

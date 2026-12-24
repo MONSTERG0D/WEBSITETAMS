@@ -17,7 +17,6 @@ TAS.ready(function () {
     var box = doc.createElement("div"); box.className = "konami-fx"; box.setAttribute("role", "status");
     box.innerHTML = '<i class="kf-flash"></i><i class="kf-moon"></i><div class="kf-txt"><b>SSS</b><span>Smokin’ Sexy Style!!</span><em>' + T("Secret unlocked") + ' — ' + T("Wolf mode") + '</em><strong>AWOOOOO</strong></div>';
     doc.body.appendChild(box); howl(); sfx("switch");
-    var hr = $("[data-hero-rank]"); if (hr) { hr.textContent = "SSS"; var w = $("[data-hero-rank-w]"); if (w) w.textContent = "Smokin' Sexy Style"; }
     setTimeout(function () { box.classList.add("out"); }, reduced() ? 2500 : 3600);
     setTimeout(function () { box.remove(); }, reduced() ? 2900 : 4400);
   }

@@ -13,7 +13,7 @@ TAS.ready(function () {
   var LIMIT = 45, DWELL = 450, N = WORKS.length;
   var W = 0, H = 0, lr = 100, lx = 0, ly = 0, tx = 0, ty = 0, raf = null, on = false, t0 = 0, tick = null, items = [], got = 0, lastFind = 0, lastHint = 0, lampX = 0, lampY = 0;
   var best = null; try { best = parseFloat(localStorage.getItem("tasLH")) || null; } catch (e) {}
-  var RL = ["D", "C", "B", "A", "S", "SS", "SSS"], RW = ["Dull", "Cool", "Bravo", "Absolute", "Stylish", "Sensational", "Smokin' Sexy Style"];
+  var RL = ["D", "C", "B", "A", "S", "SS", "SSS"], RW = ["Warm-up", "Cool", "Bravo", "Absolute", "Stylish", "Sensational", "Smokin' Sexy Style"];
   function fx(s, n, t) { return T(s).replace("{n}", n).replace("{t}", t); }
   function fmt(s) { return (Math.round(s * 10) / 10).toFixed(1); }
   function showBest() { hudB.textContent = best ? fmt(best) + "s" : "—"; }
