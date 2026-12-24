@@ -116,7 +116,7 @@ def films():
         still = picture(STILLS + slug, "", 720, 1280, "(max-width: 740px) 26vw, 192px") if tall else picture(STILLS + slug, "", 1280, 720, "(max-width: 740px) 82vw, 604px")
         tiles += (f'<li class="film{" v" if tall else ""}"><a href="{M}{slug}.mp4" {play_attrs(slug)}>{film(f"{M}{slug}-loop.mp4", still)}'
                   f'<span class="film-t"><span class="sr">Play the film</span> <b data-no-i18n>{esc(film_name(slug))}{ico("play")}</b> <span>{esc(film_kind(slug))}</span></span></a></li>')
-    return f'''<section class="films section section--flush" aria-labelledby="films-h">
+    return f'''<section class="section section--flush" aria-labelledby="films-h">
   <div class="wrap"><div class="s-head"><h2 class="h-l" id="films-h">More films</h2>
     <div class="films-go">{more("projects.html#reel", "All films")}<button type="button" class="pill icon-pill" data-films-go="-1" aria-label="Previous films">{ico("arrow-left")}</button><button type="button" class="pill icon-pill" data-films-go="1" aria-label="Next films">{ico("arrow-right")}</button></div></div></div>
   <ul class="films-row" data-films>{tiles}</ul>
