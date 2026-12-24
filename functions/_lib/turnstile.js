@@ -9,6 +9,7 @@ export async function verifyTurnstile(env, token, ip) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) return false;
     const data = await res.json();

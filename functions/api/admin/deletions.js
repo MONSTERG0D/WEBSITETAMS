@@ -2,14 +2,14 @@
    "waiting" is the number still to do: the tab shows it instead of the total. */
 import { requireAdmin } from "../../_lib/auth.js";
 import { json } from "../../_lib/http.js";
-import { PAGE, CSV_MAX, likeTerm, wantsCsv, csvResponse, logExport } from "../../_lib/admin.js";
+import { PAGE, CSV_MAX, searchTerm, contains, wantsCsv, csvResponse, logExport } from "../../_lib/admin.js";
 
 const COLUMNS = [["Name", "name"], ["Email", "email"], ["Status", "status"], ["Requested", "created_at", "time"], ["Closed", "closed_at", "time"], ["Open orders", "open_orders"]];
 
 export async function onRequestGet({ request, env }) {
   const session = await requireAdmin(request, env);
-  const url = new URL(request.url), term = likeTerm(url), csv = wantsCsv(url);
-  const where = term ? "WHERE u.email LIKE ?1 ESCAPE '\\' OR u.name LIKE ?1 ESCAPE '\\' OR d.status LIKE ?1 ESCAPE '\\'" : "";
+  const url = new URL(request.url), term = searchTerm(url), csv = wantsCsv(url);
+  const where = term ? "WHERE " + contains("u.email", "u.name", "d.status") : "";
   const from = "FROM deletion_requests d JOIN users u ON u.id = d.user_id";
   const sql = `SELECT d.id, d.status, d.created_at, d.closed_at, u.name, u.email,
                       (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id AND o.status IN ('requested', 'pending', 'paid', 'in_progress')) AS open_orders

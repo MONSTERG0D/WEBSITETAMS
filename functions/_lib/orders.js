@@ -4,6 +4,7 @@
 import { HttpError } from "./http.js";
 import { now } from "./auth.js";
 import { CATALOG, lengthOf } from "./catalog.js";
+import { cleanText, phoneNumber } from "./text.js";
 
 export const BRIEF_MIN = 8;
 export const BRIEF_MAX = 3000;
@@ -32,13 +33,6 @@ export function cleanRef(v) {
 }
 
 /* ---------------------------------------------------------------- what customers type */
-const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
-
-export function cleanText(v, max) {
-  if (typeof v !== "string") return "";
-  return v.replace(/\r\n?/g, "\n").replace(CTRL, "").trim().slice(0, max);
-}
-
 export function cleanBrief(v, required) {
   const s = cleanText(v, BRIEF_MAX + 1);
   if (s.length > BRIEF_MAX) throw new HttpError(400, "brief_long", "The brief is too long.");
@@ -48,14 +42,20 @@ export function cleanBrief(v, required) {
 
 /* Optional WhatsApp number: 7 to 15 digits, with + spaces dashes dots or brackets around them. */
 export function cleanPhone(v) {
-  const s = cleanText(v, 40);
-  if (!s) return null;
-  const digits = s.replace(/\D/g, "");
-  if (!/^\+?[0-9 ()\-.]+$/.test(s) || digits.length < 7 || digits.length > 15) throw new HttpError(400, "bad_phone", "That number does not look right.");
+  if (!cleanText(v, 40)) return null;
+  const s = phoneNumber(v);
+  if (!s) throw new HttpError(400, "bad_phone", "That number does not look right.");
   return s;
 }
 
 /* ---------------------------------------------------------------- limits */
+/* The same three limits twice: as a condition inside the statement that writes the order (so twelve orders sent together
+   can't all slip through), and as a question, to say which one it was. */
+export const limitsAllow = `(SELECT COUNT(*) FROM orders WHERE user_id = ? AND created_at > ?) < ${ORDER_LIMITS.perHour}
+  AND (SELECT COUNT(*) FROM orders WHERE user_id = ? AND created_at > ?) < ${ORDER_LIMITS.perDay}
+  AND (SELECT COUNT(*) FROM orders WHERE user_id = ? AND status = 'requested') < ${ORDER_LIMITS.openRequests}`;
+export const limitArgs = (userId, t) => [userId, t - 3600, userId, t - 86400, userId];
+
 export async function checkOrderLimits(env, userId) {
   const t = now();
   const r = (await env.DB.prepare(
@@ -66,8 +66,11 @@ export async function checkOrderLimits(env, userId) {
 }
 
 /* ---------------------------------------------------------------- names */
+/* A service of the catalog, or null. Only the catalog's own names count: "constructor" exists on every object. */
+export const catalogItem = (id) => (typeof id === "string" && Object.hasOwn(CATALOG.items, id) ? CATALOG.items[id] : null);
+
 export function itemName(id, tier) {
-  const it = CATALOG.items[id];
+  const it = catalogItem(id);
   if (!it) return id;
   const t = tier && it.tiers ? it.tiers.find((x) => x.id === tier) : null;
   return t ? `${it.name} — ${t.name}` : it.name;
@@ -80,8 +83,8 @@ export function timingName(id) {
 
 /* The order's English title, kept in the database for the admin page, the CSV and emails. */
 export function serviceTitle(id, tier, units) {
-  const len = lengthOf(id, units);
-  return itemName(id, tier) + (len ? ` · ${len}` : CATALOG.items[id] && CATALOG.items[id].unit && units === 0 ? " · longer" : "");
+  const it = catalogItem(id), len = it && lengthOf(id, units);
+  return itemName(id, tier) + (len ? ` · ${len}` : it && it.unit && units === 0 ? " · longer" : "");
 }
 
 /* The services row an order points at. Written (or refreshed) with each order, so the database
@@ -119,20 +122,8 @@ export async function liveParts(env, orderId) {
   ).bind(orderId).all()).results;
 }
 
-/* Statements that replace the unpaid parts of an order with new amounts (rupees). The first new part
-   is due at once, the rest wait until the owner asks for them. Run them in one batch. */
-export function partStatements(env, order, rupees, t) {
-  const out = [env.DB.prepare("UPDATE order_parts SET status = 'void', updated_at = ? WHERE order_id = ? AND status IN ('locked', 'due')").bind(t, order.id)];
-  rupees.forEach((r, i) => {
-    out.push(env.DB.prepare(
-      "INSERT INTO order_parts (id, order_id, seq, amount_minor, currency, status, created_at, updated_at, due_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(crypto.randomUUID(), order.id, i + 1, r * 100, order.currency || "INR", i === 0 ? "due" : "locked", t, t, i === 0 ? t : null));
-  });
-  return out;
-}
-
 /* Payments that are waiting for a check or already confirmed. While any exist, the price cannot change
-   and the customer cannot cancel. (Nothing creates payments until the UPI step.) */
+   and the customer cannot cancel. */
 export async function livePaymentCount(env, orderId) {
   return (await env.DB.prepare("SELECT COUNT(*) AS n FROM payments WHERE order_id = ? AND status IN ('submitted', 'confirmed')").bind(orderId).first("n")) || 0;
 }
@@ -141,11 +132,45 @@ export function canCustomerCancel(order, parts, livePayments) {
   return ["requested", "pending"].includes(order.status) && !livePayments && !parts.some((p) => p.status === "paid");
 }
 
+/* ---------------------------------------------------------------- changes that happen once
+   Every change to an order is one batch. D1 runs a batch as one transaction, and one after the other, never side by side.
+     - The first statement writes the history line, on a condition ("still open, nothing paid"). It answers with a row
+       only if the condition held.
+     - Every other statement carries the same condition, and the one that ends it comes last.
+   When two requests arrive together (cancel and pay, two taps on Mark paid), the second one finds the condition gone and
+   changes nothing at all: no order, no payment, no history line, and no email. */
+
+/* The condition "this order is in one of these states", with `unpaid` also "and there is no payment". Takes the order's id. */
+export const orderIs = (states, unpaid) => `EXISTS (SELECT 1 FROM orders o WHERE o.id = ? AND o.status IN (${states.map((s) => `'${s}'`).join(", ")})${unpaid ? `
+   AND NOT EXISTS (SELECT 1 FROM payments y WHERE y.order_id = o.id AND y.status IN ('submitted', 'confirmed'))
+   AND NOT EXISTS (SELECT 1 FROM order_parts q WHERE q.order_id = o.id AND q.status = 'paid')` : ""})`;
+
+/* Statements that replace the unpaid parts of an order with new amounts (rupees), while `when` holds. The first new part
+   is due at once, the rest wait until the owner asks for them. */
+export function partStatements(env, order, rupees, t, when, ...args) {
+  const out = [voidParts(env, order.id, t, when, ...args)];
+  rupees.forEach((r, i) => {
+    out.push(env.DB.prepare(
+      `INSERT INTO order_parts (id, order_id, seq, amount_minor, currency, status, created_at, updated_at, due_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${when}`
+    ).bind(crypto.randomUUID(), order.id, i + 1, r * 100, order.currency || "INR", i === 0 ? "due" : "locked", t, t, i === 0 ? t : null, ...args));
+  });
+  return out;
+}
+
+export const voidParts = (env, orderId, t, when, ...args) =>
+  env.DB.prepare(`UPDATE order_parts SET status = 'void', updated_at = ? WHERE order_id = ? AND status IN ('locked', 'due') AND ${when}`).bind(t, orderId, ...args);
+
 /* ---------------------------------------------------------------- audit */
-export function auditStatement(env, { actor, userId, action, orderId, data, ipHash = null, t }) {
+/* A line for the order's history, written only if `when` holds at that moment. Answers a row when it was written. */
+export function auditStatement(env, { actor, userId, action, orderId, data, ipHash = null, t }, when = "1", ...args) {
   return env.DB.prepare(
-    "INSERT INTO audit_log (actor_type, actor_user_id, action, entity_type, entity_id, data_json, ip_hash, created_at) VALUES (?, ?, ?, 'order', ?, ?, ?, ?)"
-  ).bind(actor, userId, action, orderId, data ? JSON.stringify(data) : null, ipHash, t);
+    `INSERT INTO audit_log (actor_type, actor_user_id, action, entity_type, entity_id, data_json, ip_hash, created_at) SELECT ?, ?, ?, 'order', ?, ?, ?, ? WHERE ${when} RETURNING id`
+  ).bind(actor, userId, action, orderId, data ? JSON.stringify(data) : null, ipHash, t, ...args);
+}
+
+/* Runs a change and says whether it happened (whether the first statement wrote its row). */
+export async function changed(env, statements) {
+  return (await env.DB.batch(statements))[0].results.length > 0;
 }
 
 /* What happened to an email about an order, kept in the order's history so the owner can see it.

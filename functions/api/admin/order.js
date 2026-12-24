@@ -11,12 +11,17 @@
      reject     { payment_id }            the reference does not match a payment. Emails the customer to check it.
      mark_paid  { reference }             the part that is due was paid some other way (reference optional).
    Every change is written to audit_log, and so is every email (sent or not, with the reason).
-   Emails here are sent before answering, so the admin page can say at once whether one failed. */
+   Emails here are sent before answering, so the admin page can say at once whether one failed.
+   Two taps, or a tap and a customer who pays at that moment, can't both get through: every change is one batch with its
+   condition inside ("changes that happen once" in _lib/orders.js). */
 import { HttpError, json, readJson } from "../../_lib/http.js";
-import { requireAdmin, requestMeta, now } from "../../_lib/auth.js";
-import { cleanRef, cleanText, pageInfo, liveParts, partStatements, auditStatement, siteOrigin, logEmail, MAX_PARTS, MAX_PRICE } from "../../_lib/orders.js";
+import { requireAdmin, requestMeta, now, cleanLang } from "../../_lib/auth.js";
+import {
+  cleanRef, readInfo, pageInfo, liveParts, orderIs, partStatements, voidParts, auditStatement, changed, siteOrigin, logEmail, MAX_PARTS, MAX_PRICE, UPI_DAY_LIMIT,
+} from "../../_lib/orders.js";
 import { payMail, acceptedMail, paidMail, rejectedMail, mailCustomer, safeMail } from "../../_lib/ordermail.js";
-import { settleStatements, cleanUtr } from "../../_lib/payments.js";
+import { confirmStatements, rejectStatements, paidByHandStatements, cleanUtr } from "../../_lib/payments.js";
+import { cleanText } from "../../_lib/text.js";
 
 /* Which status the owner can move an order to, from where. "paid" comes from confirming payments, never by hand. */
 const MOVES = {
@@ -58,7 +63,7 @@ async function view(env, order) {
       mark_paid: !["cancelled", "refunded"].includes(order.status) && parts.some((p) => p.status === "due" && p.pay_status !== "submitted"),
       status: Object.keys(MOVES).filter((s) => MOVES[s].includes(order.status) && !(s === "cancelled" && (live || paidPart))),
     },
-    upi_day_limit: 100000,
+    upi_day_limit: UPI_DAY_LIMIT,
   };
 }
 
@@ -68,115 +73,127 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, order: await view(env, order) });
 }
 
-export async function onRequestPost({ request, env }) {
-  const session = await requireAdmin(request, env);
-  const body = await readJson(request, 8000);
-  const order = await load(env, body.ref);
-  const current = await view(env, order);
-  const t = now(), meta = await requestMeta(request, env), origin = siteOrigin(request);
-  const audit = (action, data) => auditStatement(env, { actor: "admin", userId: session.user.id, action, orderId: order.id, ipHash: meta.ipHash, t, data });
-  const customer = current.customer;
-  const lang = (current.info && current.info.lang) || (customer && customer.lang) || "en";
-  let mail = null, mailKind = null;
+/* Whole rupees, as numbers. Number("") and Number(null) are 0, and a 0 here accepts an order for free, so nothing is converted. */
+function readParts(v) {
+  const parts = Array.isArray(v) ? v : [], free = parts.length === 1 && parts[0] === 0;
+  const good = parts.length && parts.length <= MAX_PARTS && (free || parts.every((r) => Number.isInteger(r) && r >= 1 && r <= MAX_PRICE));
+  if (!good) throw new HttpError(400, "bad_parts", "Each part must be a whole number of rupees.");
+  if (parts.reduce((a, b) => a + b, 0) > MAX_PRICE) throw new HttpError(400, "bad_parts", "That price is too high.");
+  return parts;
+}
 
-  if (body.action === "price") {
-    if (!current.can.price) throw new HttpError(409, "cannot_price", "This order cannot be priced now.");
-    const parts = Array.isArray(body.parts) ? body.parts.map(Number) : [];
-    const free = parts.length === 1 && parts[0] === 0;
-    if (!parts.length || parts.length > MAX_PARTS || (!free && !parts.every((r) => Number.isInteger(r) && r >= 1 && r <= MAX_PRICE))) {
-      throw new HttpError(400, "bad_parts", "Each part must be a whole number of rupees.");
-    }
-    const total = parts.reduce((a, b) => a + b, 0);
-    if (total > MAX_PRICE) throw new HttpError(400, "bad_parts", "That price is too high.");
-    await env.DB.batch([
-      ...partStatements(env, order, free ? [] : parts, t),
-      env.DB.prepare("UPDATE orders SET amount_minor = ?, status = ?, priced_at = ?, updated_at = ? WHERE id = ?").bind(total * 100, free ? "in_progress" : "pending", t, t, order.id),
-      audit("order.priced", { total, parts: parts.length, was: order.amount_minor === null ? null : order.amount_minor / 100 }),
+const refuse = (code, message) => { throw new HttpError(409, code, message); };
+
+/* What email goes out after a change. It is written afterwards, from the order as it is then. */
+const askForPayment = (amountMinor, n, total) => ({ kind: "pay", write: (lang, m) => payMail(lang, { ...m, amountMinor, n, total }) });
+const aboutPayment = (kind, id, write) => ({ kind, write: (lang, m, order) => {
+  const p = order.payments.find((x) => x.id === id);
+  return write(lang, { ...m, utr: p.reference, amountMinor: p.amount_minor, currency: p.currency, allPaid: order.parts.every((x) => x.status === "paid") });
+} });
+
+/* The actions. Each one changes the order, or throws, and answers the email to send (null: none). */
+const ACTIONS = {
+  async price({ env, order, body, t, audit }) {
+    const parts = readParts(body.parts), total = parts.reduce((a, b) => a + b, 0), free = total === 0, open = orderIs(["requested", "pending"], true);
+    const won = await changed(env, [
+      audit("order.priced", { total, parts: parts.length, was: order.amount_minor === null ? null : order.amount_minor / 100 }, open, order.id),
+      ...partStatements(env, order, free ? [] : parts, t, open, order.id),
+      env.DB.prepare(`UPDATE orders SET amount_minor = ?, status = ?, priced_at = ?, updated_at = ? WHERE id = ? AND ${open}`)
+        .bind(total * 100, free ? "in_progress" : "pending", t, t, order.id, order.id),
     ]);
-    mailKind = free ? "accepted" : "pay";
-    mail = safeMail(() => free
-      ? acceptedMail(lang, { ref: order.ref, title: order.title, origin })
-      : payMail(lang, { ref: order.ref, title: order.title, amountMinor: parts[0] * 100, currency: order.currency, n: 1, total: parts.length, origin }));
-  } else if (body.action === "next_part") {
-    if (!current.can.next_part) throw new HttpError(409, "no_next_part", "There is no part to ask for.");
-    const next = current.parts.find((p) => p.status === "locked");
-    await env.DB.batch([
-      env.DB.prepare("UPDATE order_parts SET status = 'due', due_at = ?, updated_at = ? WHERE order_id = ? AND seq = ? AND status = 'locked'").bind(t, t, order.id, next.seq),
-      env.DB.prepare("UPDATE orders SET updated_at = ? WHERE id = ?").bind(t, order.id),
-      audit("order.part_opened", { seq: next.seq, amount: next.amount_minor / 100 }),
+    if (!won) refuse("cannot_price", "This order cannot be priced now.");
+    return free ? { kind: "accepted", write: acceptedMail } : askForPayment(parts[0] * 100, 1, parts.length);
+  },
+
+  async next_part({ env, order, t, audit }) {
+    const seen = await view(env, order), next = seen.can.next_part && seen.parts.find((p) => p.status === "locked");
+    if (!next) refuse("no_next_part", "There is no part to ask for.");
+    const ready = `${orderIs(["requested", "pending", "paid", "in_progress"])}
+      AND EXISTS (SELECT 1 FROM order_parts q WHERE q.order_id = ? AND q.seq = ? AND q.status = 'locked') AND NOT EXISTS (SELECT 1 FROM order_parts q WHERE q.order_id = ? AND q.status = 'due')`;
+    const args = [order.id, order.id, next.seq, order.id];
+    const won = await changed(env, [
+      audit("order.part_opened", { seq: next.seq, amount: next.amount_minor / 100 }, ready, ...args),
+      env.DB.prepare(`UPDATE orders SET updated_at = ? WHERE id = ? AND ${ready}`).bind(t, order.id, ...args),
+      env.DB.prepare(`UPDATE order_parts SET status = 'due', due_at = ?, updated_at = ? WHERE order_id = ? AND seq = ? AND status = 'locked' AND ${ready}`).bind(t, t, order.id, next.seq, ...args),
     ]);
-    mailKind = "pay";
-    mail = safeMail(() => payMail(lang, { ref: order.ref, title: order.title, amountMinor: next.amount_minor, currency: order.currency, n: next.seq, total: current.parts.length, origin }));
-  } else if (body.action === "resend") {
-    if (!current.can.resend) throw new HttpError(409, "no_due_part", "Nothing is due on this order.");
-    const due = current.parts.find((p) => p.status === "due");
-    mailKind = "pay";
-    mail = safeMail(() => payMail(lang, { ref: order.ref, title: order.title, amountMinor: due.amount_minor, currency: order.currency, n: due.seq, total: current.parts.length, origin }));
-  } else if (body.action === "confirm" || body.action === "reject") {
-    const pay = await env.DB.prepare("SELECT * FROM payments WHERE id = ? AND order_id = ?").bind(String(body.payment_id || ""), order.id).first();
-    if (!pay || pay.status !== "submitted") throw new HttpError(409, "payment_not_waiting", "That payment is not waiting for a check.");
-    const parts = await liveParts(env, order.id), part = parts.find((p) => p.payment_id === pay.id && p.status === "due");
-    if (body.action === "confirm") {
-      if (!part) throw new HttpError(409, "payment_not_waiting", "That payment is not waiting for a check.");
-      const settle = settleStatements(env, { order, parts, part, paymentId: pay.id, actorId: session.user.id, t });
-      await env.DB.batch([...settle.statements, audit("payment.confirmed", { reference: pay.reference, amount: pay.amount_minor / 100, part: part.seq, all_paid: settle.allPaid })]);
-      mailKind = "paid";
-      mail = safeMail(() => paidMail(lang, { ref: order.ref, title: order.title, amountMinor: pay.amount_minor, currency: pay.currency, allPaid: settle.allPaid, origin }));
-    } else {
-      await env.DB.batch([
-        env.DB.prepare("UPDATE payments SET status = 'rejected', updated_at = ? WHERE id = ? AND status = 'submitted'").bind(t, pay.id),
-        env.DB.prepare("UPDATE order_parts SET payment_id = NULL, updated_at = ? WHERE payment_id = ? AND status = 'due'").bind(t, pay.id),
-        env.DB.prepare("UPDATE orders SET updated_at = ? WHERE id = ?").bind(t, order.id),
-        audit("payment.rejected", { reference: pay.reference, amount: pay.amount_minor / 100 }),
-      ]);
-      mailKind = "rejected";
-      mail = safeMail(() => rejectedMail(lang, { ref: order.ref, title: order.title, utr: pay.reference, amountMinor: pay.amount_minor, currency: pay.currency, origin }));
+    if (!won) refuse("no_next_part", "There is no part to ask for.");
+    return askForPayment(next.amount_minor, next.seq, seen.parts.length);
+  },
+
+  async resend({ env, order }) {
+    const seen = await view(env, order), due = seen.can.resend && seen.parts.find((p) => p.status === "due");
+    if (!due) refuse("no_due_part", "Nothing is due on this order.");
+    return askForPayment(due.amount_minor, due.seq, seen.parts.length);
+  },
+
+  async confirm({ env, order, body, who, t }) {
+    const paymentId = String(body.payment_id || "");
+    if (!(await changed(env, confirmStatements(env, { paymentId, orderId: order.id, ...who, t })))) refuse("payment_not_waiting", "That payment is not waiting for a check.");
+    return aboutPayment("paid", paymentId, paidMail);
+  },
+
+  async reject({ env, order, body, who, t }) {
+    const paymentId = String(body.payment_id || "");
+    if (!(await changed(env, rejectStatements(env, { paymentId, orderId: order.id, ...who, t })))) refuse("payment_not_waiting", "That payment is not waiting for a check.");
+    return aboutPayment("rejected", paymentId, rejectedMail);
+  },
+
+  async mark_paid({ env, order, body, who, t }) {
+    const typed = typeof body.reference === "string" ? body.reference.trim() : "", reference = typed ? cleanUtr(typed) : null, id = crypto.randomUUID();
+    if (typed && !reference) throw new HttpError(400, "bad_reference", "A UPI reference is 12 digits.");
+    let won = false;
+    try { won = await changed(env, paidByHandStatements(env, { id, orderId: order.id, reference, ...who, t })); } catch (err) {
+      if (!/UNIQUE/i.test(String(err && err.message))) throw err;
+      refuse("reference_used", "That UPI reference was already used.");
     }
-  } else if (body.action === "mark_paid") {
-    if (!current.can.mark_paid) throw new HttpError(409, "no_due_part", "Nothing is due on this order.");
-    const typed = typeof body.reference === "string" && body.reference.trim() ? cleanUtr(body.reference) : null;
-    if (typeof body.reference === "string" && body.reference.trim() && !typed) throw new HttpError(400, "bad_reference", "A UPI reference is 12 digits.");
-    const parts = await liveParts(env, order.id), part = parts.find((p) => p.status === "due");
-    const id = crypto.randomUUID();
-    const settle = settleStatements(env, { order, parts, part, paymentId: id, actorId: session.user.id, t });
-    try {
-      await env.DB.batch([
-        env.DB.prepare(
-          `INSERT INTO payments (id, order_id, user_id, provider, amount_minor, currency, status, reference, provider_json, note, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, 'submitted', ?, ?, 'marked paid by the owner', ?, ?)`
-        ).bind(id, order.id, order.user_id, typed ? "upi" : "manual", part.amount_minor, part.currency || order.currency, typed, JSON.stringify({ part: part.seq, of: parts.length }), t, t),
-        ...settle.statements,
-        audit("payment.confirmed", { reference: typed, amount: part.amount_minor / 100, part: part.seq, all_paid: settle.allPaid, by_hand: true }),
-      ]);
-    } catch (err) {
-      if (/UNIQUE/i.test(String(err && err.message))) throw new HttpError(409, "reference_used", "That UPI reference was already used.");
-      throw err;
-    }
-    mailKind = "paid";
-    mail = safeMail(() => paidMail(lang, { ref: order.ref, title: order.title, amountMinor: part.amount_minor, currency: part.currency || order.currency, allPaid: settle.allPaid, origin }));
-  } else if (body.action === "status") {
-    const to = body.status;
-    if (!current.can.status.includes(to)) throw new HttpError(409, "bad_move", "That status change is not possible now.");
-    const stmts = [env.DB.prepare("UPDATE orders SET status = ?, updated_at = ?, closed_at = ? WHERE id = ?").bind(to, t, to === "in_progress" ? null : t, order.id)];
-    if (to === "cancelled") stmts.push(env.DB.prepare("UPDATE order_parts SET status = 'void', updated_at = ? WHERE order_id = ? AND status IN ('locked', 'due')").bind(t, order.id));
-    stmts.push(audit("order.status", { from: order.status, to }));
-    await env.DB.batch(stmts);
-  } else if (body.action === "note") {
+    if (!won) refuse("no_due_part", "Nothing is due on this order.");
+    return aboutPayment("paid", id, paidMail);
+  },
+
+  async status({ env, order, body, t, audit }) {
+    const to = String(body.status);
+    if (!Object.hasOwn(MOVES, to)) refuse("bad_move", "That status change is not possible now.");
+    const ready = orderIs(MOVES[to], to === "cancelled");      // an order somebody has paid for cannot be cancelled
+    const won = await changed(env, [
+      audit("order.status", { from: order.status, to }, ready, order.id),
+      ...(to === "cancelled" ? [voidParts(env, order.id, t, ready, order.id)] : []),
+      env.DB.prepare(`UPDATE orders SET status = ?, updated_at = ?, closed_at = ? WHERE id = ? AND ${ready}`).bind(to, t, to === "in_progress" ? null : t, order.id, order.id),
+    ]);
+    if (!won) refuse("bad_move", "That status change is not possible now.");
+    return null;
+  },
+
+  async note({ env, order, body, t, audit }) {
     const note = cleanText(body.note, 2000);
     await env.DB.batch([
-      env.DB.prepare("UPDATE orders SET admin_note = ?, updated_at = ? WHERE id = ?").bind(note || null, t, order.id),
       audit("order.note", { length: note.length }),
+      env.DB.prepare("UPDATE orders SET admin_note = ?, updated_at = ? WHERE id = ?").bind(note || null, t, order.id),
     ]);
-  } else {
-    throw new HttpError(400, "bad_request", "Unknown action.");
-  }
+    return null;
+  },
+};
 
-  let email = null;
-  if (mailKind) {
-    email = customer && customer.status === "active" ? await mailCustomer(env, customer.email, mail) : { ok: false, status: 0, error: "the account is not active" };
-    await logEmail(env, order.id, "customer", mailKind, email);
-    email = { ok: email.ok, error: email.ok ? null : email.error };
+export async function onRequestPost({ request, env }) {
+  const session = await requireAdmin(request, env);
+  const body = await readJson(request, 64 * 1024);
+  if (!Object.hasOwn(ACTIONS, String(body.action))) throw new HttpError(400, "bad_request", "Unknown action.");
+  const order = await load(env, body.ref);
+  const t = now(), { ipHash } = await requestMeta(request, env), who = { actorId: session.user.id, ipHash };
+  const audit = (action, data, when, ...args) => auditStatement(env, { actor: "admin", userId: who.actorId, action, orderId: order.id, ipHash, t, data }, when, ...args);
+
+  const mail = await ACTIONS[body.action]({ env, order, body, who, t, audit });
+
+  const read = async () => view(env, await load(env, order.ref));
+  let after = await read(), email = null;
+  if (mail) {
+    const to = after.customer, lang = cleanLang(readInfo(order).lang || (to && to.lang));      // the language the order was placed in
+    const about = { ref: order.ref, title: order.title, currency: order.currency, origin: siteOrigin(request) };
+    const r = to && to.status === "active"
+      ? await mailCustomer(env, to.email, safeMail(() => mail.write(lang, about, after)))
+      : { ok: false, status: 0, error: "the account is not active" };
+    await logEmail(env, order.id, "customer", mail.kind, r);
+    email = { ok: r.ok, error: r.ok ? null : r.error };
+    after = await read();                                                                     // now with the email in its history
   }
-  const fresh = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(order.id).first();
-  return json({ ok: true, email, order: await view(env, fresh) });
+  return json({ ok: true, email, order: after });
 }
