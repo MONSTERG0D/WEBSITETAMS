@@ -40,9 +40,12 @@ TAS.ready(function () {
     }, FADE);
   }
 
+  /* fetch a film before it is needed (in the page they are all marked preload="none") */
+  function fetchFilm(v) { if (!v.getAttribute("src")) { v.preload = "auto"; TAS.loadVid(v); } }
+
   /* play film i from its start; "then" runs once it really moves */
   function start(i, then) {
-    var v = films[i]; TAS.loadVid(v);
+    var v = films[i]; fetchFilm(v);
     if (v.readyState) v.currentTime = 0;
     var p = v.play();
     var ok = function () { slides[i].classList.add("live"); if (then) then(); };
@@ -62,7 +65,7 @@ TAS.ready(function () {
       if (i !== now || !v.duration) return;
       if (TAS.calm()) return calm();
       dots[i].style.setProperty("--p", Math.min(1, v.currentTime / (v.duration - FADE / 1000)));
-      if (v.currentTime > v.duration / 2) TAS.loadVid(films[(i + 1) % films.length]);
+      if (v.currentTime > v.duration / 2) fetchFilm(films[(i + 1) % films.length]);
       if (!held && v.currentTime > v.duration - FADE / 1000) next();
     });
     v.addEventListener("ended", function () { if (i === now && moving()) { if (held) { v.currentTime = 0; v.play(); } else next(); } });
@@ -236,8 +239,8 @@ TAS.ready(function () {
   function go() {
     if (!here || !strip || TAS.calm()) return;
     if (!strip.complete) { strip.onload = go; return; }
+    run.classList.add("go");                                                                          // first show him: hidden he has no width
     fox.style.setProperty("--t", (run.clientWidth / fox.offsetWidth * .3 + .6).toFixed(2) + "s");     // the same pace on every screen: about three lengths a second
-    run.classList.add("go");
   }
   fox.addEventListener("animationend", function (e) { if (e.animationName === "safedPass") run.classList.remove("go"); });
   new IntersectionObserver(function (es) { if (es[0].isIntersecting) fetchStrip(); }, { rootMargin: "900px 0px" }).observe(band);

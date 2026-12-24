@@ -6,8 +6,8 @@ TAS.ready(function () {
   function go() {
     if (!here || !strip || TAS.calm()) return;
     if (!strip.complete) { strip.onload = go; return; }
+    run.classList.add("go");                                                                          // first show him: hidden he has no width
     fox.style.setProperty("--t", (run.clientWidth / fox.offsetWidth * .3 + .6).toFixed(2) + "s");     // the same pace on every screen: about three lengths a second
-    run.classList.add("go");
   }
   fox.addEventListener("animationend", function (e) { if (e.animationName === "safedPass") run.classList.remove("go"); });
   new IntersectionObserver(function (es) { if (es[0].isIntersecting) fetchStrip(); }, { rootMargin: "900px 0px" }).observe(band);
