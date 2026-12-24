@@ -49,7 +49,7 @@ def build_play():
       <div>
       {intro_html}
       <div class="m-links">
-        <button type="button" class="btn btn--solid" data-lh-start>{ico("search")} Start the search</button>
+        <button type="button" class="btn btn--solid needs-js" data-lh-start>{ico("search")} Start the search</button>
         <a class="btn" href="{p}index.html">Back to the home page</a>
         <a class="btn" href="{p}projects.html">See all work</a>
       </div>
@@ -96,7 +96,7 @@ def build_ride404():
         <p class="lead">This page rode off into the sunset.</p>
         <p>Ride Juniper home: jump the fences, rocks and cacti, and grab the apples on the way.</p>
         <div class="m-links">
-          <button type="button" class="btn btn--solid" data-ride-go>{ico("play")} Ride</button>
+          <button type="button" class="btn btn--solid needs-js" data-ride-go>{ico("play")} Ride</button>
           <a class="btn" href="{p}index.html">Back to the home page</a>
         </div>
         <p class="mini" id="ride-help">Space, the up arrow or a tap jumps. Hold it to jump higher.</p>

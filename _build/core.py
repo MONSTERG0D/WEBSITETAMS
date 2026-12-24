@@ -212,7 +212,7 @@ def head(title, desc, path, p, scripts=(), og=None):
 
 def lang_menu():
     rows = "".join(f'<li role="none"><button role="menuitemradio" aria-checked="{"true" if k == "en" else "false"}" data-set-lang="{k}" lang="{k}"{" dir=" + chr(34) + "rtl" + chr(34) if k == "ar" else ""} type="button">{n}</button></li>' for k, n in LANGS)
-    return f'''<div class="lang">
+    return f'''<div class="lang needs-js">
         <button class="pill lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language: English">{ico("languages")}<span data-lang-code>EN</span></button>
         <ul class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden>{rows}</ul>
       </div>'''
@@ -228,9 +228,9 @@ def header(current, p):
     <nav class="nav" aria-label="Primary">{links}</nav>
     <div class="head-r">
       {lang_menu()}
-      <button class="pill icon-pill set-btn" type="button" data-panel-open aria-controls="panel" aria-expanded="false" aria-label="Settings">{ico("sliders-horizontal")}</button>
+      <button class="pill icon-pill set-btn needs-js" type="button" data-panel-open aria-controls="panel" aria-expanded="false" aria-label="Settings">{ico("sliders-horizontal")}</button>
       <a class="btn btn--solid" href="{p}order.html"{start}>Start a project</a>
-      <button class="pill icon-pill menu-btn" type="button" aria-controls="pause" aria-expanded="false" aria-label="Menu">{ico("menu")}</button>
+      <button class="pill icon-pill menu-btn needs-js" type="button" aria-controls="pause" aria-expanded="false" aria-label="Menu">{ico("menu")}</button>
     </div>
   </div>
 </header>

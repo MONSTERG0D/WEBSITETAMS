@@ -45,3 +45,9 @@
 .site-head.slim :is(.nav, .lang, .set-btn), .site-head.bare .head-r .btn { display: none; }
 .site-head.slim .menu-btn { display: inline-flex; }
 .site-head.slim .head-r { margin-inline-start: auto; }
+
+/* ---------- Without script the menu can't open: on phones the links stand under the name instead ---------- */
+@media (scripting: none) and (max-width: 940px) {
+  .site-head .wrap { flex-wrap: wrap; height: auto; padding-block: 8px; gap: 0 14px; }
+  .site-head .nav { display: flex; order: 3; width: 100%; margin: 0; }
+}
