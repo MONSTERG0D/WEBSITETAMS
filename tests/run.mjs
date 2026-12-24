@@ -7,9 +7,9 @@
 
    Every test starts with an empty database made from the real migration files, calls the real functions with real
    Request objects, and checks both the answer and what ended up in the database. Needs Node 22.13 or newer. */
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeWorld, SITE, OWNER, INBOX, now, wrongKey, logged } from "./lib/world.mjs";
 import { FakeD1, migrate } from "./lib/d1.mjs";
 import { loadFunctions, parseHeaders, headersFor, parseRedirects, redirectFor, fileFor } from "./lib/pages.mjs";
@@ -1160,6 +1160,16 @@ test("a part of a film is exactly that part, wherever it lies", async () => {
   }
   const m = await get("/assets/audio/x.m4a", { Range: "bytes=10-19" });
   ok(m.status === 206 && m.body.equals(film.subarray(10, 20)), "music as well");
+});
+
+test("the list of lengths fits the files, and is enough when Pages doesn't say how long a film is", async () => {
+  const { SIZES } = await import(pathToFileURL(join(ROOT, "functions/_lib/sizes.js")).href), here = {};
+  for (const d of ["assets/media", "assets/audio"]) for (const f of readdirSync(join(PAGES, d))) if (/\.(mp4|webm|m4a|mp3)$/.test(f)) here[`/${d}/${f}`] = statSync(join(PAGES, d, f)).size;
+  eq(SIZES, here, "run python3 _build/build.py after changing a film");
+  const w = await world(), path = "/assets/media/create-blue.mp4", bytes = readFileSync(join(PAGES, path.slice(1)));
+  w.env.ASSETS = { fetch: async () => new Response(bytes, { headers: { "Content-Type": "video/mp4" } }) };
+  const r = await (await loadFunctions(ROOT))(new Request("https://theaamirsheikh.com" + path, { headers: { Range: "bytes=100-199" } }), w.env);
+  eq([r.status, r.headers.get("content-range")], [206, `bytes 100-199/${bytes.length}`], "a real film"); ok(Buffer.from(await r.arrayBuffer()).equals(bytes.subarray(100, 200)), "its bytes");
 });
 
 test("everything else about films and pictures stays as Pages sends it", async () => {

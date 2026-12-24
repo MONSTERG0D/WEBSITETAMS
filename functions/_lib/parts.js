@@ -4,6 +4,8 @@
    iPhone and Mac may then refuse to play films and music, and no browser can jump inside a film. This function stands in front of
    /assets/media/ and /assets/audio/, takes the file from Pages and cuts out the part that was asked for.
    Pictures, playlists and the pieces of a stream go through untouched. */
+import { SIZES } from "./sizes.js";
+
 const IN_PARTS = /\.(mp4|webm|m4a|mp3)$/i;
 const PIECE = 512 * 1024;                    // read and written in large pieces: a function has little computing time
 
@@ -43,12 +45,13 @@ function cut(body, skip, length) {
 
 export async function inParts({ request, env }) {
   const file = await env.ASSETS.fetch(request);
-  if (file.status !== 200 || !IN_PARTS.test(new URL(request.url).pathname)) return file;
-  const size = Number(file.headers.get("Content-Length"));
+  const { pathname } = new URL(request.url);
+  if (file.status !== 200 || !IN_PARTS.test(pathname)) return file;
+  const size = Number(file.headers.get("Content-Length")) || SIZES[pathname];      // Pages leaves the length out, so the build writes a list
   if (!(size > 0) || file.headers.get("Content-Encoding")) return file;
 
   const headers = new Headers(file.headers);
-  headers.set("Accept-Ranges", "bytes");
+  headers.set("Accept-Ranges", "bytes"); headers.set("Content-Length", String(size));
   const same = request.headers.get("If-Range");                          // "only if the file is still this one"
   const part = request.method !== "GET" || (same && same !== file.headers.get("ETag")) ? null : partOf(request.headers.get("Range"), size);
   if (part === null) return new Response(file.body, { status: 200, headers });
