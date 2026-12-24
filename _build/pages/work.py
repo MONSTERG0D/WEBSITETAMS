@@ -212,7 +212,7 @@ def build_floodgame():
   <div class="place-t"><h2 class="h-l" id="tests-h">Early tests in the engine</h2><p class="lead">Grey boxes and no art yet. This is where I find out if it’s fun to move. You can already ride, swim, dive and climb, and there is a first level, a flooded metro station.</p></div>
   <div class="mosaic mosaic--3">{shot(p, FL + "swim", "Grey-box test: Safed swims through a flooded tunnel")}
   <div class="two two--col">{shot(p, FL + "follow", "Grey-box test: Safed runs across an empty test level", sizes=THIRD, pos="35% 60%")}{shot(p, FL + "glide", "Grey-box test: Safed glides over the ground with his wings out", sizes=THIRD, pos="35% 60%")}</div></div>
-  <div class="made made--2"><p>Built in Unreal Engine 5 and C++, with a painterly look planned for the final art.</p><p>PC and console come first, then Mac, iPhone and Android.</p></div>
+  <div class="made made--2"><p>Built in Unreal Engine 5 and C++, with a painterly look.</p><p>PC and console come first, then Mac, iPhone and Android.</p></div>
 </section>
 {next_page("3d.html", "Next: 3D")}
 ''' + closing(p)

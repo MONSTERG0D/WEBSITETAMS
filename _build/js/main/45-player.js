@@ -23,7 +23,7 @@ function openPlayer(t) {
       hls.on(window.Hls.Events.ERROR, function (e, d) { if (d.fatal) { hls.destroy(); hls = null; pv.src = mp4; go(); } });
       go();
     });
-  } else { pv.src = mp4; pq.textContent = "Original quality"; go(); }
+  } else { pv.src = mp4; pq.textContent = t.hasAttribute("data-plain") ? "" : "Original quality"; go(); }
   sfx("open");
   setTimeout(function () { $(".player-close", player).focus(); }, 60);
 }
