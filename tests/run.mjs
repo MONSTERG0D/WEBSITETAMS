@@ -1076,6 +1076,15 @@ test("one inbox gets eight codes a day, however its address is spelled", async (
   ok(soon.json.retry_after > 0 && soon.json.retry_after <= 60, "and it says how long to wait: " + soon.json.retry_after);
 });
 
+test("a code typed for a stranger's address does not put it into the sign-in history", async () => {
+  const w = await world(), v = w.visitor(), email = "never.was.here@example.com";
+  eq((await v.post("/api/auth/email/verify", { email, code: "123456" })).code, "code_invalid", "the answer");
+  eq(w.db.rows("SELECT event, email, reason FROM login_events"), [{ event: "failed", email: null, reason: "no_code" }], "what is written down");
+  await v.post("/api/auth/email/start", { email, turnstile: w.human() });
+  await v.post("/api/auth/email/verify", { email, code: w.lastCode(email) === "000000" ? "111111" : "000000" });
+  eq(w.db.value("SELECT email FROM login_events WHERE reason = 'bad_code'"), email, "with a code on its way, a wrong try belongs to its history");
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");

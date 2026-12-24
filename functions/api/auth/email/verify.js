@@ -21,7 +21,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const t = await tryCode(env, email, code);
   if (t.state !== "ok") {
-    await logFailure(env, meta, { email, method: "email", reason: REASON[t.state] });
+    // without the address when no code is on its way to it: nobody has shown it is theirs
+    await logFailure(env, meta, { email: t.state === "none" ? null : email, method: "email", reason: REASON[t.state] });
     if (t.state === "none") throw new HttpError(400, "code_invalid", "That code is not right.");
     throw new HttpError(400, t.left > 0 ? "code_invalid" : "too_many_attempts", "That code is not right.", { tries_left: t.left });
   }
