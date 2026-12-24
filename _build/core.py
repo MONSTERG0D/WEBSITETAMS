@@ -184,10 +184,14 @@ def ver(rel):
         with open(os.path.join(ROOT, rel), "rb") as f: _VER[rel] = hashlib.sha256(f.read()).hexdigest()[:10]
     return _VER[rel]
 
+def address(path):
+    """The address a page answers on: Cloudflare Pages serves projects.html as /projects and sends the longer form there."""
+    return re.sub(r"(^|/)index$", r"\1", re.sub(r"\.html$", "", path))
+
 def head(title, desc, path, p, scripts=(), og=None):
     """scripts: the page's own files in assets/js/, in the order they need each other. main.js is on every page and comes first;
     the others wait for it (TAS.ready). What each folder in _build/js/ holds is in README.md."""
-    url = SITE + "/" + ("" if path == "index.html" else path)
+    url = SITE + "/" + address(path)
     full = title if title.startswith(BRAND) else f"{title} — {BRAND}"
     return f'''<!doctype html>
 <html lang="en" class="no-js" data-ui="noir">
@@ -204,13 +208,13 @@ def head(title, desc, path, p, scripts=(), og=None):
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/{og or "assets/img/og.jpg"}">
+<meta property="og:image" content="{SITE}/{og or "assets/img/og.jpg"}?v={ver(og or "assets/img/og.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
 {JSONLD if path == "index.html" else ""}<link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="{p}assets/css/style.css?v={ver("assets/css/style.css")}">
-<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/instrument-serif-italic.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/space-grotesk-var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/instrument-serif-italic.woff2?v={ver("assets/fonts/instrument-serif-italic.woff2")}" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{p}assets/fonts/space-grotesk-var.woff2?v={ver("assets/fonts/space-grotesk-var.woff2")}" crossorigin>
 {"".join(f'<script src="{p}assets/js/{js}?v={ver("assets/js/" + js)}" defer></script>' + chr(10) for js in ("main.js", *scripts))}</head>
 '''
 

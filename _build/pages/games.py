@@ -1,19 +1,17 @@
 """The small games and the game download: the Sundown ride (404.html), the lighthouse (play.html) and
 Sundown Trail for Android (sundown-trail/download/)."""
 import os, re, json
-from core import (ROOT, GITHUB, esc, ico, M, B, head, header, settings_panel, pause_menu, footer, attract, page,
-                  page_head)
+from core import (ROOT, GITHUB, SD, esc, ico, M, head, header, settings_panel, pause_menu, footer, page, picture)
 
-# ================================================================= 404
-# ---------------------------------------------------------------- lighthouse game (404 + play.html)
+# ---------------------------------------------------------------- the lighthouse (play.html)
 LH_WORKS = [
-    # title, kind, image, link (into Work)
-    ("Money Follows", "Vertical ad · 4K", M + "money-follows.webp", "projects.html#reel"),
-    ("Liquid Death — spec", "Motion graphics", M + "liquid-death.webp", "projects.html#reel"),
-    ("Sundown Trail", "Game · in development", "assets/img/sundown-trail-pause.webp", "projects.html#sundown-trail"),
-    ("Blender Studies", "3D · lighting", B + "blender-2.webp", "projects.html#blender"),
-    ("Echo Balancer", "Robotics · eYRC", "assets/img/art-echo.webp", "projects.html#echo-balancer"),
-    ("Smart Bin", "IoT · SIH 2026", "assets/img/art-bin.webp", "projects.html#smart-bin"),
+    # title, picture, link
+    ("Money Follows", M + "money-follows.webp", "projects.html#reel"),
+    ("Liquid Death — spec", M + "liquid-death.webp", "projects.html#reel"),
+    ("Sundown Trail", SD + "falkenrath-rider-sm.webp", "work/sundown-trail.html"),
+    ("FLOODGAME", "assets/img/3d/safed-side-sm.webp", "work/floodgame.html"),
+    ("Somna", "assets/img/3d/somna-portrait-sm.webp", "work/3d.html"),
+    ("Stagecoach", "assets/img/3d/stagecoach-sm.webp", "work/3d.html"),
 ]
 
 LH_TOWER = """<svg class="lh-tower" viewBox="0 0 120 300" aria-hidden="true" focusable="false">
@@ -28,17 +26,10 @@ LH_TOWER = """<svg class="lh-tower" viewBox="0 0 120 300" aria-hidden="true" foc
 <path d="M46 76Q60 56 74 76Z" fill="#2a2e3a"/><path d="M60 61V50" stroke="#3b404e" stroke-width="2"/>
 </svg>"""
 
-def build_game(path, p):
-    lost = path == "404.html"
-    works = [{"t": t, "k": k, "img": p + img, "href": p + href} for t, k, img, href in LH_WORKS]
-    if lost:
-        intro_html = f'''<p class="label">{ico("skull")} Error 404</p>
-      <h1 class="h-xl">Lost from the pack.</h1>
-      <p class="lead">This page got cut in the edit.</p>
-      <p class="lead">The lighthouse is on. Find the 6 hidden works in the dark.</p>'''
-    else:
-        intro_html = f'''<p class="label">{ico("lighthouse")} Side quest</p>
-      <h1 class="h-xl">The lighthouse.</h1>
+def build_play():
+    path, p = "play.html", ""
+    works = [{"t": t, "img": p + img, "href": p + href} for t, img, href in LH_WORKS]
+    intro_html = '''<h1 class="h-xl">The lighthouse.</h1>
       <p class="lead">Six of my works are hidden in the dark. You have 45 seconds.</p>'''
     body = f'''<section class="wrap lh" data-lh data-works=\'{esc(json.dumps(works, ensure_ascii=False))}\'>
   <div class="lh-stage" data-lh-stage tabindex="0" role="group" aria-label="Lighthouse game" aria-describedby="lh-help">
@@ -59,8 +50,8 @@ def build_game(path, p):
       {intro_html}
       <div class="m-links">
         <button type="button" class="btn btn--solid" data-lh-start>{ico("search")} Start the search</button>
-        <a class="btn" href="{p}index.html">{ico("house")} Find the pack</a>
-        <a class="btn" href="{p}projects.html">{ico("clapperboard")} See all work</a>
+        <a class="btn" href="{p}index.html">Back to the home page</a>
+        <a class="btn" href="{p}projects.html">See all work</a>
       </div>
       <p class="mini" id="lh-help">Move the light with your mouse or finger. Hold it on a work to collect it. Keyboard: arrow keys move the light, Enter collects.</p>
       </div>
@@ -73,26 +64,18 @@ def build_game(path, p):
       <ul class="lh-endlist" data-lh-endlist></ul>
       <div class="m-links">
         <button type="button" class="btn btn--solid" data-lh-start>{ico("rotate-ccw")} Play again</button>
-        <a class="btn" href="{p}projects.html">{ico("clapperboard")} See all work</a>
-        <a class="btn" href="{p}index.html">{ico("house")} Find the pack</a>
+        <a class="btn" href="{p}projects.html">See all work</a>
+        <a class="btn" href="{p}index.html">Back to the home page</a>
       </div>
       </div>
     </div>
   </div>
   <div class="lh-tray">
-    <p class="label">{ico("star")} Found works</p>
+    <h2 class="acct-h">Found works</h2>
     <ul data-lh-found><li class="none">Nothing found yet.</li></ul>
   </div>
 </section>'''
-    if lost:
-        doc = (head("Lost", "Page not found. Find six hidden works in the dark with the lighthouse.", "404.html", p, ("games.js",)).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
-               + "<body>\n" + header("", p) + pause_menu("", p) + settings_panel() + attract(p)
-               + f'<main id="main" tabindex="-1">{body}</main>\n' + footer(p) + "</body>\n</html>\n")
-        doc = re.sub(r"</em>([.,?!])", r"\1</em>", doc)
-        with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f: f.write(doc)
-        print("wrote", path)
-    else:
-        page(path, "Lighthouse game", "A tiny side quest: move the lighthouse beam and find six of THE AAMIR SHEIKH’s works hidden in the dark.", body, current="play.html", scripts=("games.js",))
+    page(path, "Lighthouse game", "A tiny game: move the lighthouse beam and find six of THE AAMIR SHEIKH’s works hidden in the dark.", body, current="play.html", scripts=("games.js",))
 
 def build_ride404():
     """v3.11: the 404 page is a small Sundown Trail ride — Juniper and her rider gallop home at sunset.
@@ -108,44 +91,40 @@ def build_ride404():
     </div>
     <div class="ride-panel" data-ride-card>
       <div>
-        <p class="label">{ico("skull")} Error 404</p>
+        <p class="muted">Error 404</p>
         <h1 class="h-xl">Lost on the trail.</h1>
         <p class="lead">This page rode off into the sunset.</p>
-        <p class="lead">Ride Juniper home: jump the fences, rocks and cacti, and grab the apples on the way.</p>
+        <p>Ride Juniper home: jump the fences, rocks and cacti, and grab the apples on the way.</p>
         <div class="m-links">
           <button type="button" class="btn btn--solid" data-ride-go>{ico("play")} Ride</button>
-          <a class="btn" href="{p}index.html">{ico("house")} Find the pack</a>
-          <a class="btn" href="{p}projects.html#sundown-trail">{ico("gamepad-2")} About Sundown Trail</a>
+          <a class="btn" href="{p}index.html">Back to the home page</a>
+          <a class="btn" href="{p}work/sundown-trail.html">About Sundown Trail</a>
         </div>
         <p class="mini" id="ride-help">Space, the up arrow or a tap jumps. Hold it to jump higher.</p>
       </div>
     </div>
     <div class="ride-panel" data-ride-end hidden>
       <div>
-        <p class="lh-rank" aria-hidden="true"><b data-ride-rank>D</b><span data-ride-rank-w>Dull</span></p>
+        <p class="lh-rank" aria-hidden="true"><b data-ride-rank>D</b><span data-ride-rank-w>Warm-up</span></p>
         <h2 class="h-l" data-ride-end-h tabindex="-1" data-no-i18n></h2>
         <p class="lead" data-ride-end-s></p>
         <div class="m-links">
           <button type="button" class="btn btn--solid" data-ride-go>{ico("rotate-ccw")} Ride again</button>
-          <a class="btn" href="{p}index.html">{ico("house")} Find the pack</a>
-          <a class="btn" href="{p}projects.html">{ico("clapperboard")} See all work</a>
+          <a class="btn" href="{p}index.html">Back to the home page</a>
+          <a class="btn" href="{p}projects.html">See all work</a>
         </div>
       </div>
     </div>
     <p class="sr" role="status" aria-live="polite" data-ride-say></p>
   </div>
-  <p class="mini muted ride-more">{ico("lighthouse")} Prefer the dark? <a class="link" href="{p}play.html">Play the lighthouse game</a></p>
+  <p class="mini muted ride-more">Prefer the dark? <a class="link" href="{p}play.html">Play the lighthouse game</a></p>
 </section>'''
     doc = (head("Lost", "Page not found. Ride Juniper home across the Sundown Trail at sunset: jump the fences and grab the apples.", "404.html", p, ("games.js",)).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
            + "<body>\n" + header("", p) + f'<main id="main" tabindex="-1">{body}</main>\n' + footer(p)
-           + pause_menu("", p) + settings_panel() + attract(p) + "</body>\n</html>\n")
+           + pause_menu("", p) + settings_panel() + "</body>\n</html>\n")
     doc = re.sub(r"</em>([.,?!])", r"\1</em>", doc)
     with open(os.path.join(ROOT, "404.html"), "w", encoding="utf-8") as f: f.write(doc)
     print("wrote 404.html")
-
-def build_404():
-    build_ride404()
-    build_game("play.html", "")
 
 # ================================================================= SUNDOWN TRAIL FOR ANDROID (v3.13)
 # The signed APK is a GitHub Release asset on this repo (Cloudflare Pages takes files up to 25 MB; the APK is ~140 MB).
@@ -163,57 +142,52 @@ DOWNLOAD["url"] = f"{GITHUB}/WEBSITETAMS/releases/download/{DOWNLOAD['tag']}/{DO
 def build_download():
     d, p = DOWNLOAD, "../../"
     ready = bool(d["size"] and d["sha256"])
-    facts = [("sparkles", "Version", f'<span data-no-i18n>{d["version"]}</span>'),
-             ("clock", "Released", f'<time datetime="{d["date"][0]}" data-fmt-date data-no-i18n>{d["date"][1]}</time>'),
-             ("download", "Size", f'<span data-no-i18n>{d["size"] or "—"}</span>'),
-             ("smartphone", "Needs", f'<span data-no-i18n>Android {d["android"]}+</span>')]
-    dl = "".join(f"<dt>{ico(i)} {k}</dt><dd>{v}</dd>" for i, k, v in facts)
-    get = (f'<a class="btn btn--solid dl-btn" href="{d["url"]}" rel="noopener">{ico("download")} Download the APK</a>' if ready
-           else f'<span class="btn dl-btn" aria-disabled="true">{ico("clock")} The download is being prepared</span>')
-    steps = [("download", "Download", "Tap Download the APK. If Chrome asks whether to keep the file, tap Download anyway."),
-             ("shield-check", "Allow", "Open the file. Android asks to allow installs from your browser: tap Settings, turn on Allow from this source, then go back."),
-             ("smartphone", "Install", "Tap Install. If Play Protect says it doesn’t know the app, tap More details, then Install anyway."),
-             ("gamepad-2", "Ride", "Open Sundown Trail, turn your phone sideways and ride.")]
-    shtml = "".join(f'<div class="rv"><span class="st-i">{ico(i)}</span><p class="label">Step {k+1}</p><h3>{t}</h3><p>{x}</p></div>' for k, (i, t, x) in enumerate(steps))
+    facts = [("Version", f'<span data-no-i18n>{d["version"]}</span>'), ("Released", f'<time datetime="{d["date"][0]}" data-fmt-date data-no-i18n>{d["date"][1]}</time>'),
+             ("Size", f'<span data-no-i18n>{d["size"] or "—"}</span>'), ("Needs", f'<span data-no-i18n>Android {d["android"]}+</span>')]
+    dl = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+    get = (f'<a class="btn btn--solid" href="{d["url"]}" rel="noopener">{ico("download")} Download the APK</a>' if ready
+           else '<span class="btn" aria-disabled="true">The download is being prepared</span>')
+    steps = [("Download", "Tap Download the APK. If Chrome asks whether to keep the file, tap Download anyway."),
+             ("Allow", "Open the file. Android asks to allow installs from your browser: tap Settings, turn on Allow from this source, then go back."),
+             ("Install", "Tap Install. If Play Protect says it doesn’t know the app, tap More details, then Install anyway."),
+             ("Ride", "Open Sundown Trail, turn your phone sideways and ride.")]
+    shtml = "".join(f"<li><h3>{t}</h3><p>{x}</p></li>" for t, x in steps)
 
-    def card(icon, heading, lines, more=""):
+    def block(heading, lines, more=""):
         items = "".join(f"<li>{l}</li>" for l in lines)
-        return f'<section class="prv-s rv"><h2 class="prv-h">{ico(icon)} {heading}</h2><ul class="prv-l">{items}</ul>{more}</section>'
+        return f'<section class="prv-s"><h2 class="prv-h">{heading}</h2><ul class="prv-l">{items}</ul>{more}</section>'
 
     sha = f'<p class="dl-sha" data-no-i18n dir="ltr"><code>{d["sha256"]}</code></p>' if d["sha256"] else ""
-    new = card("sparkles", "What’s new", ["Run like in Free Fire: push the joystick up onto the lock and let go, and you keep running.",
-                                          "Hold Fire to aim, let go to shoot.", "A 3D map you can turn, tilt and zoom. Tap the minimap to open it.",
-                                          "Smoother on phones, with the same graphics."])
-    phone = card("smartphone", "Your phone", [f"Android {d['android']} or newer.", "A phone with 6 GB of memory or more plays best.",
-                                              "If it runs hot or slow, open Settings, then Graphics, and pick Medium or Low."])
-    upd = card("rotate-ccw", "Updating", ["Download the new APK and install it over the old one. Your saves stay.",
-                                          "If you installed a test copy before, uninstall it first. Test copies are signed differently."])
-    chk = card("shield-check", "Check the file", ["Only download Sundown Trail from this page.", "The file’s SHA-256 checksum:"], sha)
-    prv = card("lock", "Privacy", ["Your saves stay on your phone. The game has no account and no analytics.", "This version shows Google’s test ads only. They earn nothing."],
-               f'<p class="m-links"><a class="btn btn--small" href="{p}sundown-trail/privacy.html">{ico("shield-check")} Privacy policy</a></p>')
-    body = page_head("Sundown Trail <em>for Android.</em>",
-        "A western in your pocket. Free, plays offline, no account.")
-    body += f'''<section class="wrap prv dl">
-  <div class="prv-s dl-hero rv">
-    <dl class="facts">{dl}</dl>
-    <div class="m-links">{get}<a class="btn" href="{p}sundown-trail/">{ico("gamepad-2")} Play in your browser</a></div>
+    blocks = [
+        block("What’s new", ["Run like in Free Fire: push the joystick up onto the lock and let go, and you keep running.",
+                             "Hold Fire to aim, let go to shoot.", "A 3D map you can turn, tilt and zoom. Tap the minimap to open it.",
+                             "Smoother on phones, with the same graphics."]),
+        block("Your phone", [f"Android {d['android']} or newer.", "A phone with 6 GB of memory or more plays best.",
+                             "If it runs hot or slow, open Settings, then Graphics, and pick Medium or Low."]),
+        block("Updating", ["Download the new APK and install it over the old one. Your saves stay.",
+                           "If you installed a test copy before, uninstall it first. Test copies are signed differently."]),
+        block("Privacy", ["Your saves stay on your phone. The game has no account and no analytics.", "This version shows Google’s test ads only. They earn nothing."],
+              f'<p class="m-links"><a class="btn btn--small" href="{p}sundown-trail/privacy.html">Privacy policy</a></p>'),
+        block("Check the file", ["Only download Sundown Trail from this page.", "The file’s SHA-256 checksum:"], sha),
+    ]
+    body = f'''<section class="wrap dl-hero">
+  <div class="dl-t">
+    <h1 class="h-xl">Sundown Trail <em>for Android.</em></h1>
+    <p class="lead muted">A western in your pocket. Free, plays offline, no account.</p>
+    <div class="m-links">{get}<a class="btn" href="{p}sundown-trail/">Play in your browser</a></div>
+    <dl class="dl-facts">{dl}</dl>
     <p class="mini muted">Not on Google Play yet. This is the same game, signed by THE AAMIR SHEIKH.</p>
   </div>
+  <div class="arch dl-pic">{picture(p + SD + "falkenrath-rider", "Sundown Trail: the rider in front of Falkenrath castle in evening light", sizes="(max-width: 860px) 88vw, 40vw", eager=True)}</div>
 </section>
-<section class="wrap section dl-steps">
-  <div class="s-head"><p class="label">{ico("layers")} Install</p><h2 class="h-l split-words">Four steps, two minutes.</h2></div>
-  <div class="steps">{shtml}</div>
+<section class="wrap section">
+  <div class="s-head"><h2 class="h-l">Four steps, two minutes.</h2></div>
+  <ol class="dl-steps">{shtml}</ol>
 </section>
-<section class="wrap prv" style="padding-bottom:clamp(48px,8vw,120px)">
-  {new}
-  {phone}
-  {upd}
-  {chk}
-  {prv}
-</section>'''
+<section class="wrap section section--flush"><div class="dl-more">{"".join(blocks)}</div></section>'''
     page("sundown-trail/download/index.html", "Sundown Trail for Android",
          f"Download Sundown Trail {d['version']} for Android: a free western by THE AAMIR SHEIKH. Install steps, what’s new, and the file’s checksum.",
-         body, current="projects.html")
+         body, current="projects.html", og="assets/img/og-sundown.jpg" if os.path.exists(os.path.join(ROOT, "assets/img/og-sundown.jpg")) else None)
 
 def build():
-    build_download(); build_404()
+    build_download(); build_ride404(); build_play()

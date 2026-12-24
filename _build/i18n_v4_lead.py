@@ -127,4 +127,8 @@ P = [
  "شاهد طلباتك في أي وقت في صفحة حسابك. ويمكنك هناك أيضًا الخروج من كل أجهزتك.",
  "随时可以在账户页面查看你的订单，也可以在那里退出所有设备。",
  "계정 페이지에서 언제든 주문을 볼 수 있습니다. 모든 기기에서 로그아웃하는 것도 그곳에서 할 수 있습니다."),
+# ---------- the 404 page, the lighthouse, Sundown Trail for Android
+("Back to the home page", "Zurück zur Startseite", "Retour à l’accueil", "ホームへ戻る", "Volver al inicio", "На главную", "العودة إلى الرئيسية", "返回首页", "홈으로 돌아가기"),
+("Warm-up", "Aufwärmen", "Échauffement", "ウォームアップ", "Calentamiento", "Разминка", "إحماء", "热身", "몸풀기"),
+("Sundown Trail: the rider in front of Falkenrath castle in evening light", "Sundown Trail: der Reiter vor der Burg Falkenrath im Abendlicht", "Sundown Trail : le cavalier devant le château de Falkenrath, au soir", "Sundown Trail：夕暮れのファルケンラート城と騎手", "Sundown Trail: el jinete ante el castillo de Falkenrath al atardecer", "Sundown Trail: всадник у замка Фалькенрат в вечернем свете", "Sundown Trail: الفارس أمام قلعة فالكنراث في ضوء المساء", "Sundown Trail：黄昏中的骑手与法尔肯拉特城堡", "Sundown Trail: 저녁빛 속 팔켄라트 성 앞의 기수"),
 ]
