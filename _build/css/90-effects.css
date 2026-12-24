@@ -1,0 +1,60 @@
+/* Small effects on every page: reading progress, ink, tilt, page changes, cursors, the crimson flash, focus rings. */
+
+/* ---------- Reading progress along the top edge ---------- */
+.scroll-prog { position: fixed; left: 0; top: 0; z-index: 90; width: 100%; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+[dir="rtl"] .scroll-prog { transform-origin: right center; }
+[data-ui="riot"] .scroll-prog { background: linear-gradient(90deg, var(--blood), var(--accent) 55%, var(--accent-2)); }
+[data-ui="riot"] .scroll-prog { background: linear-gradient(90deg, var(--blood), var(--crimson) 45%, var(--accent)); }
+
+/* ---------- Ink on press, tilt and sheen on tiles ---------- */
+.fx-ink { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; animation: fxInk .65s var(--ease) forwards; }
+@keyframes fxInk { to { transform: scale(26); opacity: 0; } }
+.fx-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s var(--ease); will-change: transform; }
+.fx-glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.2), rgba(255,255,255,0) 46%); }
+.fx-tilt:hover .fx-glare { opacity: 1; }
+:root[data-motion="reduce"] .fx-tilt { transform: none; } :root[data-motion="reduce"] .fx-glare, :root[data-motion="reduce"] .fx-ink { display: none; }
+@media (prefers-reduced-motion: reduce) { .fx-tilt { transform: none; } .fx-glare, .fx-ink { display: none; } }
+:root[data-cvd="contrast"] .fx-glare { display: none; }
+
+/* ---------- From one page to the next ---------- */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-old(root) { animation-duration: .22s; } ::view-transition-new(root) { animation-duration: .32s; } }
+
+/* ---------- Cursors per interface (mouse only; off in high contrast) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="riot"]:not([data-cvd="contrast"]), :root[data-ui="riot"]:not([data-cvd="contrast"]) body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M27 4 L8 23' stroke='%230b0b0d' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M27 4 L8 23' stroke='%23f4f1ea' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M9 19 L13 23' stroke='%230b0b0d' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M9 19 L13 23' stroke='%23ff2b45' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 23 L3 28' stroke='%230b0b0d' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M8 23 L3 28' stroke='%23ff7a1a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 27 4, auto; }
+  :root[data-ui="riot"]:not([data-cvd="contrast"]) :is(a, button, label, summary, [role="tab"]) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M27 4 L8 23' stroke='%230b0b0d' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M27 4 L8 23' stroke='%23ff7a1a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M9 19 L13 23' stroke='%230b0b0d' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M9 19 L13 23' stroke='%23ff2b45' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 23 L3 28' stroke='%230b0b0d' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M8 23 L3 28' stroke='%23ff7a1a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 27 4, pointer; }
+  :root[data-ui="noir"]:not([data-cvd="contrast"]), :root[data-ui="noir"]:not([data-cvd="contrast"]) body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%230e1424' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23d4a24c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f3e9d2' stroke='%230e1424' stroke-width='1.2'/%3E%3C/svg%3E") 16 16, auto; }
+  :root[data-ui="noir"]:not([data-cvd="contrast"]) :is(a, button, label, summary, [role="tab"]) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%230e1424' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='10' fill='rgba(212,162,76,.35)' stroke='%23d4a24c' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f3e9d2' stroke='%230e1424' stroke-width='1.2'/%3E%3C/svg%3E") 16 16, pointer; }
+  :root[data-ui="village"]:not([data-cvd="contrast"]), :root[data-ui="village"]:not([data-cvd="contrast"]) body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3 C 20 2 30 12 28 28 C 12 30 2 20 3 3 Z' fill='%235b7b4a' stroke='%232b2a26' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M4 4 L 24 24' stroke='%23efe6d2' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M12 12 L 18 10 M16 16 L 22 15 M12 12 L 11 18 M16 16 L 15 22' stroke='%23efe6d2' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, auto; }
+  :root[data-ui="village"]:not([data-cvd="contrast"]) :is(a, button, label, summary, [role="tab"]) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3 C 20 2 30 12 28 28 C 12 30 2 20 3 3 Z' fill='%23c8643b' stroke='%232b2a26' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M4 4 L 24 24' stroke='%23efe6d2' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M12 12 L 18 10 M16 16 L 22 15 M12 12 L 11 18 M16 16 L 15 22' stroke='%23efe6d2' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, pointer; }
+  :root:not([data-cvd="contrast"]) :is(input[type="text"], input:not([type]), textarea) { cursor: text; }
+}
+
+/* noir: soft brass spotlight follows the mouse */
+.fx-spot { position: fixed; left: -220px; top: -220px; width: 440px; height: 440px; border-radius: 50%; pointer-events: none; z-index: 89; display: none; background: radial-gradient(circle, rgba(212,162,76,.16), rgba(212,162,76,.05) 40%, transparent 70%); mix-blend-mode: screen; will-change: transform; }
+[data-ui="noir"] .fx-spot { display: block; }
+:root[data-motion="reduce"] .fx-spot, :root[data-cvd="contrast"] .fx-spot { display: none !important; }
+
+/* riot: katana slash on click */
+.fx-slash { position: fixed; z-index: 380; pointer-events: none; width: 160px; height: 4px; margin: -2px 0 0 -80px; background: linear-gradient(90deg, transparent, #fff 40%, var(--accent) 60%, transparent); box-shadow: 0 0 14px var(--accent); transform: rotate(var(--r)) scaleX(0); animation: fxSlash .45s var(--ease-io) forwards; }
+@keyframes fxSlash { 50% { transform: rotate(var(--r)) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--r)) scaleX(1.3) translateX(30px); opacity: 0; } }
+
+/* village: a leaf drifts down on click */
+.fx-leaf { position: fixed; z-index: 380; pointer-events: none; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #6f8a57; border-radius: 0 70% 0 70%; animation: fxLeaf 1.2s ease-in forwards; }
+@keyframes fxLeaf { to { transform: translate(var(--dx), 90px) rotate(260deg); opacity: 0; } }
+
+/* noir: brass ripple on click */
+.fx-ring { position: fixed; z-index: 380; pointer-events: none; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid #d4a24c; border-radius: 50%; animation: fxRing .8s var(--ease) forwards; }
+@keyframes fxRing { to { transform: scale(7); opacity: 0; } }
+
+/* ---------- Riot: the screen edges flash crimson when a style meter reaches S ---------- */
+/* devil trigger: the screen edges flash crimson when a style meter reaches S */
+.dt-fx { position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; box-shadow: inset 0 0 160px 36px rgba(255, 43, 69, .5), inset 0 0 0 3px rgba(255, 43, 69, .75); }
+.dt-fx.on { animation: dtPulse .95s var(--ease) both; }
+@keyframes dtPulse { 0% { opacity: 0; } 16% { opacity: 1; } 34% { opacity: .55; } 48% { opacity: .85; } 100% { opacity: 0; } }
+
+/* focus rings arrive instead of blinking on */
+:focus-visible { transition: outline-offset .15s var(--ease); }
+
+/* forced colours (Windows high contrast) */
+@media (forced-colors: active) { .fx-tex, .hero-bg::after, .slash { display: none; } .btn, .chip > span, .pill { border: 1px solid CanvasText; } }

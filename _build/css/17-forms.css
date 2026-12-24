@@ -1,0 +1,25 @@
+/* Form pieces used on several pages: fields, tabs, summary box, status line. The order form itself is in 70-order.css. */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fld { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.fld.wide { grid-column: 1 / -1; }
+.fld input, .fld textarea { width: 100%; padding: 13px 14px; background: var(--panel); border: 1.5px solid var(--rule); border-radius: calc(var(--radius) / 2); font-weight: 400; font-size: 1rem; }
+[data-ui="noir"] .fld input, [data-ui="noir"] .fld textarea { border-radius: 12px; }
+.fld input:focus, .fld textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fld input[aria-invalid="true"] { border-color: #ff4b4b; }
+@media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
+.fld select { width: 100%; padding: 12px 14px; background: var(--panel); color: var(--fg); border: 1.5px solid var(--rule); border-radius: calc(var(--radius) / 2); font: inherit; font-weight: 400; }
+[data-ui="noir"] .fld select { border-radius: 12px; }
+.fld select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fld textarea[aria-invalid="true"] { border-color: #ff4b4b; }
+
+/* ---------- Tabs: Contact (Order, Feedback) and Admin ---------- */
+.tabs { display: inline-flex; gap: 6px; padding: 6px; border: 1px solid var(--rule); border-radius: calc(var(--radius) + 6px); margin-bottom: clamp(24px, 4vw, 40px); background: var(--panel); }
+.tabs button { display: inline-flex; align-items: center; gap: .5em; padding: 10px 18px; font-weight: 600; border-radius: var(--radius); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Summary box and status line ---------- */
+.summary { padding: 18px; border: 1.5px dashed var(--accent); border-radius: var(--radius); background: var(--panel); }
+.summary pre { margin-top: 10px; white-space: pre-wrap; font-family: var(--f-mono); font-size: .86rem; line-height: 1.6; }
+.form-status { min-height: 1.4em; font-weight: 600; }
+.form-status.ok { color: var(--accent-2); } .form-status.err { color: #ff6b6b; }

@@ -1,0 +1,33 @@
+/* Home: the 3-second intro. */
+.intro { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: #050506; color: #f4f1ea; overflow: hidden; padding: 24px; }
+.intro[hidden] { display: none; }
+.intro-bars i { position: absolute; left: 0; right: 0; height: 12vh; background: #000; z-index: 2; }
+.intro-bars i:first-child { top: 0; } .intro-bars i:last-child { bottom: 0; }
+.intro-slash { position: absolute; left: -20%; right: -20%; top: 50%; height: 3px; background: var(--accent); transform: rotate(-12deg) scaleX(0); box-shadow: 0 0 24px var(--accent); }
+.intro.play .intro-slash { animation: slashX .5s .1s var(--ease-io) forwards; }
+@keyframes slashX { 0% { transform: rotate(-12deg) scaleX(0); transform-origin: left; } 60% { transform: rotate(-12deg) scaleX(1); transform-origin: left; opacity: 1; } 100% { transform: rotate(-12deg) scaleX(1); opacity: 0; } }
+.intro-c { position: relative; z-index: 3; text-align: center; display: grid; justify-items: center; gap: 22px; max-width: 900px; }
+.intro-k { font-size: .8rem; letter-spacing: .5em; color: var(--accent); opacity: 0; }
+.intro-t { display: grid; justify-items: center; line-height: .9; }
+.intro-t span { font-family: "Anton", Impact, sans-serif; font-style: normal; text-transform: uppercase; font-size: clamp(2.6rem, 10vw, 8rem); letter-spacing: .01em; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.intro-t em { font-family: var(--f-serif); font-style: italic; font-size: clamp(1.4rem, 4vw, 2.6rem); color: var(--accent); text-transform: lowercase; letter-spacing: .02em; }
+.intro.play .intro-k { animation: fadeUp .5s .5s var(--ease) forwards; }
+.intro.play .intro-t span { animation: cutIn .7s .15s var(--ease) both; }
+.intro.play .intro-t em { animation: fadeUp .5s .6s var(--ease) both; }
+
+/* v3.4: Skip + Enter buttons are visible from the very first frame (no delayed fade) */
+@keyframes cutIn { 0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); transform: translateX(-4%) skewX(-8deg); } 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.intro-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.intro .btn { --b: #f4f1ea; color: #f4f1ea; }
+.intro .btn--solid { color: #0b0b0d; }
+.intro-h { opacity: .7; }
+.intro.out { animation: introOut .45s var(--ease-io) forwards; }
+@keyframes introOut { to { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); } }
+
+/* intro: 3-second countdown, pauses while you choose */
+.intro-count { width: min(280px, 70vw); height: 3px; background: rgba(244,241,234,.18); border-radius: 3px; overflow: hidden; }
+.intro-count i { display: block; height: 100%; background: var(--accent); transform-origin: left center; animation: introCount 3s linear both; }
+[dir="rtl"] .intro-count i { transform-origin: right center; }
+.intro.held .intro-count i { animation-play-state: paused; }
+@keyframes introCount { from { transform: scaleX(0); } to { transform: scaleX(1); } }

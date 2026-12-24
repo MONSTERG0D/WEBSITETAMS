@@ -1,0 +1,14 @@
+/* The idle showreel: a DVD-style screensaver on every page. Its script is _build/js/main/85-idle-showreel.js. */
+.attract { position: fixed; inset: 0; z-index: 350; background: #000; color: #f4f1ea; opacity: 0; transition: opacity .8s; cursor: none; overflow: hidden; }
+.attract[hidden] { display: none; }
+.attract.on { opacity: 1; }
+.at-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1s; }
+.at-stage video.show { opacity: 1; }
+.at-cap { position: absolute; left: clamp(20px, 5vw, 64px); bottom: clamp(24px, 6vh, 64px); max-width: 70vw; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+.at-cap .label { color: var(--accent-2); }
+.at-title { font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); font-weight: 400; font-size: clamp(2rem, 6vw, 5rem); line-height: 1; margin-top: 8px; }
+.at-kind { opacity: .8; margin-top: 6px; }
+.at-logo { position: absolute; left: 0; top: 0; font-family: "Anton", Impact, sans-serif; font-size: clamp(1.2rem, 3vw, 2.2rem); letter-spacing: .02em; padding: 10px 16px; border: 3px solid currentColor; border-radius: 50%/40%; color: var(--accent); white-space: nowrap; will-change: transform; mix-blend-mode: screen; }
+.at-logo span { font-size: .6em; }
+.at-hint { position: absolute; right: clamp(20px, 5vw, 64px); bottom: clamp(24px, 6vh, 64px); color: rgba(244,241,234,.75); animation: blink 1.6s steps(1) infinite; }
+@media (max-width: 640px) { .at-hint { left: 20px; right: auto; bottom: auto; top: 20px; } }

@@ -1,0 +1,36 @@
+/* Languages: fonts per language, line heights and spacing, and the few right-to-left rules that belong to no single page. */
+html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animation: i18nShow 0s 1.2s forwards; }
+@keyframes i18nShow { to { opacity: 1; } }
+:root[lang="ja"] { --f-body: "Space Grotesk", "Noto Sans JP", system-ui, sans-serif; }
+:root[lang="ja"][data-ui="riot"] { --f-display: "Anton", "Dela Gothic One", "Noto Sans JP", sans-serif; }
+:root[lang="ja"][data-ui="noir"], :root[lang="ja"][data-ui="village"] { --f-display: "Instrument Serif", "Shippori Mincho", serif; }
+:root[lang="ja"] .label { letter-spacing: .04em; }
+:root[lang="ja"] .h-xl, :root[lang="ja"] .pull { line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+:root[lang="ru"] { --f-body: "Space Grotesk", "Manrope", system-ui, sans-serif; --f-serif: "Instrument Serif", "Playfair Display", Georgia, serif; }
+:root[lang="ru"][data-ui="riot"] { --f-display: "Anton", "Oswald", Impact, sans-serif; }
+:root[lang="ru"][data-ui="noir"], :root[lang="ru"][data-ui="village"] { --f-display: "Instrument Serif", "Playfair Display", serif; }
+:root[lang="ar"] { --f-body: "Space Grotesk", "Cairo", system-ui, sans-serif; --f-serif: "Instrument Serif", "Amiri", serif; --f-hand: "Caveat", "Reem Kufi", cursive; }
+:root[lang="ar"][data-ui="riot"] { --f-display: "Anton", "Cairo", sans-serif; }
+:root[lang="ar"][data-ui="noir"], :root[lang="ar"][data-ui="village"] { --f-display: "Instrument Serif", "Amiri", serif; }
+:root[lang="ar"] .h-xl, :root[lang="ar"] .pull, :root[lang="ar"] .h-l { line-height: 1.25; }
+:root[lang="ar"] .label { letter-spacing: 0; }
+
+/* ---------- Chinese and Korean ---------- */
+:root[lang="zh"] { --f-body: "Space Grotesk", "Noto Sans SC", system-ui, sans-serif; --f-serif: "Instrument Serif", "Noto Serif SC", serif; }
+:root[lang="zh"][data-ui="riot"] { --f-display: "Anton", "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif; }
+:root[lang="zh"][data-ui="noir"], :root[lang="zh"][data-ui="village"] { --f-display: "Instrument Serif", "Noto Serif SC", serif; }
+:root[lang="ko"] { --f-body: "Space Grotesk", "Noto Sans KR", system-ui, sans-serif; --f-serif: "Instrument Serif", "Nanum Myeongjo", serif; }
+:root[lang="ko"][data-ui="riot"] { --f-display: "Anton", "Black Han Sans", "Noto Sans KR", sans-serif; }
+:root[lang="ko"][data-ui="noir"], :root[lang="ko"][data-ui="village"] { --f-display: "Instrument Serif", "Nanum Myeongjo", serif; }
+:root[lang="zh"] .h-xl, :root[lang="zh"] .pull, :root[lang="ko"] .h-xl, :root[lang="ko"] .pull { line-height: 1.15; word-break: keep-all; }
+:root[lang="zh"] .label, :root[lang="ko"] .label { letter-spacing: .04em; }
+
+/* ---------- Right-to-left: the name stays left-to-right ---------- */
+[dir="rtl"] .hero-title, [dir="rtl"] .wordmark, [dir="rtl"] .giant { direction: ltr; text-align: right; }
+
+/* ---------- Arabic letters must join: no letter-spacing on text that can be Arabic ---------- */
+/* Arabic letters must join — no letter-spacing on any UI text that can hold Arabic */
+:root[lang="ar"] :is(.pill, .btn, .chip > span, .hero-tags li, .facts dt, .notches-lbl, .rank span, .hero-rank span, .pause-foot, .pause-list a, .lh-rank span, .q-badge, .bgal figcaption, .subnav-l a, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
+
+/* Arabic: monospace fonts rarely join Arabic letters, so prices and labels in the new parts use the body font */
+:root[lang="ar"] .svc-p, :root[lang="ar"] .svc-tp, :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }

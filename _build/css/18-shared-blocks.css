@@ -1,0 +1,124 @@
+/* Blocks used on more than one page: chapter list, quests, steps, kit, facts, film tiles, galleries, and what all boxes do. */
+
+/* ---------- Chapter list (Home, and Next / Back at the end of a page) ---------- */
+.index-list { border-top: 1px solid var(--rule); }
+.index-list li { border-bottom: 1px solid var(--rule); }
+.index-list a { display: grid; grid-template-columns: 4rem 1fr auto; gap: 16px; align-items: center; padding: clamp(16px, 2.4vw, 26px) 4px; transition: padding .35s var(--ease), color .2s, background .3s; }
+.index-list .num { font-family: var(--f-mono); font-size: .8rem; color: var(--accent); }
+.index-list .t { font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); font-size: clamp(1.4rem, 3vw, 2.4rem); line-height: 1; display: inline-flex; align-items: center; gap: .4em; }
+.index-list .t .i { width: .7em; height: .7em; color: var(--accent); }
+.index-list .d { color: var(--fg-2); font-size: .92rem; text-align: right; }
+.index-list a:hover { padding-left: 18px; color: var(--accent); }
+@media (max-width: 640px) { .index-list a { grid-template-columns: 2.6rem 1fr; } .index-list .d { grid-column: 2; text-align: left; } }
+[dir="rtl"] .index-list a:hover { padding-left: 4px; padding-right: 18px; }
+
+/* ---------- Quests (Story, Services) ---------- */
+.quests { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quests li { display: grid; gap: 10px; padding: 24px; border: 1px solid var(--rule); background: var(--panel); border-radius: var(--radius); }
+[data-ui="noir"] .quests li { border-radius: 18px; }
+[data-ui="riot"] .quests li { box-shadow: var(--shadow); }
+.quests .i { width: 30px; height: 30px; color: var(--accent); }
+.quests h3 { font-size: 1.2rem; } .quests p { color: var(--fg-2); }
+
+/* ---------- Numbered steps (Services, the Android page) ---------- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.steps > div { padding: 22px; border-top: 3px solid var(--accent); background: var(--panel); display: grid; gap: 6px; }
+.steps h3 { font-size: 1.3rem; } .steps p { color: var(--fg-2); }
+.steps .st-i .i { width: 26px; height: 26px; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+.st-i .i { width: 26px; height: 26px; color: var(--accent-2); }
+
+/* ---------- Three-column kit (skill pages, Credits) ---------- */
+.kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kit > div { padding: 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
+[data-ui="noir"] .kit > div { border-radius: 18px; }
+.kit ul { margin-top: 12px; display: grid; gap: 6px; }
+.kit li::before { content: "▸ "; color: var(--accent); }
+@media (max-width: 800px) { .kit { grid-template-columns: 1fr; } }
+
+/* ---------- Facts list (Work, the Android page) and a row of buttons ---------- */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin-top: 20px; font-size: .92rem; }
+.facts dt { font-family: var(--f-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); display: inline-flex; gap: .4em; align-items: center; }
+.m-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+/* ---------- Pictures and videos inside a tile; the drawings in day and night colours ---------- */
+.tile-media { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-2); }
+.tile-media img, .tile-media video, .tile-media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease), opacity .5s; }
+.tile-media video { opacity: 0; }
+.tile-media.playing video { opacity: 1; }
+.badge-live { color: var(--accent-2) !important; }
+.art-night { --a-bg: #0c0b0a; --a-ink: #ece6da; --a-mute: #a59e92; --a-grid: rgba(236,230,218,.08); }
+.art-day { --a-bg: #e5dfd2; --a-ink: #15130f; --a-mute: #5c564d; --a-grid: rgba(21,19,15,.12); --a-red: #b8231f; }
+
+/* ---------- The ninety-day grid ---------- */
+.days circle { fill: none; stroke: var(--a-mute); stroke-opacity: .5; }
+.days circle.d { fill: var(--a-ink); stroke: none; }
+.days circle.today { fill: var(--a-red); stroke: none; }
+
+/* ---------- Film tiles, in their real shape on every device (Work, skill pages) ---------- */
+.reel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 18px); grid-auto-flow: dense; align-items: start; }
+.clip { grid-column: span 4; display: grid; gap: 10px; }
+.clip.h { grid-column: span 6; }
+.clip.v { grid-column: span 3; grid-row: span 2; }
+.clip-a { position: relative; display: block; overflow: hidden; background: #000; border-radius: var(--radius); }
+.clip .tile-media { aspect-ratio: 16 / 9; }
+.clip.v .tile-media { aspect-ratio: 9 / 16; }
+.clip-a:hover .tile-media img { transform: scale(1.04); }
+.play-ico { position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transition: transform .3s var(--ease); }
+.play-ico .i { width: 18px; height: 18px; margin-left: 2px; }
+.clip-a:hover .play-ico { transform: scale(1.12); }
+.q-badge { position: absolute; right: 10px; top: 10px; font-family: var(--f-mono); font-size: .78rem; font-weight: 700; background: var(--accent-2); color: #000; padding: 3px 7px; letter-spacing: .06em; }
+.clip .tile-cap { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.clip h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.2; }
+.tile-kind { color: var(--fg-2); font-size: .86rem; grid-column: 1 / -1; }
+.want { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .4em; font-size: .82rem; color: var(--accent); margin-top: 4px; width: fit-content; }
+.want:hover { text-decoration: underline; }
+[data-ui="riot"] .clip-a { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+[data-ui="noir"] .clip-a { border-radius: 18px; }
+@media (max-width: 1000px) { .clip { grid-column: span 6; } .clip.h { grid-column: span 12; } .clip.v { grid-column: span 6; } }
+@media (max-width: 560px) { .reel-grid { grid-template-columns: 1fr 1fr; } .clip, .clip.h { grid-column: 1 / -1; } .clip.v { grid-column: span 1; grid-row: auto; } .clip.v .tile-cap h3 { font-size: .92rem; } }
+
+/* ---------- Picture gallery (Work, 3D Modelling) ---------- */
+.bgal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.bgal figure { grid-column: span 2; position: relative; overflow: hidden; border-radius: var(--radius); }
+.bgal figure.big { grid-column: span 4; grid-row: span 2; }
+.bgal img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; }
+.bgal figure.big img { aspect-ratio: auto; }
+.bgal figcaption { position: absolute; left: 10px; bottom: 10px; font-family: var(--f-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; background: rgba(0,0,0,.6); color: #fff; padding: 4px 8px; }
+@media (max-width: 760px) { .bgal { grid-template-columns: 1fr 1fr; } .bgal figure, .bgal figure.big { grid-column: span 1; grid-row: auto; } .bgal figure.big { grid-column: 1 / -1; } .bgal figure.big img { aspect-ratio: 16 / 9; } }
+
+/* ---------- What every box does. A new kind of box: add its class to these lists. ---------- */
+
+/* ---------- Riot: gothic corner brackets that reach further on hover ---------- */
+@property --cl { syntax: "<length>"; inherits: false; initial-value: 14px; }
+@property --oc { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+/* gothic corner brackets on boxes; they reach further on hover */
+[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c) {
+  --oc: rgba(201, 206, 216, .5);
+  background-image: linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)),
+    linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc));
+  background-repeat: no-repeat;
+  background-size: var(--cl) 2px, 2px var(--cl), var(--cl) 2px, 2px var(--cl), var(--cl) 2px, 2px var(--cl), var(--cl) 2px, 2px var(--cl);
+  background-position: 6px 6px, 6px 6px, calc(100% - 6px) 6px, calc(100% - 6px) 6px, 6px calc(100% - 6px), 6px calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px);
+  transition: --cl .4s var(--ease), --oc .3s, box-shadow .25s, transform .25s var(--ease), border-color .25s;
+}
+[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c):hover { --cl: 30px; --oc: var(--accent); }
+[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c):focus-within { --oc: var(--accent-2); }
+
+/* boxes lift a little under the pointer */
+:is(.svc, .prv-s, .tmg li, .stats li, .id-card li, .quests li, .kit > div) { transition: transform .3s var(--ease), box-shadow .3s, border-color .25s; }
+@media (hover: hover) { :is(.prv-s, .tmg li, .stats li, .id-card li, .quests li, .kit > div):hover { transform: translateY(-2px); } }
+
+/* hand-made touches: Village's paper cards sit a hair off-straight, like pinned notes */
+@media (hover: hover) {
+  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):nth-child(3n+1) { rotate: -.35deg; }
+  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):nth-child(3n+2) { rotate: .3deg; }
+  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):hover { rotate: 0deg; }
+}
+[data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li) { transition: transform .3s var(--ease), rotate .4s var(--ease), box-shadow .3s; }
+
+/* Noir: a brass hairline runs along the top of a box on hover */
+[data-ui="noir"] :is(.svc, .prv-s, .tmg li, .feat-c) { background-image: linear-gradient(90deg, transparent, var(--accent), transparent); background-repeat: no-repeat; background-size: 0% 1px; background-position: 50% 0; transition: background-size .5s var(--ease), transform .3s var(--ease), border-color .25s; }
+[data-ui="noir"] :is(.svc, .prv-s, .tmg li, .feat-c):hover { background-size: 80% 1px; }
+:root[data-cvd="contrast"] :is(.svc, .prv-s, .tmg li, .feat-c, .stats li, .id-card li, .quests li, .kit > div, .og, .ig-card, .acct-card) { background-image: none !important; rotate: none !important; }

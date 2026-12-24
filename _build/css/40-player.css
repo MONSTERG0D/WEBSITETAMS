@@ -1,0 +1,12 @@
+/* The video player. */
+.player { position: fixed; inset: 0; z-index: 220; background: rgba(0,0,0,.97); display: grid; grid-template-rows: auto 1fr; visibility: hidden; opacity: 0; transition: opacity .3s; }
+.player.open { visibility: visible; opacity: 1; }
+.player-bar { display: flex; align-items: center; gap: 12px; padding: 10px var(--gut); color: #f4f1ea; }
+.player-bar .label { color: #f4f1ea; }
+.player-q { margin-left: auto; color: var(--accent-2) !important; }
+.player-close { color: #f4f1ea; border-color: rgba(255,255,255,.3); }
+.player-stage { display: grid; place-items: center; min-height: 0; padding: 0 var(--gut) var(--gut); }
+.player video { max-width: 100%; max-height: calc(100dvh - 80px); width: auto; height: auto; background: #000; object-fit: contain; }
+.player.v video { height: calc(100dvh - 80px); aspect-ratio: 9 / 16; }
+.player.h video { width: min(100%, calc((100dvh - 80px) * 16 / 9)); aspect-ratio: 16 / 9; }
+@media (max-width: 640px) { .player-stage { padding: 0; } .player.v video { height: calc(100dvh - 64px); width: 100%; } }

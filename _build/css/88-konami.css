@@ -1,0 +1,20 @@
+/* Konami code: wolf mode, on every page. Its script is _build/js/main/80-konami.js. */
+.konami-fx { position: fixed; inset: 0; z-index: 420; display: grid; place-items: center; pointer-events: none; background: rgba(5,5,6,.82); animation: kfIn .3s ease-out; text-align: center; }
+.konami-fx.out { animation: kfOut .8s ease-in forwards; }
+@keyframes kfIn { from { opacity: 0; } }
+@keyframes kfOut { to { opacity: 0; } }
+.kf-flash { position: absolute; inset: 0; background: #fff; animation: kfFlash .5s ease-out forwards; }
+@keyframes kfFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+.kf-moon { position: absolute; left: 50%; top: 14%; width: min(38vw, 340px); aspect-ratio: 1; margin-left: calc(min(38vw, 340px) / -2); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #fffbe8, #f3e6b6 55%, #d9c27a); box-shadow: 0 0 120px rgba(255,240,190,.55); opacity: .9; animation: kfMoon 3s ease-out both; }
+@keyframes kfMoon { from { transform: translateY(40px) scale(.8); opacity: 0; } }
+.kf-txt { position: relative; display: grid; gap: 6px; justify-items: center; color: #f4f1ea; }
+.kf-txt b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: clamp(6rem, 22vw, 16rem); line-height: .85; color: #ff0054; text-shadow: 6px 6px 0 #9eff00, -2px -2px 0 #fff; animation: kfPop .6s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes kfPop { from { transform: scale(2.4) rotate(-12deg); opacity: 0; } }
+.kf-txt span { font-family: "Anton", Impact, sans-serif; font-size: clamp(1.4rem, 4vw, 3rem); letter-spacing: .04em; text-transform: uppercase; }
+.kf-txt em { font-family: var(--f-mono); font-style: normal; font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; color: #9eff00; }
+.kf-txt strong { font-family: "Caveat", cursive; font-size: clamp(2rem, 6vw, 4rem); color: #f3e6b6; transform: rotate(-4deg); }
+:root.konami .hero-rank b, :root.konami .rank b { animation: kRain 2.4s linear infinite; }
+:root.konami .hero-title .ht-a { text-shadow: 4px 4px 0 var(--accent), -3px -3px 0 var(--accent-2); }
+@keyframes kRain { to { filter: hue-rotate(360deg); } }
+:root.konami .wordmark::after { content: " ☾"; color: var(--accent-2); }
+:root[data-motion="reduce"] .konami-fx * { animation: none !important; }

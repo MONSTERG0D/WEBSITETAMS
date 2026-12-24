@@ -1,0 +1,77 @@
+/* Admin (owner only): the lists, and the drawer for one order. */
+.adm { justify-items: stretch; }
+.adm .acct-card { justify-self: start; }
+.adm-in { display: grid; gap: 14px; min-width: 0; }
+.adm-tabs { margin-bottom: 0; justify-self: start; flex-wrap: wrap; }
+.adm-n { font-family: var(--f-mono); font-size: var(--t-xs); opacity: .75; }
+.adm-n:empty { display: none; }
+.adm-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.adm-q { position: relative; flex: 1 1 260px; max-width: 460px; }
+.adm-q .i { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--fg-2); pointer-events: none; }
+[dir="rtl"] .adm-q .i { left: auto; right: 14px; }
+.adm-q input { padding-inline-start: 42px; }
+.adm-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); }
+[data-ui="noir"] .adm-scroll { border-radius: 16px; }
+.adm-scroll[hidden] { display: none; }
+.adm-t { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.adm-t th { position: sticky; top: 0; background: var(--panel-2); text-align: start; font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); padding: 12px 14px; white-space: nowrap; }
+.adm-t td { padding: 11px 14px; border-top: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; text-align: start; }
+.adm-t tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.adm-t .adm-st { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.adm-t .adm-st[data-s="paid"], .adm-t .adm-st[data-s="delivered"], .adm-t .adm-st[data-s="confirmed"], .adm-t .adm-st[data-s="active"] { color: var(--accent-2); }
+.adm-t .adm-st[data-s="cancelled"], .adm-t .adm-st[data-s="refunded"], .adm-t .adm-st[data-s="rejected"], .adm-t .adm-st[data-s="failed"], .adm-t .adm-st[data-s="deleted"], .adm-t .adm-st[data-s="blocked"] { color: var(--fg-3); }
+.adm-t .adm-st[data-s="requested"] { color: var(--accent); }
+.adm-t .adm-st[data-s="done"] { color: var(--accent-2); }
+:root[lang="ar"] .adm-t th, :root[lang="ar"] .adm-t .adm-st { letter-spacing: 0; }
+
+/* phones: each row becomes a small card, with the column name beside each value */
+@media (max-width: 700px) {
+  .adm-scroll { border: 0; background: none; overflow: visible; }
+  .adm-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .adm-t, .adm-t tbody, .adm-t tr, .adm-t td { display: block; width: 100%; }
+  .adm-t tr { margin-bottom: 10px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: calc(var(--radius) / 2); background: var(--panel); }
+  [data-ui="noir"] .adm-t tr { border-radius: 12px; }
+  .adm-t td { display: grid; grid-template-columns: minmax(7.5em, 38%) 1fr; gap: 10px; padding: 6px 0; border: 0; }
+  .adm-t td::before { content: attr(data-label); font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+  :root[lang="ar"] .adm-t td::before { letter-spacing: 0; }
+}
+
+/* ---------- One order, in a drawer (the same slide-in as Settings) ---------- */
+.adm-drawer .panel-card { gap: 18px; }
+.adm-drawer .panel-card { width: min(560px, 100%); }
+.adm-drawer .panel-top h2 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.05; overflow-wrap: anywhere; }
+.adm-open { font-family: var(--f-mono); font-size: .9rem; font-weight: 600; color: var(--accent); text-decoration: underline color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: .2em; white-space: nowrap; }
+.adm-t tr.adm-click { cursor: pointer; }
+.ad-body { display: grid; gap: 22px; }
+.ad-body[hidden] { display: none; }
+.ad-body section { display: grid; gap: 10px; min-width: 0; }
+.ad-cust { line-height: 1.6; overflow-wrap: anywhere; }
+.ad-price { padding: 16px; border: 1.5px dashed var(--accent); border-radius: var(--radius); background: var(--panel); }
+.ad-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-quick[hidden] { display: none; }
+.ad-parts { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.ad-parts[hidden] { display: none; }
+.ad-parts .fld { grid-template-columns: minmax(8em, 1fr) minmax(7em, 12em); align-items: center; }
+.ad-warn { color: #ff6b6b; font-weight: 600; }
+[data-ui="village"] .ad-warn { color: #b3262e; border-color: #b3262e; }
+.ad-hist { display: grid; gap: 6px; font-size: .9rem; }
+.ad-hist li { display: grid; grid-template-columns: minmax(9em, auto) 1fr; gap: 10px; color: var(--fg-2); }
+.ad-h-t { font-family: var(--f-mono); font-size: var(--t-xs); padding-top: .15em; }
+.ad-hist li.ad-h-bad { color: #ff6b6b; }
+[data-ui="village"] .ad-hist li.ad-h-bad { color: #b3262e; }
+@media (max-width: 420px) { .ad-parts .fld, .ad-hist li { grid-template-columns: 1fr; gap: 2px 0; } }
+[data-ui="noir"] .ad-price { border-radius: 18px; }
+.adm-drawer [hidden] { display: none !important; }
+
+/* ---------- Payments on an order ---------- */
+/* admin */
+.ad-paylist { display: grid; gap: 8px; }
+.ad-paylist li { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: calc(var(--radius) / 2); background: var(--bg); }
+[data-ui="noir"] .ad-paylist li { border-radius: 12px; }
+.ad-paylist .m-links { margin-top: 6px; }
+.ad-pay-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.ad-pay-h b { font-family: var(--f-mono); letter-spacing: .04em; }
+.ad-pay-h .adm-st { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ad-pay-h .adm-st[data-s="confirmed"] { color: var(--accent-2); }
+.ad-pay-h .adm-st[data-s="rejected"] { color: var(--fg-3); }
+:root[lang="ar"] .ad-pay-h .adm-st { letter-spacing: 0; font-family: var(--f-body); }

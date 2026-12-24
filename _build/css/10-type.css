@@ -1,0 +1,33 @@
+/* Type: labels, headings, emphasis, lead text, links. */
+.label { font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); display: inline-flex; align-items: center; gap: .5em; flex-wrap: wrap; }
+.mini { font-size: .85rem; }
+.muted { color: var(--fg-2); }
+.h-xl, .h-l, .hero-title, .pull, .giant, .pause-card h2, .intro-t span {
+  font-family: var(--f-display); text-transform: var(--d-case); letter-spacing: var(--d-track); font-weight: var(--d-weight); font-style: var(--d-style);
+}
+.h-xl { font-size: var(--t-xl); line-height: .95; }
+.h-l { font-size: var(--t-l); line-height: 1.02; }
+.h-m { font-size: var(--t-m); font-weight: 500; letter-spacing: -.015em; line-height: 1.22; }
+em { font-family: var(--f-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -.01em; }
+[data-ui="riot"] em { font-family: var(--f-display); font-style: normal; color: var(--accent); text-transform: uppercase; letter-spacing: var(--d-track); }
+[data-ui="village"] em { font-family: var(--f-hand); font-style: normal; color: var(--accent); font-size: 1.12em; }
+.serif-i { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
+.lead { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; max-width: 34em; }
+.pull { font-size: clamp(2.2rem, 6vw, 5.6rem); line-height: .98; max-width: 14em; }
+
+/* ---------- Links: the underline thickens and takes the accent ---------- */
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.link:hover { color: var(--accent); }
+
+/* links: the underline thickens and takes the accent */
+.link { text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); transition: color .2s, text-decoration-color .25s, text-decoration-thickness .25s, text-underline-offset .25s; }
+.link:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .28em; }
+
+/* ---------- The blinking cursor ---------- */
+.cursor { display: inline-block; width: .55em; height: 1em; background: currentColor; vertical-align: -.15em; margin-left: .3em; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- Section labels: the icon turns once as it comes into view ---------- */
+/* section labels: the icon turns once as it comes into view */
+.js .rv.in .label > .i:first-child, .js .s-head:has(.in) > .label > .i:first-child { animation: lblIcon .7s .1s var(--ease) both; }
+@keyframes lblIcon { from { transform: rotate(-90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }

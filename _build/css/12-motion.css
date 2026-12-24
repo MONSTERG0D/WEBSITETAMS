@@ -1,0 +1,23 @@
+/* Motion: how things come into view, and the rules that switch motion off (the system's setting, or the switch in Settings). */
+
+/* ---------- Pictures wipe in, titles rise word by word, blocks slide up ---------- */
+/* wipe reveal */
+.js .wipe.in { animation: wipeIn 1s var(--ease-io) both; }
+@keyframes wipeIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* split words reveal */
+.js .split-words .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .14em .14em .16em .06em; margin: -.14em -.14em -.16em -.06em; }
+.js .split-words .w > span { display: inline-block; transform: translateY(105%); transition: transform calc(.9s * var(--spd)) var(--ease); }
+.js .split-words.in .w > span { transform: none; }
+.js .rv { opacity: 0; transform: translateY(22px); transition: opacity calc(.8s * var(--spd)) var(--ease), transform calc(.9s * var(--spd)) var(--ease); }
+.js .rv.in { opacity: 1; transform: none; }
+.rv-d1 { transition-delay: .08s !important; } .rv-d2 { transition-delay: .16s !important; } .rv-d3 { transition-delay: .24s !important; }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .js .rv, .js .split-words .w > span { opacity: 1; transform: none; }
+}
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+:root[data-motion="reduce"] .js .rv, :root[data-motion="reduce"].js .rv { opacity: 1; transform: none; }
+:root[data-motion="reduce"].js .split-words .w > span { transform: none; }

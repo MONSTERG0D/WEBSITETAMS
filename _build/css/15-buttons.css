@@ -1,0 +1,82 @@
+/* Buttons, pills and chips. */
+.btn {
+  --b: var(--fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 46px; padding: 0 20px;
+  border: 1.5px solid var(--b); font-weight: 600; font-size: .95rem; letter-spacing: .01em; line-height: 1.1; text-align: center;
+  border-radius: var(--radius); transition: transform .25s var(--ease), background .25s, color .25s, box-shadow .25s; position: relative;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn--solid { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn--ghost { border-color: var(--rule); }
+.btn--small { min-height: 38px; padding: 0 14px; font-size: .86rem; }
+.btn .arr { transition: transform .3s var(--ease); }
+.btn:hover .arr { transform: translateX(4px); }
+[data-ui="riot"] .btn { padding-inline: 22px; text-transform: uppercase; letter-spacing: .06em; font-size: .86rem; }
+[data-ui="riot"] .btn--solid { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-inline: 28px; }
+[data-ui="riot"] .btn:not(.btn--solid):hover { box-shadow: 4px 4px 0 var(--accent); }
+[data-ui="riot"] .btn:hover { background: var(--accent-2); color: #0b0b0d; border-color: var(--accent-2); }
+[data-ui="noir"] .btn { border-width: 1px; border-color: var(--accent); color: var(--accent); }
+[data-ui="noir"] .btn--solid { color: var(--on-accent); }
+[data-ui="noir"] .btn:hover { box-shadow: 0 0 0 4px rgba(212,162,76,.18); }
+[data-ui="village"] .btn { box-shadow: 3px 3px 0 var(--fg); }
+[data-ui="village"] .btn:hover { box-shadow: 1px 1px 0 var(--fg); transform: translate(2px, 2px); }
+:root[data-cvd="contrast"] .btn { box-shadow: none; }
+.btn { position: relative; overflow: hidden; }
+
+/* ---------- Off, busy, or waiting for a second tap ---------- */
+/* forms: no double sends */
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .55; cursor: progress; transform: none; }
+.btn.armed { border-color: #ff6b6b; color: #ff6b6b; }
+[data-ui="village"] .btn.armed { color: #b3262e; border-color: #b3262e; }
+
+/* ---------- Riot: a steel bevel, and a light that runs along the blade on hover ---------- */
+/* buttons: a steel bevel and a light that runs along the blade on hover */
+[data-ui="riot"] .btn--solid { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .28); }
+[data-ui="riot"] .btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%); transform: translateX(-130%); }
+[data-ui="riot"] .btn:hover::after { transform: translateX(130%); transition: transform .65s var(--ease); }
+:root[data-motion="reduce"][data-ui="riot"] .btn::after { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-ui="riot"] .btn::after { display: none; } }
+
+/* ---------- The first icon leans in, the button presses down ---------- */
+/* buttons: the first icon leans in, the button presses down */
+.btn > .i:first-child { transition: transform .3s var(--ease); }
+.btn:hover > .i:first-child { transform: scale(1.12) rotate(-8deg); }
+[dir="rtl"] .btn:hover > .i:first-child { transform: scale(1.12) rotate(8deg); }
+.btn:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
+
+/* ---------- Pills ---------- */
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; min-width: 40px; padding: 0 12px; font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; transition: background .2s, color .2s, border-color .2s; }
+.pill:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.icon-pill { padding: 0; width: 40px; }
+.icon-pill .i { width: 18px; height: 18px; }
+@media (pointer: coarse) { .pill { height: 44px; min-width: 44px; } .icon-pill { width: 44px; } }
+
+/* ---------- Music buttons and the little equaliser ---------- */
+.music-btn .i-pause, .music-btn .eq { display: none; }
+.music-btn[aria-pressed="true"] { width: auto; padding: 0 12px; border-color: var(--accent); color: var(--accent); }
+.music-btn[aria-pressed="true"] .i-play { display: none; }
+.music-btn[aria-pressed="true"] .i-pause, .music-btn[aria-pressed="true"] .eq { display: inline-flex; }
+[data-music-toggle] .i-pause { display: none; }
+[data-music-toggle][aria-pressed="true"] .i-pause { display: inline-block; }
+[data-music-toggle][aria-pressed="true"] .i-play { display: none; }
+.eq { gap: 2px; align-items: end; height: 14px; }
+.eq i { width: 3px; background: currentColor; animation: eq calc(.9s * var(--spd)) ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+/* ---------- Chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip > span { display: inline-flex; align-items: center; gap: .45em; padding: 9px 14px; border: 1.5px solid var(--rule); border-radius: var(--radius); font-size: .9rem; font-weight: 500; transition: background .2s, border-color .2s, color .2s, transform .2s; user-select: none; }
+[data-ui="riot"] .chip > span { text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; font-family: var(--f-mono); }
+.chip:hover > span { border-color: var(--fg-2); }
+.chip input:checked + span { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chip input:checked + span::before { content: "✓"; font-weight: 800; }
+.chip input:focus-visible + span { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.chip small { font-family: var(--f-mono); font-size: .78em; opacity: .8; }
+
+/* ---------- A small pop when picked ---------- */
+/* chips: a small pop when picked */
+.chip input:checked + span { animation: chipPop .32s var(--ease); }
+@keyframes chipPop { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
