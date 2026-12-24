@@ -1,165 +1,119 @@
-"""About: Story, Struggles and Skills, with one page per skill (purpose.html, struggles.html, skills.html, skills/*.html)."""
-from core import (esc, ico, B, CLIP, BLENDER, page, page_head, clip_html)
+"""About (purpose.html): one page about him. Who he is, what he works with, how a fox gets made, the run so far,
+the part that usually gets cut, and what is on the desk now. Its styles are in css/55-about.css, its words in i18n_v4_about.py."""
+import os
+from core import ROOT, B, M, BLENDER, esc, ico, page, closing, more, picture
 
-# ================================================================= STORY
-def build_story():
-    body = page_head("Every game starts with a <em>tutorial</em>. This is mine.",
-        "A log of what I can do, what I’m building and where I’m headed.")
-    facts = [("graduation-cap", "B.Tech CSE", "Tezpur University, Assam"), ("clapperboard", "Editor & animator", "Premiere · After Effects · Resolve"),
-             ("box", "3D", "Blender"), ("gamepad-2", "Game dev", "Three.js · Unreal · Godot"), ("bot", "Robotics", "Python · C++ · Arduino")]
-    fact_html = "".join(f'<li class="rv">{ico(i if i != "graduation-cap" else "award")}<b>{t}</b><span>{d}</span></li>' for i, t, d in facts)
-    body += f'''
-<section class="wrap cv"><ul class="id-card">{fact_html}</ul></section>
-<section class="wrap section cv">
-  <div class="split">
-    <div class="side"><p class="label">{ico("heart")} Why</p></div>
-    <div class="main"><p class="h-m rv">One place for the whole picture: skills, projects in progress, failures, and the stories that keep me going.</p></div>
-  </div>
-  <div class="split">
-    <div class="side"><p class="label">{ico("zap")} The rush</p></div>
-    <div class="main"><p class="h-m rv">A cut on the beat. Light falling just right. A robot that finally balances. Same rush, every time.</p></div>
-  </div>
-  <div class="split">
-    <div class="side"><p class="label">{ico("trees")} The pack</p></div>
-    <div class="main"><p class="h-m rv">A wolf is strong because of its pack. Team LUMOS, my eYRC team, everyone who answered a question I was embarrassed to ask.</p></div>
-  </div>
-</section>
+A = "assets/img/about/"
 
-<section class="wrap section cv" style="padding-top:0">
-  <div class="s-head"><p class="label">{ico("map-pin")} The run so far</p><h2 class="h-l split-words">Checkpoints.</h2></div>
-  <ol class="timeline">
-    <li class="rv"><span class="when">2025</span><div><h3>{ico("award")} Joined B.Tech CSE, Tezpur</h3></div></li>
-    <li class="rv"><span class="when">Jan 2026</span><div><h3>{ico("globe")} Shipped this site, version one</h3></div></li>
-    <li class="rv"><span class="when">May 2026</span><div><h3>{ico("box")} Survived the Blender donut</h3></div></li>
-    <li class="rv"><span class="when">Jun – Aug</span><div><h3>{ico("clapperboard")} Went deep on motion design</h3></div></li>
-    <li class="rv"><span class="when">Sep 2026</span><div><h3>{ico("trophy")} SIH 2026 + the 90-day challenge</h3></div></li>
-    <li class="rv"><span class="when">Oct 2026</span><div><h3>{ico("zap")} Robots, a western and a 4K ad</h3></div></li>
-    <li class="rv"><span class="when">Nov 2026</span><div><h3>{ico("gamepad-2")} Sundown Trail, playable on this site</h3></div></li>
-    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("box")} A western cast, built in Blender</h3></div></li>
-    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("smartphone")} Sundown Trail on Android</h3></div></li>
-    <li class="rv"><span class="when">Dec 2026</span><div><h3>{ico("wind")} FLOODGAME begins in Unreal Engine 5</h3></div></li>
-  </ol>
-</section>
+# ================================================================= HIS PHOTO
+# Save a portrait as assets/img/aamir.webp (upright, 1200 x 1600, face in the upper half) and run the build: it takes the
+# arch at the top of the page by itself, and the note under it goes. Until then Safed, the fox from FLOODGAME, sits in for him.
+PHOTO = "assets/img/aamir.webp"
 
-<section class="wrap section cv" style="padding-top:0">
-  <div class="s-head"><p class="label">{ico("arrow-right")} Next quests</p></div>
-  <ul class="quests">
-    <li class="rv">{ico("gamepad-2")}<h3>Sundown Trail on Google Play</h3></li>
-    <li class="rv">{ico("wind")}<h3>Build FLOODGAME in Unreal Engine 5</h3></li>
-    <li class="rv">{ico("code-xml")}<h3>Get strong at C++ &amp; DSA</h3></li>
-    <li class="rv">{ico("bot")}<h3>Finish eYRC strong</h3></li>
-    <li class="rv">{ico("shopping-bag")}<h3>Take on real clients</h3></li>
-  </ul>
-</section>
-'''
-    page("purpose.html", "Story", "Who THE AAMIR SHEIKH is, why this site exists and where he’s headed — Chapter I.", body)
+def portrait():
+    if os.path.exists(os.path.join(ROOT, PHOTO)):
+        img = f'<img src="{PHOTO}" alt="Portrait of THE AAMIR SHEIKH" width="1200" height="1600" fetchpriority="high" decoding="async">'
+        return f'<figure class="ab-me"><div class="arch">{img}</div></figure>'
+    img = picture(A + "safed-portrait", "Safed, a white fox with a grey scarf, looking straight at you", 1200, 1600,
+                  "(max-width: 760px) 290px, (max-width: 1360px) 30vw, 400px", eager=True)
+    return f'''<figure class="ab-me"><div class="arch">{img}</div>
+    <figcaption class="hand">Not me. That’s Safed, the fox from my next game. He’s more photogenic.</figcaption></figure>'''
 
-# ================================================================= STRUGGLES
-def build_struggles():
-    trials = [
-        ("clock", "Time", "Never enough hours.", "Small daily tasks, tracked in 90 Day Progress."),
-        ("layers", "The learning curve", "Too much to learn, all at once.", "Learn by building — the same week."),
-        ("eye", "Self-doubt", "The voice that says I’m not good enough.", "I keep receipts. This site is one."),
-        ("cpu", "Resources", "Hardware is expensive. Renders are slow.", "Free tools first. Simulate before buying."),
-        ("sun-dim", "Balance", "Too many tabs open in life.", "Clear goals. Ask for help. No wolf hunts alone."),
-        ("credit-card", "Paying the store", "My cards couldn’t pay Google Play’s US$25 fee.", "Ship it free on my own site first. The store can wait."),
-        ("smartphone", "Phones", "My own game ran hot and slow on my phone.", "Measure first. Cut the work nobody sees."),
-        ("shield-check", "Licences", "Not every asset can go everywhere.", "Read the licence before the download."),
-    ]
-    rows = ""
-    for i, (icon, name, h, camp) in enumerate(trials, 1):
-        rows += f'''<article class="trial rv">
-  <div class="no">0{i}</div>
-  <div class="body"><p class="label">{ico(icon)} {name}</p><h2 class="mt-s">{h}</h2></div>
-  <div class="camp"><p class="label">{ico("flame")} Base camp</p><p>{camp}</p></div>
-</article>'''
-    body = page_head("Everyone shows the highlight reel. <em>Here’s the rest.</em>",
-        "What I’m fighting right now — and what I’m doing about it.")
-    body += f'<section class="wrap cv" style="padding-bottom:clamp(48px,8vw,120px)">{rows}</section>'
-    body += '''<section class="wrap section">
-  <p class="pull split-words">Every version of me that failed taught the <em>next one</em> something.</p>
-</section>'''
-    page("struggles.html", "Struggles", "The struggles behind the work — time, the learning curve, self-doubt — and how THE AAMIR SHEIKH fights each one. Chapter II.", body)
-
-# ================================================================= SKILLS
-SKILLS = [
-    ("video-editing", "Video Editing", "scissors", 4, "Confident", "Cuts on the beat. Colour that sets the mood.",
-     ["Premiere Pro", "After Effects", "DaVinci Resolve"], ["Rotoscoping", "Tracking", "Masking"],
-     ["Colour grading", "Compositing", "Transitions", "Motion graphics"], ["money-follows", "drift-grade", "drift-tracking", "chalamet-edit", "liquid-death", "coca-cola-doc"], []),
-    ("modeling-3d", "3D Modelling", "box", 3, "Working", "Props, scenes and whole casts in Blender, lit until they feel real.",
-     ["Blender", "MPFB (MakeHuman)", "Cascadeur", "Unreal Engine"], ["Modelling", "Texturing", "Lighting", "Rendering", "Baking"],
-     ["Hard-surface", "Sculpting", "Shading", "Depth of field", "Characters (MPFB)", "Game-ready LODs"], ["blind-justice"], [b[0] for b in BLENDER]),
-    ("graphic-design", "Graphic Design", "pen-tool", 3, "Working", "Layout, type and image, working together.",
-     ["Illustrator", "Photoshop", "Figma"], ["Masking", "Recompositing"],
-     ["Colour grading", "Compositing", "Text composition"], ["create-blue", "lego-engineering"], []),
-    ("frontend", "Frontend Development", "code-xml", 3, "Working", "Fast, hand-written sites that work everywhere.",
-     ["VS Code", "Chrome DevTools", "Figma"], ["HTML5", "CSS3", "JavaScript", "React (learning)"],
-     ["Responsive", "Accessible", "Themes & sound"], [], []),
-    ("drawing", "Drawing & Sketching", "brush", 3, "Working", "Where every idea starts.",
-     ["2D Pincel", "Krita", "Sketchbook"], ["Graphics tablet", "Traditional"],
-     ["Line art", "Inking", "Colouring", "Character design", "Concept art"], [], []),
-    ("animation", "Animation", "sparkles", 2, "Learning", "Frame by frame or keyframed — making things feel alive.",
-     ["OpenToonz", "Adobe Animate", "Blender", "Cascadeur"], ["Interpolation", "Principles", "Upscaling"],
-     ["Frame by frame", "2D", "3D"], ["ink-reveal", "meant-to-be-felt", "design-is-a-game", "this-is-my", "physics-robotics"], []),
-    ("game-dev", "Game Development", "gamepad-2", 3, "Working", "Systems, feel and atmosphere — all into Sundown Trail.",
-     ["Three.js", "Unreal Engine", "Android Studio", "Blender", "Godot"], ["JavaScript", "C++", "WebGL", "Physics"],
-     ["Game logic", "UI / menus", "Touch controls", "Performance"], [], []),
-    ("programming-robotics", "Programming & Robotics", "bot", 2, "Learning", "C++ from the ground up. Hardware that talks back.",
-     ["Python", "C++", "CoppeliaSim", "Arduino IDE"], ["PID", "LQR", "ESP32 · LoRa"],
-     ["Simulate first", "Daily practice"], [], []),
+# ================================================================= WHAT HE WORKS WITH
+# craft, one sentence, the tools
+CRAFTS = [
+    ("Video and motion", "Cuts on the beat. Colour that sets the mood.", "Premiere Pro, After Effects, DaVinci Resolve"),
+    ("3D", "Props, scenes and whole casts, lit until they feel real.", "Blender, MPFB, Cascadeur"),
+    ("Games", "Systems, feel and atmosphere, all poured into Sundown Trail.", "Three.js, Unreal Engine 5, Android Studio"),
+    ("Design and drawing", "Where every idea starts.", "Illustrator, Photoshop, Figma, Krita, Sketchbook"),
+    ("Web", "Fast, hand-written sites that work everywhere.", "HTML, CSS, JavaScript, VS Code"),
+    ("Code and robotics", "C++ from the ground up. Hardware that talks back.", "C++, Python, CoppeliaSim, Arduino IDE"),
 ]
 
-def notches(n):
-    return '<span class="notches" aria-hidden="true">' + "".join(f'<i class="{"f" if i < n else ""}"></i>' for i in range(5)) + '</span>'
+# ================================================================= THE RUN SO FAR
+RUN = [
+    ("2025", ["Started computer science at Tezpur University"]),
+    ("Jan 2026", ["Shipped this site, version one"]),
+    ("May 2026", ["Survived the Blender donut"]),
+    ("Jun – Aug", ["Went deep on motion design"]),
+    ("Sep 2026", ["Smart India Hackathon, and a 90-day challenge"]),
+    ("Oct 2026", ["Robots, a western and a 4K ad"]),
+    ("Nov 2026", ["Sundown Trail, playable on this site"]),
+    ("Dec 2026", ["Sundown Trail on Android", "FLOODGAME begins in Unreal Engine 5"]),
+]
 
-def build_skills():
-    cards = ""
-    for i, s in enumerate(SKILLS):
-        slug, name, icon, n, lvl, blurb, tools, tech, methods, seen, imgs = s
-        cards += f'''<a class="charm rv" href="skills/{slug}.html">
-  <span class="charm-i">{ico(icon)}</span>
-  <h2>{name}</h2>
-  <div class="top-r">{notches(n)}<span class="notches-lbl">{lvl}</span><span class="sr">Level: {lvl}, {n} of 5</span></div>
-  <p class="tools">{" · ".join(tools)}</p>
-  <span class="go" aria-hidden="true">{ico("arrow-up-right")}</span>
-</a>'''
-    body = page_head("Tools change. <em>Taste</em> compounds.",
-        "Filled notches = how much of my build each skill takes.")
-    body += f'''<section class="wrap cv" style="padding-bottom:clamp(48px,8vw,120px)"><div class="charms">{cards}</div></section>'''
-    page("skills.html", "Skills", "Skills of THE AAMIR SHEIKH: video editing, motion graphics, Blender 3D, graphic design, frontend, drawing, animation, game development and robotics. Chapter III.", body)
+# ================================================================= THE PART THAT USUALLY GETS CUT
+# the trouble, what he does about it
+TROUBLES = [
+    ("The voice that says I’m not good enough.", "I keep receipts. This site is one."),
+    ("My own game ran hot and slow on my phone.", "Measure first. Cut the work nobody sees."),
+    ("My cards couldn’t pay Google Play’s US$25 fee.", "Ship it free on my own site first. The store can wait."),
+    ("Too much to learn, all at once.", "Learn by building, the same week."),
+]
 
-    for i, s in enumerate(SKILLS):
-        slug, name, icon, n, lvl, blurb, tools, tech, methods, seen, imgs = s
-        li = lambda xs: "".join(f"<li>{esc(x)}</li>" for x in xs)
-        extra = ""
-        if imgs:
-            figs = "".join(f'<figure class="{"big" if k == 0 else ("sq" if k == 1 else "")} rv"><img src="../{B}{f}" alt="{esc(next(b[2] for b in BLENDER if b[0]==f))}" loading="lazy" decoding="async" width="1600" height="900"><figcaption>{esc(next(b[1] for b in BLENDER if b[0]==f))}</figcaption></figure>' for k, f in enumerate(imgs))
-            extra += f'<section class="wrap section cv" style="padding-top:0"><div class="s-head"><h2 class="label">{ico("image")} Renders</h2></div><div class="bgal">{figs}</div></section>'
-        if seen:
-            clips = "".join(clip_html(CLIP[c], p="../") for c in seen)
-            extra += f'<section class="wrap section cv" style="padding-top:0"><div class="s-head"><h2 class="label">{ico("film")} Proof of work</h2></div><div class="reel-grid">{clips}</div></section>'
-        prev = SKILLS[i - 1]; nxt = SKILLS[(i + 1) % len(SKILLS)]
-        body = f'''<section class="wrap page-head">
-  <span class="big-num" aria-hidden="true">{i+1:02d}</span>
-  <div class="chapter rv"><span class="roman">{ico(icon)}</span><span class="label"><a href="../skills.html" class="link">Skills</a> / {i+1:02d}</span></div>
-  <h1 class="h-xl split-words slash-in">{name}</h1>
-  <div class="top-r mt-m rv">{notches(n)}<span class="notches-lbl">{lvl} · {n}/5</span></div>
-  <p class="lead muted rv rv-d2">{blurb}</p>
-</section>
-<section class="wrap" style="padding-bottom:clamp(48px,8vw,120px)">
-  <div class="kit rv">
-    <div><p class="label">{ico("pen-tool")} Tools</p><ul>{li(tools)}</ul></div>
-    <div><p class="label">{ico("cpu")} Tech</p><ul>{li(tech)}</ul></div>
-    <div><p class="label">{ico("sparkles")} Methods</p><ul>{li(methods)}</ul></div>
-  </div>
-  <p class="mt-m rv"><a class="btn btn--solid" href="../order.html?want={slug}">{ico("shopping-bag")} Order this</a></p>
-</section>
-{extra}
-<section class="wrap section--tight"><ul class="index-list">
-  <li><a href="{nxt[0]}.html"><span class="num">{ico("arrow-right")}</span><span class="t">{nxt[1]}</span><span class="d">Next skill</span></a></li>
-  <li><a href="{prev[0]}.html"><span class="num">←</span><span class="t">{prev[1]}</span><span class="d">Previous skill</span></a></li>
-</ul></section>'''
-        page(f"skills/{slug}.html", name, f"{name} — tools, tech and methods THE AAMIR SHEIKH uses.", body, current="skills.html")
+def fox(n, alt):
+    return picture(f"{A}safed-{n}", alt, 874, 828, "(max-width: 760px) 44vw, 26vw", "ab-fox")
 
 def build():
-    build_story(); build_struggles(); build_skills()
+    crafts = "".join(f'<div><dt>{c}</dt><dd><p>{line}</p><p class="ab-tools" data-no-i18n>{tools}</p></dd></div>' for c, line, tools in CRAFTS)
+    run = "".join(f'<li><span class="ab-when">{w}</span><span class="ab-what">{"".join(f"<span>{t}</span>" for t in ts)}</span></li>' for w, ts in RUN)
+    troubles = "".join(f'<li><p class="ab-trouble">{t}</p><p class="ab-answer">{a}</p></li>' for t, a in TROUBLES)
+    moves = f'data-play="{M}safed-moves.mp4" data-title="Safed" data-poster="{M}safed-moves.webp" data-ori="h"'
+    body = f'''<section class="wrap page-head ab-open">
+  <div class="ab-hello">
+    <h1 class="h-xl slash-in">Every game starts with a <em>tutorial</em>. This is mine.</h1>
+    <p class="lead">I’m in my second year of computer science at Tezpur University in Assam. When the lectures stop, I cut films, build things in Blender and make games.</p>
+    <p class="ab-why">A cut on the beat. Light falling just right. A robot that finally balances. Same rush, every time.</p>
+  </div>
+  {portrait()}
+</section>
+
+<section class="wrap section ab-with">
+  <h2 class="h-m">What I work with</h2>
+  <dl class="ab-credits">{crafts}</dl>
+</section>
+
+<section class="section ab-make cv" id="fox">
+  <div class="wrap">
+    <h2 class="h-l">How a fox gets made</h2>
+    <p class="lead muted">Safed is your companion in FLOODGAME, the game I’m building now. Making him went like this.</p>
+    <ol class="ab-line">
+      <li><div class="ab-stand">{fox("first", "Safed’s first model from the side: the tail is covered in stray grey spots")}</div>
+        <div class="ab-words"><h3>First model</h3><p>Nobody ordered a spotted tail.</p></div></li>
+      <li><div class="ab-stand">{fox("second", "Safed’s second model from the same side: clean layers of fur in the tail and a looser scarf")}</div>
+        <div class="ab-words"><h3>Second model</h3><p>New tail, looser scarf.</p></div></li>
+      <li class="ab-go"><div class="ab-stand"><div class="ab-run" role="img" aria-label="Safed running"></div></div>
+        <div class="ab-words"><h3>Then he ran</h3><p>A skeleton and 17 moves, all in Blender.</p>
+          <a class="more" href="{M}safed-moves.mp4" {moves}>{ico("play")} Watch all 17 moves (test film)</a></div></li>
+    </ol>
+    <figure class="ab-ue">
+      {picture(A + "safed-unreal", "Safed stands next to a brown chequered pillar with a pointed nose, in an empty grey test level", 1500, 1000, "(max-width: 760px) 100vw, 62vw")}
+      <figcaption><h3>Now he’s in Unreal Engine 5</h3><p>An early grey test level. The pillar with the nose is the player, for now.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap section ab-so-far cv">
+  <div><h2 class="h-l">The run so far</h2>
+    <figure class="ab-donut"><img src="{B}blender-2.webp" alt="{esc(BLENDER[0][2])}" width="1600" height="900" loading="lazy" decoding="async">
+      <figcaption>The donut in question.</figcaption></figure></div>
+  <ol class="ab-times">{run}</ol>
+</section>
+
+<section class="ab-cut cv">
+  <div class="wrap section">
+    <h2 class="h-m">The part that usually gets cut</h2>
+    <p class="ab-rest">Everyone shows the highlight reel. Here’s the rest.</p>
+    <ul class="ab-troubles">{troubles}</ul>
+  </div>
+</section>
+
+<section class="wrap section ab-last cv">
+  <div><h2 class="h-m">On the desk now</h2>
+    <p class="pull"><a href="work/floodgame.html">FLOODGAME</a>, in <span class="nb">Unreal Engine 5.</span> <a href="work/sundown-trail.html">Sundown Trail</a>, on its way to Google Play. And <a href="projects.html#echo-balancer">a robot</a> that has to learn to balance.</p></div>
+  <div><h2 class="h-m">Things I love</h2>
+    <p class="pull">Wolves. Red Dead <span class="nb">Redemption 2.</span> A black-and-white film about two men and a lighthouse.</p>
+    {more("inspirations.html", "What I took from each")}</div>
+</section>
+{closing("")}'''
+    page("purpose.html", "About", "THE AAMIR SHEIKH studies computer science at Tezpur University and makes films, 3D and games. How a fox gets made, the run so far, and the part that usually gets cut.", body)
