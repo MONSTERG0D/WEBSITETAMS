@@ -9,9 +9,9 @@ function translatePage() {
   var w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var pa = n.parentNode; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName) || (pa.closest && pa.closest("svg, [data-no-i18n], [lang]:not(html)"))) return 2; return n.nodeValue.trim() ? 1 : 2; } });
   var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(function (n) { var raw = n.nodeValue, k = raw.replace(/\s+/g, " ").trim(); if (DICT[k] !== undefined) n.nodeValue = raw.match(/^\s*/)[0] + DICT[k] + raw.match(/\s*$/)[0]; });
-  if (S.lang === "ar") {      // names that begin with a number: "90 Day Progress" would read "Day Progress 90". An invisible mark keeps them left to right
+  if (S.lang === "ar") {      // "90 Day Progress" would read "Day Progress 90", and "This Is My…" "…This Is My". An invisible mark keeps them left to right
     w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-    while (w.nextNode()) if (/^\s*\d+ [A-Za-z]/.test(w.currentNode.nodeValue)) w.currentNode.nodeValue = "\u200e" + w.currentNode.nodeValue;
+    while (w.nextNode()) { var n = w.currentNode, v = n.nodeValue; if (/^\s*\d+ [A-Za-z]/.test(v)) n.nodeValue = "\u200e" + v; else if (/^[A-Z][^\u0600-\u06ff]*[…*]$/.test(v)) n.nodeValue = v + "\u200e"; }
   }
   ["aria-label", "placeholder", "alt"].forEach(function (a) { $$("[" + a + "]").forEach(function (el) { if (el.closest("[lang]:not(html)")) return; var v = el.getAttribute(a); if (DICT[v] !== undefined) el.setAttribute(a, DICT[v]); }); });
   var parts = doc.title.split(" — "); if (DICT[parts[0]] !== undefined) { parts[0] = DICT[parts[0]]; doc.title = parts.join(" — "); }
