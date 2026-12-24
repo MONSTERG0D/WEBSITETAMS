@@ -1134,6 +1134,159 @@ a.arch-in:not([data-zoom]) { cursor: pointer; }
 @media (max-width: 1000px) { .bots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .bots { grid-template-columns: minmax(0, 1fr); } .bot { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; } }
 
+/* ================= The project pages ================= */
+.shot { min-width: 0; }
+.shot .zoom { height: 100%; }
+.shot .zoom img { object-position: var(--pos, 50% 50%); aspect-ratio: 16 / 9; }
+.shot:has(figcaption) .zoom { height: auto; }
+.halves .shot .zoom img, .turn .tile-media { aspect-ratio: 4 / 3; }
+.halves .shot.cut .zoom img { aspect-ratio: 3 / 2; }
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2.2vw, 30px) clamp(10px, 1.4vw, 18px); }
+.turns + .halves { margin-top: clamp(20px, 2.2vw, 30px); }
+@media (max-width: 620px) { .halves { gap: 18px 10px; } .halves:has(.cut) { grid-template-columns: minmax(0, 1fr); } }
+.next { padding-bottom: clamp(40px, 5vw, 72px); }
+
+/* ---------- Sundown Trail: the title stands in the sky, behind the castle's towers ---------- */
+.tcard { position: relative; overflow: hidden; --axis: 54.3%; }
+.tcard img { width: 100%; height: auto; }
+.tcard-pic img { aspect-ratio: 2400 / 1156; object-fit: cover; }
+.tcard h1 { position: absolute; inset-inline: 0; top: 9.5%; direction: ltr; display: grid; grid-template-columns: var(--axis) 1fr; color: #f8f0dc;
+  font-family: var(--f-display); font-style: var(--d-style); font-weight: 400; text-transform: var(--d-case); letter-spacing: var(--d-track); font-size: min(var(--fs-7), 13.4vw); line-height: 1; }
+.tcard h1 span:first-child { text-align: right; padding-right: .11em; }
+.tcard h1 span:last-child { text-align: left; padding-left: .13em; }
+[data-ui="riot"] .tcard h1 { font-size: min(var(--fs-7), 11vw); }
+.tcard-front { position: absolute; inset-inline: 0; top: 17.04%; }
+/* evening darkens towards the header, and the ground runs out into the page */
+.tcard::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14, 16, 40, .5), transparent 24%), linear-gradient(0deg, var(--bg) 0, color-mix(in srgb, var(--bg) 55%, transparent) 7%, transparent 22%); }
+.tcard-t { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px clamp(28px, 5vw, 80px); align-items: start; margin-top: clamp(-14px, -1vw, 0px); position: relative; }
+.tcard-t .m-links { margin-top: 0; }
+.tcard-t .mini { margin-top: 12px; max-width: 36em; }
+@media (max-width: 760px) { .tcard-t { grid-template-columns: minmax(0, 1fr); margin-top: 0; } }
+@media (max-width: 700px) { .tcard { --axis: 57.1%; } .tcard-pic img { aspect-ratio: 3 / 4; } .tcard-front { top: 25%; } .tcard h1 { top: 21.5%; } }
+
+/* ---------- Places ---------- */
+.place { padding-bottom: 0; }
+.place-t { display: grid; gap: 8px; margin-bottom: clamp(18px, 2.2vw, 32px); }
+.place-t .lead { color: var(--fg-2); }
+.mosaic { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; gap: clamp(10px, 1.4vw, 18px); }
+.mosaic .tall { grid-row: 1 / span 2; }
+.mosaic .tall .zoom img { aspect-ratio: auto; position: absolute; inset: 0; }
+.mosaic .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; }
+/* one big picture beside two smaller ones */
+.mosaic--3, .mosaic--flip { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto; }
+.mosaic--3 > .shot .zoom img, .mosaic--flip > .shot .zoom img { aspect-ratio: 16 / 9.1; }
+.mosaic .two--col { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
+.mosaic .two--col .zoom img { aspect-ratio: auto; position: absolute; inset: 0; }
+.diptych { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.diptych .zoom { border-radius: 0; }
+.diptych .zoom img { aspect-ratio: 4 / 3; }
+.pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(10px, 1.4vw, 18px); }
+.pair--flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.pair .shot:nth-child(2) .zoom img, .pair--flip .shot:nth-child(1) .zoom img { aspect-ratio: auto; position: absolute; inset: 0; }
+.pair--flip .shot:nth-child(2) .zoom img { aspect-ratio: 16 / 9; position: static; }
+@media (max-width: 760px) {
+  .mosaic, .diptych, .pair, .pair--flip { grid-template-columns: minmax(0, 1fr); }
+  .mosaic .tall { grid-row: auto; }
+  .mosaic .tall .zoom img { position: static; aspect-ratio: 4 / 5; }
+  .diptych .zoom img, .pair .shot:nth-child(n) .zoom img { position: static; aspect-ratio: 16 / 10; }
+  .mosaic .two--col { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .mosaic .two--col .zoom img { position: static; aspect-ratio: 4 / 3; }
+}
+
+/* ---------- People: a few words, then the arches ---------- */
+.cast { display: grid; grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); align-items: center; padding-inline-end: 9px; }
+.cast-t { display: grid; gap: 14px; }
+@media (max-width: 860px) { .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 9px; gap: 28px 26px; } .cast-t { grid-column: 1 / -1; margin-inline: -9px; } }
+
+/* ---------- Somna: always night here, whatever the look ---------- */
+.somna { position: relative; background: #03050b; color: #ece6d8; padding-bottom: clamp(56px, 8vw, 120px); }
+.somna-n { position: relative; }
+.somna-n img { width: 100%; height: min(56.25vw, 88svh); object-fit: cover; object-position: 52% 60%; }
+.somna-n::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #03050b 0, rgba(3, 5, 11, .5) 16%, transparent 42%), linear-gradient(180deg, #03050b 0, transparent 18%), linear-gradient(90deg, rgba(3, 5, 11, .72), transparent 40%); }
+[dir="rtl"] .somna-n::after { background: linear-gradient(0deg, #03050b 0, rgba(3, 5, 11, .5) 16%, transparent 42%), linear-gradient(180deg, #03050b 0, transparent 18%), linear-gradient(270deg, rgba(3, 5, 11, .72), transparent 40%); }
+.somna h2 { color: #f6f0e2; }
+.somna-t { position: relative; margin-top: calc(-1 * clamp(150px, 21vw, 300px)); display: grid; gap: 10px; }
+.somna-t .lead { max-width: 15em; }
+.somna-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: clamp(28px, 6vw, 100px); align-items: end; margin-top: clamp(20px, 3vw, 40px); padding-inline-end: calc(var(--gut) + 9px); }
+.somna-f > :first-child { grid-column: 2; grid-row: 1; aspect-ratio: 3 / 4; }
+.somna-f > :last-child { grid-column: 1; grid-row: 1; display: grid; gap: 14px; max-width: 30em; }
+.somna .arch::before { border-color: rgba(212, 162, 76, .4); }
+/* her face comes out of the dark once, slowly */
+.js .somna .rv { transform: none; transition: opacity 2.4s ease-out; }
+@media (max-width: 760px) {
+  .somna-n img { height: 118vw; object-position: 51% 50%; }
+  .somna-t { margin-top: -64px; }
+  .somna-f { grid-template-columns: minmax(0, 1fr); padding-inline: calc(var(--gut) + 9px); }
+  .somna-f > :first-child { grid-column: 1; grid-row: auto; } .somna-f > :last-child { grid-row: auto; margin-inline: -9px; }
+}
+
+/* ---------- How it is made, and other short facts ---------- */
+.made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px clamp(24px, 3.4vw, 52px); margin-top: clamp(24px, 3vw, 40px); }
+.made p { border-top: 1px solid var(--rule); padding-top: 14px; }
+.made--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .made, .made--2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- FLOODGAME ---------- */
+.flood-top { position: relative; background: #0e1424; }
+.flood-top .tile-media { aspect-ratio: auto; height: min(56.25vw, 84svh); background: #0e1424; }
+.flood-top .tile-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0e1424 0, rgba(14, 20, 36, .55) 14%, transparent 34%); }
+.flood-t { position: relative; color: #f3e9d2; margin-top: calc(-1 * clamp(110px, 13vw, 190px)); padding-bottom: clamp(24px, 3vw, 44px); display: grid; gap: 8px; }
+.flood-t .lead { max-width: 24em; }
+.flood-t .muted { color: #c3b9a3; }
+@media (max-width: 700px) { .flood-top .tile-media { height: auto; aspect-ratio: 1; } .flood-top .tile-media :is(img, video) { object-position: 69% 50%; } .flood-t { margin-top: -30px; } }
+.sheet .zoom img { aspect-ratio: 2400 / 1000; }
+@media (max-width: 620px) { .sheet .zoom img { aspect-ratio: 1200 / 2000; } }
+/* Safed runs along a line. Thirteen pictures in one strip; he faces left, so right-to-left pages turn him round. */
+.runner { position: relative; height: calc(clamp(150px, 20vw, 290px) * .72); overflow: hidden; border-bottom: 1px solid var(--rule); direction: ltr; }
+.runner i { position: absolute; bottom: -3px; left: calc(50% - clamp(150px, 20vw, 290px) / 2); width: clamp(150px, 20vw, 290px); aspect-ratio: 440 / 317; background: url("../img/flood/safed-run.webp") 0 0 / 1300% 100%; transform: translateX(var(--x, 0)) scaleX(var(--flip, 1)); }
+[data-ui="village"] .runner i { filter: drop-shadow(0 0 1px rgba(43, 42, 38, .8)); }
+.ride-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(26px, 3vw, 40px) clamp(10px, 1.4vw, 18px); }
+.ride-card .tile-media { aspect-ratio: 4 / 3; border-radius: var(--r-img); }
+.ride-card h3 { margin-top: 14px; }
+.ride-card p { color: var(--fg-2); }
+@media (max-width: 760px) { .ride-cards { grid-template-columns: minmax(0, 1fr); } .ride-card .tile-media { aspect-ratio: 16 / 10; } }
+.moves { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(24px, 3vw, 40px); }
+
+/* ---------- 3D ---------- */
+.d3-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: clamp(24px, 3vw, 48px); align-items: center; padding-block: clamp(20px, 2.4vw, 36px) clamp(40px, 5vw, 72px); }
+.d3-t { display: grid; gap: 14px; }
+.d3-t .lead { color: var(--fg-2); }
+.no-js .turn-hint { display: none; }
+@media (max-width: 860px) { .d3-top { grid-template-columns: minmax(0, 1fr); } }
+.turn .tile-media { border-radius: var(--r-img); background: #0f1628; }
+.can-turn .tile-media { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.can-turn .tile-media img { -webkit-user-drag: none; }
+.turning .tile-media { cursor: grabbing; }
+.turn-bar { display: block; }
+.turn-bar[hidden] { display: none; }
+.turn-bar input { width: 100%; height: 44px; margin: 0; display: block; }
+.turn figcaption { font-size: var(--fs-2); color: var(--fg-2); }
+.turn:not(.can-turn) figcaption { margin-top: 10px; }
+.halves .turn .turn-bar input { height: 44px; }
+.solo { display: grid; grid-template-columns: minmax(0, .9fr) repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); align-items: center; }
+.solo--wide { grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); }
+.solo-t { display: grid; gap: 12px; padding-inline-end: clamp(16px, 3vw, 48px); }
+.solo .shot .zoom img { aspect-ratio: 4 / 3; }
+.solo .port .zoom img { aspect-ratio: 3 / 4; }
+@media (max-width: 760px) { .solo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .solo-t { grid-column: 1 / -1; margin-bottom: 8px; } .solo--wide { grid-template-columns: minmax(0, 1fr); } }
+.first { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); align-items: center; border-top: 1px solid var(--rule); padding-top: clamp(24px, 3vw, 40px); }
+.first p { margin-top: 6px; padding-inline-end: 16px; }
+@media (max-width: 760px) { .first { grid-template-columns: repeat(3, minmax(0, 1fr)); } .first > :first-child { grid-column: 1 / -1; margin-bottom: 6px; } }
+
+/* ---------- Pictures, large ---------- */
+.lbox { position: fixed; inset: 0; z-index: 230; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: rgba(4, 6, 13, .97); color: #f4f1ea; visibility: hidden; opacity: 0; transition: opacity .25s; }
+.lbox.open { visibility: visible; opacity: 1; }
+.lbox-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px var(--gut); font-size: var(--fs-2); }
+.lbox-stage { display: grid; place-items: center; min-height: 0; padding-inline: clamp(8px, 6vw, 84px); touch-action: pan-y pinch-zoom; }
+.lbox-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: var(--r-img); min-height: 0; }
+.lbox-cap { text-align: center; padding: 14px 72px 22px; min-height: 5.4em; font-size: var(--fs-2); color: rgba(244, 241, 234, .82); text-wrap: balance; }
+.lbox .pill { color: #f4f1ea; border-color: rgba(255, 255, 255, .3); background: rgba(8, 10, 20, .6); }
+.lbox .pill:hover { background: #f4f1ea; color: #0b0d16; }
+.lbox-go { position: absolute; top: calc(50% - 22px); }
+.lbox-prev { inset-inline-start: 12px; } .lbox-next { inset-inline-end: 12px; }
+[dir="rtl"] .lbox-go .i { transform: scaleX(-1); }
+@media (max-width: 760px) { .lbox-go { top: auto; bottom: 18px; } }
+
 /* About: the sub-navigation, Story, Struggles, Skills and the skill pages. */
 
 /* ---------- Sub-navigation (Story · Struggles · Skills · Inspirations) ---------- */
