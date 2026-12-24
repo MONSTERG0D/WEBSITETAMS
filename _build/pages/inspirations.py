@@ -59,7 +59,7 @@ def build():
   <div class="wrap in-pack">
     <div><h2 class="h-xl">Wolves.</h2>
       <p class="in-where">A wolf is strong because of its pack. Team LUMOS, my eYRC team, everyone who answered a question I was embarrassed to ask.</p></div>
-    <blockquote><p>“For the strength of the Pack is the Wolf, and the strength of the Wolf is the Pack.”</p><cite data-no-i18n>Rudyard Kipling, 1894</cite></blockquote>
+    <blockquote><p>“For the strength of the Pack is the Wolf, and the strength of the Wolf is the Pack.”</p><cite data-no-i18n>Rudyard Kipling, The Second Jungle Book</cite></blockquote>
   </div>
 </section>
 

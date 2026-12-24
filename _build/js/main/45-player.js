@@ -2,7 +2,7 @@
 var player = $("#player"), pv = player && $("video", player), pt = player && $(".player-title", player), pq = player && $(".player-q", player), hls = null, playerLast = null;
 function loadHlsJs(cb) {
   if (window.Hls) return cb();
-  var s = doc.createElement("script"); s.src = ROOT + "assets/js/vendor/hls.light.min.js"; s.onload = cb; s.onerror = function () { cb(true); }; doc.head.appendChild(s);
+  var s = doc.createElement("script"); s.src = ROOT + "assets/js/vendor/hls.light.min.js"; s.onload = function () { cb(); }; s.onerror = function () { cb(true); }; doc.head.appendChild(s);
 }
 function openPlayer(t) {
   if (!player) return;
