@@ -1,13 +1,31 @@
-"""Home: the hero, the featured strip, the showreel and the chapter list (index.html)."""
+"""Home (index.html): who I am and three films in the arch, four selected works, a row of films, what I can make,
+two sentences about me, and the closing band Safed runs along. The words for the other languages are in i18n_v4_home.py."""
 import os, re
-from core import (ROOT, BRAND, INSTAGRAM, esc, ico, M, SD, B, CLIP, play_attrs, page, closing,
-                  video_tile_media, art_media)
+from core import ROOT, BRAND, CATD, CLIP, M, closing, esc, ico, more, page, picture, play_attrs
+
+STILLS = "assets/img/stills/"       # one good moment of each film, taken from the film (with a half-size copy)
+
+def film_name(slug): return CLIP[slug][1].split(" — ")[0]     # "Liquid Death — spec" is listed as "Liquid Death"
+def film_kind(slug): return CLIP[slug][2]
+
+def film(src, still):
+    """A still picture with its silent film on top. _build/js/home/30-films.js plays it when it is its turn."""
+    return f'<div class="film-m" data-film>{still}<video muted playsinline preload="none" data-src="{src}" aria-hidden="true"></video></div>'
 
 # ---------------------------------------------------------------- the hero
-HERO_TAGS = [("clapperboard", "Motion"), ("box", "3D"), ("gamepad-2", "Games"), ("bot", "Robots"), ("code-xml", "Web")]
+# film, title, a few words, where it leads (a page, or a film of the reel to play), what it shows, the light it throws on the room
+SHOW = [
+    ("hero-rider", "Sundown Trail", "My open-world western", "work/sundown-trail.html",
+     "Sundown Trail: Eli rides Juniper up the hill to the castle of Falkenrath", "#7f74d6"),
+    ("hero-safed", "Safed", "The fox from FLOODGAME", "work/floodgame.html",
+     "Safed, a white fox with a grey scarf, swims through blue water", "#1f9fc4"),
+    ("hero-motion", film_name("liquid-death"), "Spec ad, motion graphics", "liquid-death",
+     "A motion graphics ad: a black can in a dashed circle on white", "#a9a6c4"),
+]
+WORDS = ("move:", "feel:", "glow:", "howl:")
 
 def riot_char():
-    """v3.11: the Riot sticker girl, written into the page so her scarf, eyes, headphone light and blade can move
+    """The Riot girl, written into the page so her scarf, eyes, headphone light and blade can move
     (and stop with reduced motion). Same drawing as assets/img/chars/riot.svg."""
     svg = open(os.path.join(ROOT, "assets", "img", "chars", "riot.svg"), encoding="utf-8").read()
     svg = re.sub(r"<title>.*?</title>\s*", "", svg, flags=re.S)
@@ -17,96 +35,138 @@ def riot_char():
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
     return re.sub(r"\n\s*\n", "\n", svg).strip()
 
+def show():
+    """The arch. Its first picture is in the page from the start; the films come later, one by one (_build/js/home/10-hero.js)."""
+    slides = caps = dots = lights = ""
+    for k, (slug, title, words, to, alt, light) in enumerate(SHOW):
+        first = k == 0
+        on = " on" if first else ""
+        load = 'fetchpriority="high"' if first else 'loading="lazy"'
+        link = f'href="{M}{to}.mp4" {play_attrs(to)}' if to in CLIP else f'href="{to}"'
+        slides += (f'<div class="show-s{on}"{"" if first else " aria-hidden=true"}><img src="{M}{slug}.webp" alt="{esc(alt)}" width="720" height="960" {load} decoding="async">'
+                   f'<video muted playsinline preload="none" data-src="{M}{slug}.mp4" aria-hidden="true"></video></div>')
+        caps += f'<a class="show-a{on}" {link}><b data-no-i18n>{esc(title)}</b><span>{esc(words)}</span></a>'
+        dots += f'<button type="button" class="show-dot" aria-label="Show {esc(title)}"{" aria-current=true" if first else ""}><i></i></button>'
+        lights += f'<i{" class=on" if first else ""} style="--c:{light}"></i>'
+    return f'''<div class="show" data-show>
+      <div class="show-light" aria-hidden="true">{lights}</div>
+      <div class="show-stage">
+        <i class="halo" aria-hidden="true"></i>
+        <div class="arch show-arch"><div class="arch-in">{slides}</div></div>
+        <img class="hero-char hc-warm" src="assets/img/chars/village.svg" alt="" width="360" height="760" loading="lazy" decoding="async">
+        {riot_char()}
+      </div>
+      <div class="show-bar">
+        <div class="show-cap">{caps}</div>
+        <div class="show-ctl" role="group" aria-label="Choose a film">{dots}<button type="button" class="show-pause" aria-label="Pause the films">{ico("pause", "i-pause")}{ico("play", "i-play")}</button></div>
+      </div>
+    </div>'''
+
 def hero():
-    tags = "".join(f'<li>{ico(i)}<span>{t}</span></li>' for i, t in HERO_TAGS)
+    words = "".join(f'<span{" class=on" if k == 0 else " aria-hidden=true"}>{w}</span>' for k, w in enumerate(WORDS))
     return f'''<section class="hero" aria-labelledby="hero-t">
-  <div class="hero-bg" aria-hidden="true">
-    <video class="hero-vid" muted loop playsinline preload="none" data-src="{M}money-follows-loop.mp4" poster="{M}money-follows.webp"></video>
-    <div class="hero-scene hs-riot"><i class="moon"></i><i class="rose"></i><i class="slash s1"></i><i class="slash s2"></i><i class="slash s3"></i><i class="clash"></i><span class="spray">TAS</span><span class="drip"></span><span class="ash">{"<i></i>" * 9}</span></div>
-    <div class="hero-scene hs-noir"><i class="spot"></i><i class="smoke"></i></div>
-    <div class="hero-scene hs-village"><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice"><circle class="sunc" cx="640" cy="150" r="64"/><path class="hill h3" d="M0 330 Q200 250 420 310 T820 290 T1200 300 V500 H0Z"/><path class="hill h2" d="M0 380 Q260 300 520 370 T1000 350 T1200 360 V500 H0Z"/><path class="hill h1" d="M0 430 Q300 380 600 420 T1200 410 V500 H0Z"/><g class="birds"><path d="M300 60 q8 -8 16 0 q8 -8 16 0"/><path d="M350 36 q6 -6 12 0 q6 -6 12 0"/><path d="M262 44 q5 -5 10 0 q5 -5 10 0"/></g></svg></div>
-  </div>
-  {riot_char()}
-  <img class="hero-char hc-warm" src="assets/img/chars/village.svg" alt="" aria-hidden="true" width="360" height="760" decoding="async">
+  <div class="ash" aria-hidden="true">{"<i></i>" * 6}</div>
   <div class="wrap hero-in">
-    <p class="hero-kicker label rv">{ico("map-pin")} B.Tech CSE · Tezpur University <span class="live">{ico("zap")} Open for freelance</span></p>
-    <h1 id="hero-t" class="hero-title" aria-label="{BRAND}">
-      <span class="ht-the" aria-hidden="true">THE</span>
-      <span class="ht-row" aria-hidden="true"><span class="ht-a" data-text="AAMIR">AAMIR</span></span>
-      <span class="ht-row" aria-hidden="true"><span class="ht-b" data-text="SHEIKH">SHEIKH</span></span>
-      <span class="ht-cut" aria-hidden="true"></span>
-    </h1>
-    <p class="hero-line rv rv-d2">I make things <em class="rot" aria-label="move"><span class="on">move</span><span>feel</span><span>glow</span><span>howl</span></em> — pixels, players and robots.</p>
-    <ul class="hero-tags rv rv-d3" aria-label="What I do">{tags}</ul>
-    <div class="hero-cta rv rv-d3">
-      <a class="btn btn--solid" href="projects.html">{ico("circle-play")} See the work</a>
-      <a class="btn" href="order.html">{ico("shopping-bag")} Order something</a>
+    <div class="hero-text">
+      <p class="hero-k"><span>Open for freelance</span><span>Tezpur University, Assam</span></p>
+      <h1 id="hero-t" class="hero-title"><span class="ht-the">THE</span> <span class="ht-a">AAMIR</span> <span class="ht-b">SHEIKH</span></h1>
+      <p class="hero-line">I make things <em class="rot">{words}</em><br>pixels, players and robots.</p>
+      <div class="hero-cta"><a class="btn btn--solid" href="projects.html">See the work</a><a class="btn" href="order.html">Start a project</a></div>
     </div>
+    {show()}
   </div>
-  <div class="hero-rank" aria-hidden="true"><b data-hero-rank>D</b><span data-hero-rank-w>Dull</span><i class="rank-bar"><i></i></i></div>
-  <p class="hero-k" aria-hidden="true">ザ・アーミル・シェイク</p>
-  <div class="hero-scroll label" aria-hidden="true">Scroll</div>
 </section>'''
 
-# ================================================================= HOME
-def build_home():
-    reel_items = ["money-follows", "meant-to-be-felt", "design-is-a-game", "blind-justice", "drift-grade"]
-    vids = ticks = ""
-    for s in reel_items:
-        c = CLIP[s]
-        vids += f'<video muted playsinline loop preload="none" data-src="{M}{s}-loop.mp4" poster="{M}{s}.webp" data-ori="{c[4]}" data-title="{esc(c[1])}" data-kind="{esc(c[2])}" {play_attrs(s).replace("data-title=", "data-ptitle=")} aria-hidden="true"></video>'
-        ticks += f'<button type="button" aria-label="Show {esc(c[1])}"></button>'
-    stats = [("film", "14", "films cut"), ("box", "5", "Blender studies"), ("bot", "3", "robots in progress"), ("gamepad-2", "1", "western you can play")]
-    stat_html = "".join(f'<li class="rv"><span class="st-i">{ico(i)}</span><b data-count="{n}">{n}</b><span class="label">{t}</span></li>' for i, n, t in stats)
-    # v3.11: who, what and where in one line, and three works that show it, right under the hero
-    feat = [("projects.html#reel", f"{M}meant-to-be-felt.webp", 1280, 720, "film", "Motion Reel 2026", "Motion · edits · grades", "14 films"),
-            ("projects.html#sundown-trail", f"{SD}st-1-sm.webp", 640, 400, "gamepad-2", "Sundown Trail", "Game · UI", "Playable in the browser"),
-            ("projects.html#echo-balancer", "assets/img/art-echo.webp", 1200, 900, "bot", "Echo Balancer", "Robotics · eYRC", "In progress")]
-    feat_html = "".join(f'''<li class="rv{" rv-d" + str(k) if k else ""}"><a class="feat-c" href="{h}"><span class="feat-m"><img src="{img}" alt="" loading="lazy" decoding="async" width="{w}" height="{hh}"></span>
-      <span class="feat-t"><span class="label">{ico(ic)} {kind}</span><b>{t}</b><span class="feat-s">{st}</span></span><span class="feat-go" aria-hidden="true">{ico("arrow-right")}</span></a></li>'''
-        for k, (h, img, w, hh, ic, t, kind, st) in enumerate(feat))
-    body = hero() + f'''
-<section class="wrap feat-strip" aria-labelledby="feat-h">
-  <p class="who rv">Motion designer, 3D artist and game developer — a computer science student at Tezpur University, Assam.</p>
-  <p class="now-b rv"><i class="now-dot" aria-hidden="true"></i><span>Currently building:</span> <a class="link" href="projects.html#sundown-trail">Sundown Trail</a> · <a class="link" href="projects.html#floodgame">FLOODGAME</a> · <a class="link" href="projects.html#robotic-arm">Arm Control Suite</a> · <a class="link" href="projects.html#echo-balancer">Echo Balancer</a></p>
-  <h2 class="label feat-h" id="feat-h">{ico("sparkles")} Featured</h2>
-  <ul class="feat">{feat_html}</ul>
-</section>
-<div class="marquee" aria-hidden="true"><div><span>Design is like a game</span><span>and I like to play</span><span>Create something new</span><span>Text isn’t just text</span><span>run with the pack</span></div><div><span>Design is like a game</span><span>and I like to play</span><span>Create something new</span><span>Text isn’t just text</span><span>run with the pack</span></div></div>
+# ---------------------------------------------------------------- four selected works: one wide, one tall, two smaller
+def work(place, media, title, line, link, name=True):
+    """name: the title is a name and stays the same in every language."""
+    return f'''<article class="sel-i {place}">{media}
+      <div class="sel-t"><h3{" data-no-i18n" if name else ""}>{title}</h3><p>{line}</p>{link}</div></article>'''
 
-<section class="reel" aria-label="Showreel">
-  <div class="reel-stage">{vids}<button class="reel-play" type="button" aria-label="Play with sound">{ico("play")}</button></div>
-  <div class="reel-ui"><div><p class="label lbl">Showreel</p><p class="title">Showreel</p></div><div class="reel-ticks">{ticks}</div></div>
-</section>
-
-<section class="wrap section--tight"><ul class="stats">{stat_html}</ul></section>
-
-<section class="wrap section cv">
-  <div class="s-head"><p class="label">{ico("clapperboard")} (01) Selected work</p><h2 class="h-l split-words">Seven missions. One goal: make you <em>feel</em> something.</h2></div>
-  <div class="tiles">
-    <a class="tile tile--wide rv" href="projects.html#reel">{video_tile_media("meant-to-be-felt")}<div class="tile-cap"><h3>{ico("film")} Motion Reel 2026</h3><span class="label">14 films</span></div></a>
-    <a class="tile rv" href="projects.html#blender"><div class="tile-media wipe"><img src="{B}blender-2.webp" alt="Blender render of a pink donut beside a mug" loading="lazy" decoding="async" width="1600" height="900"></div><div class="tile-cap"><h3>{ico("box")} Blender Studies</h3><span class="label">3D</span></div></a>
-    <a class="tile rv rv-d1" href="projects.html#sundown-trail"><div class="tile-media wipe"><img src="{SD}st-1-sm.webp" srcset="{SD}st-1-sm.webp 640w, {SD}st-1.webp 1280w" sizes="(max-width: 520px) 100vw, 33vw" alt="Sundown Trail: the rider in tall grass at golden hour" loading="lazy" decoding="async" width="1280" height="800"></div><div class="tile-cap"><h3>{ico("gamepad-2")} Sundown Trail</h3><span class="label badge-live">Playable</span></div></a>
-    <a class="tile rv" href="projects.html#echo-balancer">{art_media("echo", "art-night")}<div class="tile-cap"><h3>{ico("bot")} Echo Balancer</h3><span class="label badge-live">eYRC</span></div></a>
-    <a class="tile rv rv-d1" href="projects.html#robotic-arm">{art_media("arm", "art-day")}<div class="tile-cap"><h3>{ico("cpu")} Arm Control Suite</h3><span class="label">Robotics</span></div></a>
-    <a class="tile rv" href="projects.html#smart-bin">{art_media("bin", "art-night")}<div class="tile-cap"><h3>{ico("trees")} Smart Bin</h3><span class="label">SIH 2026</span></div></a>
-    <a class="tile rv rv-d1" href="projects.html#ninety-days">{art_media("ninety", "art-day")}<div class="tile-cap"><h3>{ico("trophy")} 90 Day Progress</h3><span class="label">Live</span></div></a>
+def selected():
+    ad = "money-follows"
+    bridge = picture("assets/img/sundown/falkenrath-bridge", "Sundown Trail: a long hanging bridge leads to the castle of Falkenrath in evening light",
+                     sizes="(max-width: 700px) 205vw, (min-width: 1360px) 1216px, 92vw")      # phones show a tall crop, so they need more pixels
+    advert = picture(STILLS + ad, "Money Follows: a woman in an armchair, the word home standing in the room behind her", 1080, 1920, "(max-width: 700px) 80vw, 40vw")
+    return f'''<section class="wrap section" aria-labelledby="sel-h">
+  <div class="s-head"><h2 class="h-l" id="sel-h">Selected work</h2>{more("projects.html", "See all work")}</div>
+  <div class="sel">
+    {work("sel-wide", f'<div class="film-m">{bridge}</div>', "Sundown Trail",
+          "An open-world western with horses, gunfights, a steam train and a castle at the far end of this bridge.",
+          more("work/sundown-trail.html", "See the game"))}
+    {work("sel-tall", film(f"{M}{ad}-loop.mp4", advert), film_name(ad),
+          "A 47-second vertical ad in 4K, with words that stand in the room behind her.",
+          f'<a class="more" href="{M}{ad}.mp4" {play_attrs(ad)}>Watch with sound {ico("play")}</a>')}
+    {work("sel-a", film(f"{M}safed-swim.mp4", f'<img src="{M}safed-swim.webp" alt="Safed, a white fox with a grey scarf, swims through blue water" width="1280" height="720" loading="lazy" decoding="async">'), "FLOODGAME",
+          "The game I’m building now: a drowned world, and Safed, a white fox who can turn into a wave.",
+          more("work/floodgame.html", "Meet Safed"))}
+    {work("sel-b", film(f"{M}turn-engine.mp4", f'<img src="{M}turn-engine.webp" alt="A red steam traction engine with big spoked wheels, modelled in Blender" width="960" height="720" loading="lazy" decoding="async">'), "Made in Blender",
+          "Trains, coaches and a whole cast of people. This one is No.\u00a07, the Ironhorn.",
+          more("work/3d.html", "See the models"), name=False)}
   </div>
-</section>
+</section>'''
 
-<section class="wrap section cv" style="padding-top:0" aria-labelledby="ig-h">
-  <div class="s-head"><p class="label">{ico("instagram")} (03) Latest on Instagram</p><h2 class="h-l split-words" id="ig-h">New work lands here first.</h2></div>
-  <ul class="ig-cards">{"".join(f'<li class="rv"><a class="ig-card" href="{u}" target="_blank" rel="me noopener"><span class="ig-i">{ico("instagram")}</span><span class="ig-h">@{h}</span><span class="ig-go">Follow on Instagram {ico("arrow-up-right")}</span></a></li>' for h, u in INSTAGRAM)}</ul>
-</section>
+# ---------------------------------------------------------------- the row of films
+ROW = ["blind-justice", "liquid-death", "meant-to-be-felt", "drift-grade", "design-is-a-game", "create-blue", "lego-engineering"]
 
-<section class="wrap section cv" style="padding-top:0">
-  <p class="pull split-words">This site isn’t a résumé. It’s a <em>save file</em>.</p>
-</section>
+def films():
+    tiles = ""
+    for slug in ROW:
+        tall = CLIP[slug][4] == "v"
+        still = picture(STILLS + slug, "", 720, 1280, "(max-width: 740px) 26vw, 192px") if tall else picture(STILLS + slug, "", 1280, 720, "(max-width: 740px) 82vw, 604px")
+        tiles += (f'<li class="film{" v" if tall else ""}"><a href="{M}{slug}.mp4" {play_attrs(slug)}>{film(f"{M}{slug}-loop.mp4", still)}'
+                  f'<span class="film-t"><span class="sr">Play the film</span> <b data-no-i18n>{esc(film_name(slug))}{ico("play")}</b> <span>{esc(film_kind(slug))}</span></span></a></li>')
+    return f'''<section class="films section section--flush" aria-labelledby="films-h">
+  <div class="wrap"><div class="s-head"><h2 class="h-l" id="films-h">More films</h2>
+    <div class="films-go">{more("projects.html#reel", "All films")}<button type="button" class="pill icon-pill" data-films-go="-1" aria-label="Previous films">{ico("arrow-left")}</button><button type="button" class="pill icon-pill" data-films-go="1" aria-label="Next films">{ico("arrow-right")}</button></div></div></div>
+  <ul class="films-row" data-films>{tiles}</ul>
+</section>'''
 
-''' + closing("")
+# ---------------------------------------------------------------- what I can make for you
+# id on services.html, name, a few words, the services of the price list it stands for (the lowest price is shown)
+OFFER = [
+    ("reels", "Reels and ads", "From plain cuts to full motion graphics", ("reels", "ads")),
+    ("youtube", "YouTube edits", "Long videos, priced by the minute", ("youtube",)),
+    ("three-d", "3D models and renders", "Modelled and lit in Blender", ("model", "render")),
+    ("websites", "Websites", "Portfolios and landing pages. You’re on one.", ("portfolio", "landing")),
+    ("games", "Games and game UI", "Menus, prototypes, whole games", ("gameui", "proto", "fullgame")),
+]
+
+def low(ids):
+    """The lowest price of these services, in rupees, from _build/catalog.py."""
+    return min(CATD["items"][i]["min"] for i in ids)
+
+def rupees(n):
+    """150000 -> 1,50,000: the Indian way to group digits."""
+    return re.sub(r"(\d)(?=(\d\d)+\d$)", r"\1,", str(n))
+
+def offer():
+    rows = "".join(f'<li><a href="services.html#{i}"><b class="of-n">{name}</b><span class="of-w">{words}</span><span class="of-p"><span>from ₹{rupees(low(ids))}</span>{ico("arrow-right")}</span></a></li>'
+                   for i, name, words, ids in OFFER)
+    return f'''<section class="wrap section section--flush" aria-labelledby="offer-h">
+  <div class="s-head"><h2 class="h-l" id="offer-h">What I can make for you</h2></div>
+  <ul class="offer">{rows}</ul>
+</section>'''
+
+# ---------------------------------------------------------------- about, and the band Safed runs along
+def about():
+    """A photo saved as assets/img/aamir.webp (portrait, 3:4) shows up here by itself. Without it the text stands alone."""
+    photo = ""
+    if os.path.exists(os.path.join(ROOT, "assets", "img", "aamir.webp")):
+        photo = '<div class="arch me-p"><img src="assets/img/aamir.webp" alt="Aamir" width="600" height="800" loading="lazy" decoding="async"></div>'
+    return f'''<section class="wrap section section--flush me" aria-labelledby="me-h">
+  <h2 class="sr" id="me-h">About</h2>
+  <p class="me-q">A cut on the beat. Light falling just right. A robot that finally balances. Same rush, every time.</p>
+  {photo}<div class="me-t">
+    <p>I’m in my second year of computer science, and this site is my one place for the whole picture: the work, the half-finished things and the failures.</p>
+    {more("purpose.html", "More about me")}
+  </div>
+</section>'''
+
+RUN = '<div class="run" data-run aria-hidden="true"><i></i></div>'     # Safed: _build/js/home/40-safed.js
+
+def build():
+    body = "\n".join((hero(), selected(), films(), offer(), about(), RUN + closing("")))
     page("index.html", f"{BRAND} — motion designer, 3D artist, game developer, CS student",
          "THE AAMIR SHEIKH: motion graphics, video editing, Blender 3D, game development and robotics by a computer science student at Tezpur University.",
          body, current="index.html", home=True, scripts=("home.js",))
-
-def build():
-    build_home()
