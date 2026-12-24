@@ -27,7 +27,7 @@
 .in-also dl > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2px 20px; align-items: baseline; }
 .in-also dt { color: var(--fg-2); font-size: var(--fs-2); }
 .in-also dd { margin: 0; font-size: var(--fs-4); line-height: 1.4; }
-.in-also dd span { white-space: nowrap; }
+.in-also dd span { display: inline-block; max-width: 100%; }      /* a name stays on one line, unless it is longer than the line */
 .in-small { margin-top: 28px; font-size: var(--fs-1); color: var(--fg-2); }
 
 @media (max-width: 760px) {

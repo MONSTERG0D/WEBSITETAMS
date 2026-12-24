@@ -51,6 +51,10 @@
 .pl-o { grid-column: 1 / -1; }
 .pl-d { height: 0; border-bottom: 1px dotted color-mix(in srgb, var(--fg-2) 75%, transparent); transform: translateY(-3px); transition: border-color .2s; }
 .pl-p { font-weight: 600; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-big] .pl-a { display: flex; flex-wrap: wrap; }      /* bigger text: a price that has no room beside the name goes under it */
+[data-big] .pl-d { flex: 1 1 14px; }
+[data-big] .pl-p { margin-inline-start: auto; }
+[data-big] :is(.pl-u, .pl-o) { flex: 0 0 100%; }
 .pl-a:hover { color: var(--accent); }
 .pl-a:hover .pl-d { border-color: var(--accent); }
 /* the three styles of a reel, under it */

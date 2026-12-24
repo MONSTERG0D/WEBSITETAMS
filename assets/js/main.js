@@ -59,6 +59,10 @@ function translatePage() {
   var w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var pa = n.parentNode; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName) || (pa.closest && pa.closest("svg, [data-no-i18n], [lang]:not(html)"))) return 2; return n.nodeValue.trim() ? 1 : 2; } });
   var nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(function (n) { var raw = n.nodeValue, k = raw.replace(/\s+/g, " ").trim(); if (DICT[k] !== undefined) n.nodeValue = raw.match(/^\s*/)[0] + DICT[k] + raw.match(/\s*$/)[0]; });
+  if (S.lang === "ar") {      // names that begin with a number: "90 Day Progress" would read "Day Progress 90". An invisible mark keeps them left to right
+    w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) if (/^\s*\d+ [A-Za-z]/.test(w.currentNode.nodeValue)) w.currentNode.nodeValue = "\u200e" + w.currentNode.nodeValue;
+  }
   ["aria-label", "placeholder", "alt"].forEach(function (a) { $$("[" + a + "]").forEach(function (el) { if (el.closest("[lang]:not(html)")) return; var v = el.getAttribute(a); if (DICT[v] !== undefined) el.setAttribute(a, DICT[v]); }); });
   var parts = doc.title.split(" — "); if (DICT[parts[0]] !== undefined) { parts[0] = DICT[parts[0]]; doc.title = parts.join(" — "); }
 }
@@ -237,7 +241,8 @@ function applyVisual() {
   if (S.motion) root.setAttribute("data-motion", S.motion); else root.removeAttribute("data-motion");
   if (S.links) root.setAttribute("data-links", "1"); else root.removeAttribute("data-links");
   var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", S.cvd === "contrast" ? "#000000" : UI[S.ui].color);
-  drawings(); syncPanel();
+  root.toggleAttribute("data-big", +S.text >= 115);
+  drawings(); syncPanel(); fitHead();
 }
 /* The line drawings (robot, arm, bin) move by themselves and don't know "Reduce motion", so they are stopped and started here. */
 function drawings() {
@@ -439,10 +444,21 @@ doc.addEventListener("keydown", function (e) {
   else if (e.key === "1" || e.key === "2" || e.key === "3") { if (!e.target.closest("form")) setUI(["noir", "riot", "village"][+e.key - 1]); }
 });
 
-/* The header: its border while scrolling, and the sign-in links (header, menu, footer). */
+/* The header: its border while scrolling, how it makes room, and the sign-in links (header, menu, footer). */
 var head = $(".site-head");
 function onScroll() { if (head) head.classList.toggle("scrolled", window.scrollY > 8); }
 window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* Long words, the wide letters of Riot or bigger text: then name, links and buttons don't fit side by side, and the last button would
+   stand outside the screen. One step after the other until it fits: "snug" everything moves closer together, "slim" the links go into
+   the menu as they do on phones, "bare" the button does too (it stands in the menu). */
+function fitHead() {
+  var row = head && $(".wrap", head), steps = ["snug", "slim", "bare"], i = 0; if (!row) return;
+  var out = function () { var a = row.getBoundingClientRect(), b = row.lastElementChild.getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingLeft); return b.right > a.right - pad + 1 || b.left < a.left + pad - 1; };
+  steps.forEach(function (c) { head.classList.remove(c); });
+  while (i < steps.length && out()) head.classList.add(steps[i++]);
+}
+window.addEventListener("resize", fitHead); if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fitHead);
 
 /* header, menu and footer links say "Account" while signed in. The tas_in cookie is only a hint
    for this label; the real session cookie cannot be read by scripts. */
