@@ -26,7 +26,7 @@ const bad = (code, msg) => new HttpError(400, code, msg);
 function serviceOrder(body) {
   const id = body.service, it = catalogItem(id);
   if (!it) throw bad("bad_service", "That service is not on the list.");
-  const choice = { tier: typeof body.tier === "string" ? body.tier : null, units: it.unit ? Number(body.units) : null, timing: body.timing };
+  const choice = { tier: typeof body.tier === "string" ? body.tier : null, units: !it.unit ? null : typeof body.units === "number" ? body.units : NaN, timing: body.timing };
   const q = quote(id, choice);
   if (q.error) throw bad("bad_" + q.error, "Pick a " + q.error + ".");
   const order = {

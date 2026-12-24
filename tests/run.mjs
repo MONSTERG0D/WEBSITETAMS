@@ -1125,6 +1125,14 @@ test("an old copy cannot be reached by writing a dot behind its address", async 
   eq((await v.get("https://v4.websitetams.pages.dev./api/auth/me")).status, 200, "a branch");
 });
 
+test("an object where a number belongs is refused, it does not crash", async () => {
+  const w = await world(), v = await w.customer();
+  for (const units of [{ toString: "x" }, { valueOf: 1 }, [], null, true, "three", -1, 1e308]) {
+    const r = await v.post("/api/orders", { service: "youtube", units, timing: "month", brief: BRIEF });
+    eq([r.status, r.code], [400, "bad_units"], "units " + JSON.stringify(units));
+  }
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
