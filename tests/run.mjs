@@ -1119,6 +1119,12 @@ test("the list of deletion requests counts a delivered order that is not paid up
   eq(await open(), 0, "once it is paid");
 });
 
+test("an old copy cannot be reached by writing a dot behind its address", async () => {
+  const w = await world(), v = w.visitor();
+  eq((await v.get("https://1a2b3c4d.websitetams.pages.dev./api/auth/me")).code, "old_address", "with a dot");
+  eq((await v.get("https://v4.websitetams.pages.dev./api/auth/me")).status, 200, "a branch");
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
