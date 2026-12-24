@@ -3,18 +3,20 @@
      node tests/run.mjs                     all of them
      node tests/run.mjs --only contact      only tests whose name or group has this word
      node tests/run.mjs --root <folder>     the same tests against another copy of functions/ and _db/
+     node tests/run.mjs --pages <folder>    checks _headers and _redirects against the pages in another folder
 
    Every test starts with an empty database made from the real migration files, calls the real functions with real
    Request objects, and checks both the answer and what ended up in the database. Needs Node 22.13 or newer. */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeWorld, SITE, OWNER, INBOX, now, wrongKey, logged } from "./lib/world.mjs";
 import { FakeD1, migrate } from "./lib/d1.mjs";
+import { parseHeaders, headersFor, parseRedirects, redirectFor, fileFor } from "./lib/pages.mjs";
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : null; };
-const ROOT = resolve(arg("root") || HERE), ONLY = (arg("only") || "").toLowerCase();
+const ROOT = resolve(arg("root") || HERE), PAGES = resolve(arg("pages") || ROOT), ONLY = (arg("only") || "").toLowerCase();
 
 /* ---------------------------------------------------------------- the smallest test runner that works */
 const tests = [];
@@ -950,6 +952,145 @@ test("the busy queries use an index", async () => {
     for (const line of plan) if (/^SCAN (login_events|login_codes|sessions|users|orders|order_parts|payments|audit_log|messages|s|u|o|p|y|pay)\b(?!.*INDEX)/.test(line)) bad.push(line + " ← " + sql.replace(/\s+/g, " ").slice(0, 110));
   }
   eq(bad, [], "queries that read a whole table");
+});
+
+/* ================================================================ what the tests above did not cover */
+about("more holes");
+
+test("an old copy of the site has no API, only the live address and the branch previews do", async () => {
+  const w = await world(), v = await w.customer();
+  const at = (host, path, o = {}) => v.send(o.body ? "POST" : "GET", `https://${host}${path}`, { ...o, headers: { Origin: "https://" + host } });
+  for (const path of ["/api/auth/me", "/api/account/orders", "/api/auth/google/start"]) eq([(await at("1a2b3c4d.websitetams.pages.dev", path)).status, (await at("1a2b3c4d.websitetams.pages.dev", path)).code], [403, "old_address"], path);
+  eq((await at("1a2b3c4d.websitetams.pages.dev", "/api/orders", { body: { service: "logo", timing: "month", brief: BRIEF } })).code, "old_address", "ordering there");
+  eq([(await at("1a2b3c4d.websitetams.pages.dev", "/api/health")).status, (await at("v3-preview.websitetams.pages.dev", "/api/auth/me")).status, (await at("websitetams.pages.dev", "/api/auth/me")).status], [200, 200, 200], "health there, and the other addresses");
+});
+
+test("three hundred taps in random order never break the books", async () => {
+  const w = await world(), a = await w.customer("a@example.com"), b = await w.customer("b@example.com"), own = await w.owner();
+  const refs = [];
+  for (const v of [a, b]) for (let i = 0; i < 3; i++) refs.push([v, (await (i ? placeLogo(v) : askFor(v))).json.order.ref]);
+  let seed = 7, n = 0;
+  const pick = (list) => { seed = (seed * 1103515245 + 12345) % 2147483648; return list[Math.floor(seed / 65536) % list.length]; };
+  const anyPayment = () => { const l = w.db.rows("SELECT id FROM payments"); return l.length ? pick(l).id : "none"; };
+  for (let round = 0; round < 30; round++) await all(10, () => {
+    const [v, ref] = pick(refs);
+    return pick([() => pay(v, ref, n++), () => pay(v, ref, n++), () => v.post("/api/account/order", { ref, action: "cancel" }), () => admin(own, ref, { action: "price", parts: pick([[500], [300, 400], [0], [100, 200, 300]]) }),
+      () => admin(own, ref, { action: "next_part" }), () => admin(own, ref, { action: "mark_paid" }), () => admin(own, ref, { action: "confirm", payment_id: anyPayment() }), () => admin(own, ref, { action: "confirm", payment_id: anyPayment() }),
+      () => admin(own, ref, { action: "reject", payment_id: anyPayment() }), () => admin(own, ref, { action: "status", status: pick(["in_progress", "delivered", "cancelled"]) })])();
+  });
+  const none = (sql, what) => eq(w.db.rows(sql), [], what);
+  ok(w.db.value("SELECT COUNT(*) FROM payments WHERE status = 'confirmed'") > 0, "some payments went through");
+  none("SELECT y.id FROM payments y WHERE y.status = 'submitted' AND 1 <> (SELECT COUNT(*) FROM order_parts p WHERE p.payment_id = y.id AND p.status = 'due' AND p.order_id = y.order_id)", "waiting payments without their part");
+  none("SELECT y.id FROM payments y WHERE y.status = 'confirmed' AND 1 <> (SELECT COUNT(*) FROM order_parts p WHERE p.payment_id = y.id AND p.status = 'paid' AND p.amount_minor = y.amount_minor)", "confirmed payments without their part");
+  none("SELECT p.id FROM order_parts p WHERE p.status = 'paid' AND NOT EXISTS (SELECT 1 FROM payments y WHERE y.id = p.payment_id AND y.status = 'confirmed')", "paid parts without a payment");
+  none("SELECT order_id FROM order_parts WHERE status = 'due' GROUP BY order_id HAVING COUNT(*) > 1", "orders with two parts due at once");
+  none("SELECT o.ref FROM orders o WHERE o.status = 'cancelled' AND EXISTS (SELECT 1 FROM payments y WHERE y.order_id = o.id AND y.status IN ('submitted', 'confirmed'))", "cancelled orders somebody paid for");
+  none("SELECT o.ref FROM orders o WHERE o.status = 'paid' AND EXISTS (SELECT 1 FROM order_parts p WHERE p.order_id = o.id AND p.status IN ('due', 'locked'))", "orders called paid with something still to pay");
+  eq(w.db.value("SELECT COUNT(*) FROM audit_log WHERE action = 'payment.confirmed'"), w.db.value("SELECT COUNT(*) FROM payments WHERE status = 'confirmed'"), "one history line for each confirmed payment");
+});
+
+test("asking for sign-in codes cannot eat the mail that orders and receipts need", async () => {
+  const w = await world();
+  let sent = 0;
+  for (let i = 0; i < 70; i++) if ((await w.visitor().post("/api/auth/email/start", { email: `p${i}@example.com`, turnstile: w.human() })).status === 200) sent++;
+  eq(sent, 60, "codes in a day from seventy connections");
+  const big = await world({ settings: { MAIL_PER_DAY: "1000" } });
+  for (let i = 0; i < 70; i++) eq((await big.visitor().post("/api/auth/email/start", { email: `p${i}@example.com`, turnstile: big.human() })).status, 200, "with a bigger plan, code " + i);
+});
+
+test("a failed human check does not put a stranger's address into the database", async () => {
+  const w = await world();
+  await w.visitor().post("/api/auth/email/start", { email: "stranger@example.com", turnstile: "junk" });
+  eq(w.db.rows("SELECT event, email FROM login_events"), [{ event: "failed", email: null }], "what is written down");
+});
+
+test("later mails are in the language of the order, and Reply reaches a person", async () => {
+  const w = await world(), v = await w.customer(), own = await w.owner();
+  const ref = (await askFor(v, { lang: "de" })).json.order.ref;
+  await admin(own, ref, { action: "price", parts: [500] });
+  const m = w.mailsTo("customer@example.com", new RegExp(ref));
+  eq([m.length, m.every((x) => /^(Anfrage|Bestellung) /.test(x.subject)), m.every((x) => !!x.reply_to)], [2, true, true], "request received, and the price");
+  eq(w.mailsTo(INBOX, /New request/)[0].reply_to, ["customer@example.com"], "the owner's Reply goes to the customer");
+});
+
+/* ================================================================ _headers and _redirects */
+about("static files");
+const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
+const shown = (path, rules = parseHeaders(text("_headers")).rules) => headersFor(rules, path, { "cache-control": "public, max-age=0, must-revalidate" });
+const policy = (path) => Object.fromEntries((shown(path).get("content-security-policy") || "").split(";").map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([k, ...v]) => [k, v]));
+const htmlFiles = [...["", "sundown-trail/download/"].flatMap((d) => (existsSync(join(PAGES, d)) ? readdirSync(join(PAGES, d)).filter((f) => f.endsWith(".html")).map((f) => d + f) : []))];
+const addressOf = (f) => "/" + f.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+const isNew = existsSync(join(PAGES, "assets/js/boot.js"));      // the pages of version 4: no script inside a page
+
+test("the header file is one Pages reads the way it is meant", () => {
+  const { rules, problems } = parseHeaders(text("_headers"));
+  eq(problems, [], "problems");
+  eq(rules.map((r) => r.path).filter((p, i, l) => l.indexOf(p) !== i), [], "addresses that are there twice");
+  const sorted = [...rules].sort((a, b) => (a.path < b.path ? -1 : 1));
+  for (const p of ["/", "/account", "/assets/js/main.js", "/assets/js/vendor/x.js", "/assets/media/a/b.m3u8", "/sundown-trail/", "/sundown-trail/download/", "/truthbridge/"]) {
+    eq([...shown(p, sorted)].sort(), [...shown(p)].sort(), p + " gets the same headers if Pages sorts the rules by address");
+  }
+});
+
+test("every page has one strict policy, and the usual protections", () => {
+  for (const p of [...htmlFiles.map(addressOf), "/nothing/here"]) {
+    const h = shown(p), c = policy(p);
+    eq((h.get("content-security-policy").match(/default-src/g) || []).length, 1, p + ": policies");
+    ok(!c["script-src"].some((s) => /unsafe|\*|data:|blob:|^https?:$/.test(s)), p + ": script-src " + c["script-src"]);
+    eq([c["object-src"], c["base-uri"], c["frame-ancestors"]], [["'none'"], ["'none'"], ["'self'"]], p);
+    eq([h.get("x-frame-options"), h.get("x-content-type-options"), h.get("cross-origin-opener-policy")], ["SAMEORIGIN", "nosniff", "same-origin"], p);
+    ok(/^max-age=\d{8}$/.test(h.get("strict-transport-security")) && /microphone=\(\)/.test(h.get("permissions-policy")), p + ": https and permissions");
+  }
+  eq(shown("/sundown-trail/download/").get("content-security-policy"), shown("/").get("content-security-policy"), "the Android page is an ordinary page");
+});
+
+test("everything a page asks for is allowed by its own policy", () => {
+  const files = [...htmlFiles, "sundown-trail/index.html", "90-day-progress/index.html", "truthbridge/index.html"].filter((f) => existsSync(join(PAGES, f)));
+  ok(files.length > 8, "the pages are there");
+  for (const f of files) {
+    const html = text(f, PAGES), c = policy(addressOf(f)), app = /^(sundown-trail\/index|90-day|truthbridge)/.test(f);
+    const may = (kind, url) => { const list = c[kind] || c["default-src"], m = /^(https:\/\/[^/]+)/.exec(url); ok(m ? list.includes(m[1]) : /^data:/.test(url) ? list.includes("data:") : list.includes("'self'"), `${f}: ${kind} does not allow ${url.slice(0, 80)}`); };
+    for (const [, u] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) may("script-src", u);
+    for (const [, u] of html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) may("style-src", u);
+    for (const [, u] of html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) may("img-src", u);
+    for (const [, u] of html.matchAll(/"(https:\/\/cdn[^"]+)"/g)) may("script-src", u);                    // the game's import map
+    const inside = [...html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>/g)].filter((m) => !/ld\+json/.test(m[1])).length + [...html.matchAll(/<[a-z][^>]*\son[a-z]+="/g)].length;
+    if (app) ok(c["script-src"].includes("'unsafe-inline'"), f + ": the app has scripts inside its page"); else if (isNew) eq(inside, 0, f + ": scripts inside the page");
+  }
+  ok(/microphone=\(self\)/.test(shown("/truthbridge/").get("permissions-policy")), "TruthBridge may listen");
+});
+
+test("what is kept for a year has a fingerprint in its address, and pages are never kept", () => {
+  const cache = (p) => shown(p).get("cache-control");
+  for (const p of ["/assets/css/style.css", "/assets/js/main.js", "/assets/js/i18n/de.js", "/assets/fonts/anton.woff2"]) eq(cache(p), "public, max-age=31536000, immutable", p);
+  eq([cache("/assets/js/vendor/hls.light.min.js"), cache("/assets/media/money-follows/master.m3u8"), cache("/assets/media/money-follows/v0/seg1.ts")], ["public, max-age=2592000", "public, max-age=3600", "public, max-age=2592000"], "files without one");
+  eq([cache("/"), cache("/services"), cache("/account"), cache("/admin"), cache("/sundown-trail/src/main.js")], ["public, max-age=0, must-revalidate", "public, max-age=0, must-revalidate", "no-store", "no-store", "public, max-age=0, must-revalidate"], "pages");
+  if (!isNew) return;
+  for (const f of [...htmlFiles, "assets/css/style.css"]) for (const [, u] of text(f, PAGES).matchAll(/["(]([^"()\s]*?(?:assets|\.\.)\/(?:js|css|fonts)\/[^"()\s]+\.(?:js|css|woff2)[^"()\s]*)[")]/g)) ok(/\?v=[0-9a-f]{6,}/.test(u), `${f} asks for ${u} without a fingerprint`);
+});
+
+test("what the site is built from cannot be read on the site", () => {
+  const { rules, problems } = parseRedirects(text("_redirects"));
+  eq(problems, [], "problems");
+  for (const p of ["/_build/build.py", "/_build/js/main/00-helpers.js", "/_db/README.md", "/_db/migrations/0001_init.sql", "/tests/run.mjs", "/README.md", "/functions/api/orders.js", "/.gitignore"]) {
+    const r = redirectFor(rules, p);
+    ok(r && r.status === 200 && fileFor(PAGES, r.to).status === 404, p + " can be opened");
+  }
+});
+
+test("every old address leads to a page in the end, and no page is hidden by a rule", () => {
+  const rules = parseRedirects(text("_redirects")).rules;
+  const follow = (path) => {
+    for (let hops = 0; hops < 6; hops++) {
+      const r = redirectFor(rules, path), f = r && r.status !== 200 ? { location: r.to } : fileFor(PAGES, path);
+      if (!f.location) return [f.status, path];
+      path = f.location;
+    }
+    return ["goes round in circles", path];
+  };
+  for (const r of rules) if (r.status !== 200 && !/\.css$/.test(r.to)) eq(follow(r.from.replace("*", "drawing.html"))[0], 200, r.from);
+  for (const p of ["/struggles", "/struggles.html", "/skills", "/skills.html", "/skills/drawing", "/skills/drawing.html", "/SKILLS/drawing.html", "/about", "/STRUGGLES.HTML"]) eq(follow(p), [200, "/purpose"], p);
+  for (const f of htmlFiles.filter((x) => !/^(404|skills|struggles)\.html$/.test(x) && (isNew || x !== "contact.html"))) eq(follow("/" + f), [200, addressOf(f)], f);
 });
 
 /* ================================================================ run them */

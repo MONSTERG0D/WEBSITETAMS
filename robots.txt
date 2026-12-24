@@ -1,5 +1,4 @@
 User-agent: *
-Allow: /
-Disallow: /_old_site_backup/
+Disallow: /api/
 
 Sitemap: https://theaamirsheikh.com/sitemap.xml

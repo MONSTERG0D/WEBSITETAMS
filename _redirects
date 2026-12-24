@@ -1,15 +1,33 @@
-# Old (uppercase) URLs from the first version of the site → new pages.
-# Netlify only applies these when no file exists at the path, so they can't loop.
-/INDEX.HTML          /                   301
-/PURPOSE.HTML        /purpose.html       301
-/SERVICES.HTML       /services.html      301
-/PROJECTS.HTML       /projects.html      301
-/S-KILLS.HTML        /skills.html        301
-/STRUGGLES.HTML      /struggles.html     301
-/INSPIRATIONS.HTML   /inspirations.html  301
-/INSPIRATIONS.html   /inspirations.html  301
-/SKILLS/*            /skills/:splat      301
-/s-kills.html        /skills.html        301
-/style.css           /assets/css/style.css 301
-/about               /purpose.html       301
-/contact             /order.html         301
+# Cloudflare Pages follows these before it looks for a file, so a rule also hides a file with the same address. The first rule that fits wins.
+# A page needs no rule to be found without .html: Pages shows contact.html at /contact and sends /contact.html there by itself.
+# (Never write "/contact /contact.html 301": the two would send a visitor back and forth for ever.)
+
+# Old addresses, some in capitals, from the first version of the site
+/INDEX.HTML          /                      301
+/PURPOSE.HTML        /purpose.html          301
+/SERVICES.HTML       /services.html         301
+/PROJECTS.HTML       /projects.html         301
+/INSPIRATIONS.HTML   /inspirations.html     301
+/INSPIRATIONS.html   /inspirations.html     301
+/S-KILLS.HTML        /purpose.html          301
+/s-kills.html        /purpose.html          301
+/STRUGGLES.HTML      /purpose.html          301
+/style.css           /assets/css/style.css  301
+
+# Struggles and Skills became part of the About page (version 4)
+/about               /purpose.html          301
+/struggles           /purpose.html          301
+/struggles.html      /purpose.html          301
+/skills              /purpose.html          301
+/skills.html         /purpose.html          301
+/skills/*            /purpose.html          301
+/SKILLS/*            /purpose.html          301
+
+# What the site is built from is not part of the site. Status 200 shows another page in its place: one that does not exist, so a plain 404.
+# This is tidiness, not secrecy: the repository is public, and nothing in it is a secret.
+/README.md           /no-such-page          200
+/.gitignore          /no-such-page          200
+/_build/*            /no-such-page          200
+/_db/*               /no-such-page          200
+/tests/*             /no-such-page          200
+/functions/*         /no-such-page          200

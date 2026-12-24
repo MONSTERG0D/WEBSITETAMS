@@ -1,28 +1,84 @@
-/assets/media/*
+# Headers for the files of the site. Cloudflare Pages reads this, and only for files: the answers of /api/ carry their own
+# (functions/api/_middleware.js). Two things to know before changing a line:
+#   - Every rule that fits an address counts, from top to bottom, and the same header from two rules is joined with a comma, which
+#     breaks it. So a narrower rule stands below the wider one and first takes that one's header away ("! Name").
+#   - One * per address, and no address twice: Pages would only keep the last one.
+# node tests/run.mjs --only static   checks this file against the pages.
+
+# Every page. Content-Security-Policy says where a page may load things from. There is no script inside any page, so
+# a script somebody manages to smuggle into one (in a name, a brief, a message) does not run.
+#   challenges.cloudflare.com   the human check in front of the sign-in and message forms
+#   cloudflareinsights.com      Cloudflare's visitor count
+#   fonts.g...                  the fonts for Japanese, Russian, Arabic, Chinese and Korean
+#   blob:                       the film player cuts Money Follows into pieces by itself
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: microphone=(), camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Pages themselves are asked for anew on every visit (that is what Pages does by itself), so a new version shows at once.
+# These two are not even kept for the Back button: after signing out, nobody can go back to an order.
+/account
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+/admin
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+# Styles, scripts and fonts are asked for with a fingerprint (style.css?v=...), so a changed file has a new address. Kept for a year.
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+# hls.js is the one script without a fingerprint
+/assets/js/vendor/*
+  ! Cache-Control
   Cache-Control: public, max-age=2592000
-/assets/media/money-follows/*.m3u8
-  Content-Type: application/vnd.apple.mpegurl
-  Cache-Control: public, max-age=3600
-/assets/media/money-follows/*/*.m3u8
-  Content-Type: application/vnd.apple.mpegurl
-  Cache-Control: public, max-age=3600
-/assets/media/money-follows/*/*.ts
-  Content-Type: video/mp2t
+
+# Pictures, films and music have no fingerprint: a month. A file that changes needs a new name to be seen at once.
+/assets/img/*
   Cache-Control: public, max-age=2592000
 /assets/audio/*
   Cache-Control: public, max-age=2592000
-/assets/img/*
+/assets/media/*
   Cache-Control: public, max-age=2592000
-/assets/css/*
-  Cache-Control: public, max-age=86400
-/assets/js/*
-  Cache-Control: public, max-age=86400
+/assets/media/*.m3u8
+  ! Cache-Control
+  Content-Type: application/vnd.apple.mpegurl
+  Cache-Control: public, max-age=3600
+/assets/media/*.ts
+  Content-Type: video/mp2t
+
+# The three apps with a page of their own. They are copied in from elsewhere and have scripts inside their page, so their policy is wider.
+# Sundown Trail: three.js from jsdelivr (named in the import map of its page), photos as blob:
+/sundown-trail/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
 /sundown-trail/assets/*
   Cache-Control: public, max-age=2592000
 /sundown-trail/src/*
   Cache-Control: public, max-age=0, must-revalidate
 /sundown-trail/*.css
   Cache-Control: public, max-age=0, must-revalidate
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+# its Android page is an ordinary page of the site: the policy from the top again
+/sundown-trail/download/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+# 90 Day Progress: React from cdnjs
+/90-day-progress/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+
+# TruthBridge: listens when the patient presses Speak
+/truthbridge/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  ! Permissions-Policy
+  Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=()
