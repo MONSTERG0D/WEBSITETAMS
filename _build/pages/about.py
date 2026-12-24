@@ -47,7 +47,7 @@ RUN = [
 TROUBLES = [
     ("The voice that says I’m not good enough.", "I keep receipts. This site is one."),
     ("My own game ran hot and slow on my phone.", "Measure first. Cut the work nobody sees."),
-    ("My cards couldn’t pay Google Play’s US$25 fee.", "Ship it free on my own site first. The store can wait."),
+    ("Google Play didn’t take my cards for its US$25 fee.", "Ship it free on my own site first. The store can wait."),
     ("Too much to learn, all at once.", "Learn by building, the same week."),
 ]
 
