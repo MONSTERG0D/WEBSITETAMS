@@ -9,7 +9,7 @@ main:has(.ord) .page-head .lead { max-width: 60em; }
 .ord-steps button { width: 100%; min-height: 44px; padding: 8px 0; text-align: start; font-size: var(--fs-2); font-weight: 500; color: var(--fg-2); border-top: 2px solid var(--rule); transition: color .25s, border-color .25s; }
 .ord-steps b { font-weight: 600; }
 .ord-steps button:hover { color: var(--fg); }
-.ord-steps .done { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.ord-steps .past { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .ord-steps [aria-current] { color: var(--fg); font-weight: 600; border-color: var(--accent); }
 .ord-steps [aria-current] b { color: var(--accent); }
 

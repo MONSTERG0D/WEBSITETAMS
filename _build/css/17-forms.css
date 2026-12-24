@@ -21,7 +21,7 @@
 .trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 [dir="rtl"] .trap { left: auto; right: -9999px; }
 /* the "are you human" check takes no room until it asks for a click */
-.m-check:not(.ask) { height: 0; overflow: hidden; }
+.m-check:not(.ask) { position: absolute; height: 0; overflow: hidden; }
 .m-check.ask { min-height: 65px; }
 @media (scripting: none) { .needs-js { display: none !important; } }
 .m-off { max-width: 38em; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--panel); }
@@ -39,7 +39,7 @@
 
 /* ---------- Sent: Safed runs off with the message (13 pictures side by side, he looks to the left) ---------- */
 .done { display: grid; justify-items: start; gap: 12px; padding: clamp(22px, 3vw, 38px); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: var(--r-card); background: var(--panel); overflow: hidden; }
-.done[hidden] { display: none; }
+.done[hidden], .done [hidden] { display: none !important; }
 .done h2:focus { outline: none; }
 .done p { max-width: 34em; }
 .done .m-links { margin-top: 8px; }

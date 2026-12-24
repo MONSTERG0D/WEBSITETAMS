@@ -61,7 +61,7 @@ TAS.ready(function () {
   function go(n, quiet) {
     var moved = n !== at; at = n;
     steps.forEach(function (s) { s.hidden = +s.getAttribute("data-step") !== n; });
-    tabs.forEach(function (b) { var k = +b.getAttribute("data-to"); if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.classList.toggle("done", k < n); });
+    tabs.forEach(function (b) { var k = +b.getAttribute("data-to"); if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.classList.toggle("past", k < n); });
     back.hidden = n === 1; next.hidden = n === 3; send.hidden = n !== 3 || !!shut; orLine.hidden = !!shut && !signedInHint();
     toAccount.hidden = !signedInHint();
     wire.say(n === 3 ? shut : ""); wire.elsewhere(n === 3 && !!shut);
@@ -129,7 +129,7 @@ TAS.ready(function () {
       return { bad_name: f.name, bad_contact: f.contact }[code];
     },
     closed: function (why) { shut = why; go(at, true); },
-    sent: function () { thanks(T("Safed, the fox from my next game, is bringing it to me. I’ll answer with a price: {contact}. You pay nothing before that.").replace("{contact}", f.contact.value.trim())); }
+    sent: function () { thanks(T("Safed, the fox from my next game, is bringing it to me. I’ll send the price to {contact}. You pay nothing before that.").replace("{contact}", f.contact.value.trim())); }
   });
 
   /* ---------- into the account (signed-in people): it gets an order number there, and the price and the pay link later */

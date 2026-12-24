@@ -112,7 +112,7 @@ def build_order():
         <div class="ord-you">
           <div class="fld"><label for="o-name">Your name</label><input id="o-name" name="name" autocomplete="name" maxlength="80" required></div>
           <div class="fld"><label for="o-contact">WhatsApp number or email</label><input id="o-contact" name="contact" autocomplete="on" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="120" required></div>
-          <p class="mini muted">Only I see this. <a class="link" href="privacy.html">How I handle your data</a></p>
+          <p class="mini muted">This goes only to me. <a class="link" href="privacy.html">How I handle your data</a></p>
         </div>
         <div class="summary"><h3 class="sum-h">Your request</h3><dl class="sum" data-sum></dl></div>
       </div>

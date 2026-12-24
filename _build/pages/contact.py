@@ -25,7 +25,7 @@ def build():
       <div class="fld"><label for="m-email">Your email</label><input id="m-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="254" required></div>
       <div class="fld"><label for="m-text">Message</label><textarea id="m-text" name="message" rows="6" required></textarea></div>
       {sending("Send message")}
-      <p class="mini muted">Only I see this. <a class="link" href="privacy.html">How I handle your data</a></p>
+      <p class="mini muted">This goes only to me. <a class="link" href="privacy.html">How I handle your data</a></p>
     </form>
     {sent('<a class="btn btn--solid" href="sundown-trail/">Play Sundown Trail meanwhile</a><button type="button" class="btn" data-again>Write another message</button>')}
   </div>
