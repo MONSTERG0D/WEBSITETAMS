@@ -20,9 +20,11 @@
 .adm-t td { padding: 12px 14px; border-top: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; text-align: start; }
 .adm-t tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .adm-t tr.adm-click { cursor: pointer; }
-.adm-open { font-weight: 600; color: var(--accent); white-space: nowrap; }
+.adm-open { justify-self: start; font-weight: 600; color: var(--accent); white-space: nowrap; }
 /* phones: each row becomes a small card, with the column name beside each value */
 @media (max-width: 700px) {
+  .adm-tabs { gap: 6px; padding: 0; border: 0; background: none; }
+  .adm-tabs button { border: 1px solid var(--rule); }
   .adm-scroll { border: 0; background: none; overflow: visible; }
   .adm-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .adm-t, .adm-t tbody, .adm-t tr, .adm-t td { display: block; width: 100%; }
