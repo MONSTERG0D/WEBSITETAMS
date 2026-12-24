@@ -613,6 +613,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .row-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .rng { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 160px; }
 .rng.wide { width: 100%; }
+.rng input { flex: 1 1 60px; min-width: 0; }
 .rng span:not(.sr) { min-width: 6.5em; font-size: var(--fs-2); }
 .rng output { font-size: var(--fs-2); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: end; }
 input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }

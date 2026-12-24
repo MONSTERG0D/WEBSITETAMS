@@ -450,5 +450,7 @@ def clip_html(c, p="", sizes="(max-width: 620px) 92vw, 640px", eager=False):
     return f'''<div class="clip {ori}"><a class="clip-a" href="{p}{M}{slug}.mp4" {play_attrs(slug, p)}>{video_tile_media(slug, p=p, sizes=sizes, eager=eager)}<span class="play-ico" aria-hidden="true">{ico("play")}</span><span class="sr">Play</span> <span class="sr" data-no-i18n>{esc(title)}</span></a><div class="tile-cap"><h3 id="film-{slug}" data-no-i18n>{esc(title)}</h3><p class="tile-kind">{esc(kind)}</p><a class="want" href="{p}order.html?like={slug}" aria-describedby="film-{slug}">I want one like this</a></div></div>'''
 
 def art_media(name, mode=""):
-    """One of the line drawings, without the tiny words inside it: at the size of a card nobody can read them."""
-    return f'<div class="tile-media {mode}">{re.sub(r"<g font-family=.*?</g>", "", art(name), flags=re.S)}</div>'
+    """One of the line drawings, without the tiny words inside it: at the size of a card nobody can read them.
+    It only decorates the card (the name and the line beside it say the same), so screen readers skip it."""
+    svg = re.sub(r"<g font-family=.*?</g>", "", art(name), flags=re.S)
+    return f'<div class="tile-media {mode}">{re.sub(r'role="img" aria-label="[^"]*"', 'aria-hidden="true" focusable="false"', svg, count=1)}</div>'
