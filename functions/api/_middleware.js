@@ -27,8 +27,8 @@ function fromThisSite(request) {
 
 /* Cloudflare keeps every version it ever put online at an address of its own (1a2b3c4d.websitetams.pages.dev), connected to the
    same database. A hole that is closed today would stay open there, so on such an address the API only answers /api/health.
-   The live domain and the address of a branch (v3-preview.websitetams.pages.dev) are not affected. */
-const isOldCopy = (host) => /^[0-9a-f]{8}\.[a-z0-9-]+\.pages\.dev$/.test(host);
+   The live domain and the address of a branch (v3-preview.websitetams.pages.dev) are not affected. An address may end in a dot. */
+const isOldCopy = (host) => /^[0-9a-f]{8}\.[a-z0-9-]+\.pages\.dev\.?$/.test(host);
 
 export async function onRequest(context) {
   const { request } = context, url = new URL(request.url);

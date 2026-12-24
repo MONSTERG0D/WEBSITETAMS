@@ -10,6 +10,7 @@ import {
 } from "../../_lib/orders.js";
 import { upiConfig, upiQuery, payNote, cleanUtr, submitStatements } from "../../_lib/payments.js";
 import { notifyOwnerResult } from "../../_lib/mail.js";
+import { fromCustomer } from "../../_lib/contact.js";
 
 async function own(request, env, ref) {
   const session = await requireUser(request, env);
@@ -57,9 +58,9 @@ async function cancel(request, env, waitUntil, session, order) {
   ]);
   if (!won) throw new HttpError(409, "cannot_cancel", "This order can no longer be cancelled here.");
   const origin = siteOrigin(request);
-  const notice = notifyOwnerResult(env, `Cancelled by the customer: ${order.ref}`, [
+  const notice = fromCustomer(env, session.user.id, () => notifyOwnerResult(env, `Cancelled by the customer: ${order.ref}`, [
     `${session.user.name || session.user.email} cancelled order ${order.ref}.`, "", "What: " + order.title, "Customer: " + session.user.email,
-  ], `${origin}/admin.html?order=${order.ref}`, { replyTo: session.user.email }).then((r) => logEmail(env, order.id, "owner", "cancelled", r)).catch(() => {});
+  ], `${origin}/admin.html?order=${order.ref}`, { replyTo: session.user.email })).then((r) => logEmail(env, order.id, "owner", "cancelled", r)).catch(() => {});
   if (waitUntil) waitUntil(notice); else await notice;
 }
 
@@ -85,13 +86,13 @@ async function paid(request, env, waitUntil, session, order, body) {
     throw new HttpError(429, "rate_limited", "Too many tries today.");
   }
   const amount = rupees(made.amount_minor), { part, of } = JSON.parse(made.provider_json), origin = siteOrigin(request);
-  const notice = notifyOwnerResult(env, `Payment to check: ${order.ref} · ${amount}`, [
+  const notice = fromCustomer(env, session.user.id, () => notifyOwnerResult(env, `Payment to check: ${order.ref} · ${amount}`, [
     `${session.user.name || session.user.email} says they paid ${amount} for ${order.ref}${of > 1 ? ` (part ${part} of ${of})` : ""}.`, "",
     "UPI reference (UTR): " + utr,
     "What: " + order.title,
     "Customer: " + session.user.email, "",
     `Find this reference in your bank or UPI app and check that ${amount} really arrived: anyone can change the amount in their own app. Then press Mark paid (or Reject) in the admin page.`,
-  ], `${origin}/admin.html?order=${order.ref}`, { replyTo: session.user.email }).then((r) => logEmail(env, order.id, "owner", "payment_check", r)).catch(() => {});
+  ], `${origin}/admin.html?order=${order.ref}`, { replyTo: session.user.email })).then((r) => logEmail(env, order.id, "owner", "payment_check", r)).catch(() => {});
   if (waitUntil) waitUntil(notice); else await notice;
 }
 

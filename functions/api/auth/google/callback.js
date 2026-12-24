@@ -10,6 +10,7 @@ import {
 } from "../../../_lib/auth.js";
 import { exchangeCode, verifyIdToken } from "../../../_lib/google.js";
 import { signupNotice } from "../../../_lib/mail.js";
+import { fromAnyone } from "../../../_lib/contact.js";
 import { cleanLine } from "../../../_lib/text.js";
 
 const dropCookie = tempCookie(OAUTH_COOKIE, "", 0);
@@ -73,6 +74,6 @@ async function finish({ request, env, waitUntil }) {
   }
 
   const setCookies = await openSession(request, env, { user: found.user, method: "google", event: found.created ? "signup" : "login", meta });
-  if (found.created) waitUntil(signupNotice(env, found.user, "google", meta)); // tell the owner, without making the visitor wait
+  if (found.created) waitUntil(fromAnyone(env, () => signupNotice(env, found.user, "google", meta))); // tell the owner, without making the visitor wait
   return redirect(cleanNext(saved.next), [...setCookies, dropCookie]);
 }

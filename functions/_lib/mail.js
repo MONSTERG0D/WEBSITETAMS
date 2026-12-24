@@ -9,10 +9,13 @@ const BRAND = "THE AAMIR SHEIKH";
    and customers who press Reply on an order mail reach it. */
 export const PUBLIC_EMAIL = "ak4418561@gmail.com";
 
-/* The mail service allows a number of mails a day (100 on the free plan). Sign-in codes and the message form are the two
-   things a stranger can set off, so each gets only a share of the day. What is left always goes to orders and receipts.
-   MAIL_PER_DAY in Cloudflare raises the number after an upgrade. */
-export const CODE_SHARE = 0.6, FORM_SHARE = 0.3;
+/* The mail service allows a number of mails a day (100 on the free plan). Whatever strangers and customers can set off gets only
+   a share of the day, so that no flood of one kind stops the others:
+     CODE_SHARE     sign-in codes
+     OUTSIDE_SHARE  everything else: messages, notices of new accounts, and the mails about orders that a customer sets off.
+                    Messages and new accounts together, which need no account, get FORM_SHARE of the day at most.
+   What the owner sends (a price, a receipt) is never held back. MAIL_PER_DAY in Cloudflare raises the number after an upgrade. */
+export const CODE_SHARE = 0.6, OUTSIDE_SHARE = 0.4, FORM_SHARE = 0.3;
 export const mailsPerDay = (env, share) => Math.floor((Number(env.MAIL_PER_DAY) > 0 ? Number(env.MAIL_PER_DAY) : 100) * share);
 
 /* Sends one email and says what happened: { ok, status, error }. A refusal for too many requests
@@ -59,10 +62,6 @@ export async function sendMail(env, mail) {
 
    A line is plain text on one line. What a stranger typed at length goes in as { typed: "..." }: it is set apart and every
    line of it starts with ">", so a brief can never pass for a line of the note itself ("Admin page: https://..."). */
-export async function notifyOwner(env, subject, lines, link, more) {
-  return (await notifyOwnerResult(env, subject, lines, link, more)).ok;
-}
-
 export async function notifyOwnerResult(env, subject, lines, link = "https://theaamirsheikh.com/admin.html", { replyTo } = {}) {
   if (!env.EMAIL_API_KEY || !env.MAIL_FROM) return { ok: false, status: 0, error: "email settings missing" };
   const text = [], html = [];
@@ -86,7 +85,7 @@ export async function notifyOwnerResult(env, subject, lines, link = "https://the
 
 export function signupNotice(env, user, method, meta) {
   const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-  return notifyOwner(env, "New sign-up: " + user.email, [
+  return notifyOwnerResult(env, "New sign-up: " + user.email, [
     "Someone just made an account.", "",
     "Email: " + user.email,
     "Name: " + (user.name || "(not given)"),

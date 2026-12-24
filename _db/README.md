@@ -114,7 +114,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 ## How sign-in works
 
 - **Google.** The visitor is sent to Google and comes back with a one-time code. The server swaps it for an ID token, checks the token's signature against Google's public keys, and checks who it was issued for, that it has not expired, and that the email is verified.
-- **Email code.** After the Turnstile check passes, the server emails a 6-digit code. It works for 10 minutes, once, and is retired after 5 wrong tries. Limits: one code a minute, 3 per 15 minutes and 8 a day per address; 10 an hour and 30 a day per connection; 60 a day for the whole site, so that codes never eat the mail that orders need. All of these also hold when a hundred requests arrive at the same instant.
+- **Email code.** After the Turnstile check passes, the server emails a 6-digit code. It works for 10 minutes, once, and is retired after 5 wrong tries. Limits: one code a minute, 3 per 15 minutes and 8 a day per inbox (`name+anything@` is the same inbox, and so is a Gmail address with other dots); 10 an hour and 30 a day per connection; 60 a day for the whole site, so that codes never eat the mail that orders need. All of these also hold when a hundred requests arrive at the same instant.
 - **Session.** A random token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, good for 30 days. The owner is signed out after 12 hours without use and after 7 days. Signing in again closes the session the browser had before, and "sign out on all devices" closes them all. The database keeps only a hash of the token. A second cookie, `tas_in=1`, holds nothing private; it only lets pages label the header button "Account" without asking the server.
 - **One account per email address.** Someone who first used an email code and later uses Google with the same address lands in the same account.
 - Nothing is stored about a visitor's IP address except a keyed hash, used for the rate limits.
@@ -125,7 +125,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 - Shows users (name, email, how they signed in, status, order count, sign-up time, last login), orders and payments. There are no passwords to show; none exist.
 - Clicking an order number opens the order in a side panel: details, customer, brief, price and parts, status buttons, a private note and the history. A link in an order email opens it directly (`/admin.html?order=TAS-XXXXXX`).
 - Search covers email, name, order number, title, status and UPI reference. The CSV follows the search. A cell that a spreadsheet could run as a formula is prefixed with an apostrophe. Every export is written to `audit_log`.
-- On each new sign-up the owner gets an email at `NOTIFY_EMAIL` (default `ak4418561@gmail.com`). If that email fails, the visitor still signs in. Every new order is emailed too (step 4). 
+- On each new sign-up the owner gets an email at `NOTIFY_EMAIL` (default `ak4418561@gmail.com`). If that email fails, the visitor still signs in. Every new order is emailed too (step 4). On a day with a flood of either, the mails stop at their share ("The day's mail" below).
 
 ## Services, prices and orders (step 4)
 
@@ -137,6 +137,7 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 - Length-based services (YouTube video per minute, motion tracking per 10 seconds, explainer per 3 minutes, and the ranges per 10 seconds) multiply by the length the customer picks, up to 10 units. "Longer" becomes a request.
 - **Customer cancel:** possible while the order is `requested` or `pending` and nothing has been paid or submitted. The owner gets an email.
 - **Limits per account:** 6 orders an hour, 20 a day, 10 open requests at once.
+- **The day's mail** (100 on the free plan): 60 for sign-in codes, 40 for everything else that visitors and customers set off, of which messages and new accounts together at most 30 and one customer at most 15. Past that nothing is lost: the order, the message or the account is in Admin, and the history of an order says "not sent: too many mails today". What you send yourself (a price, a receipt) is never held back.
 - **Emails:** the customer gets "request received" or "ready to pay" in their language; the owner gets every new order (with a link that opens it in the admin page) and every customer cancel. The WhatsApp and Gmail buttons on the order form work exactly as before.
 - Every change is written to `audit_log` (`order.created`, `order.priced`, `order.part_opened`, `order.status`, `order.note`, `order.cancelled`).
 - The pay link opens the order on the account page (`/account.html?order=TAS-XXXXXX`), where the customer pays (step 5).
@@ -156,15 +157,15 @@ Check: open `/api/health`. A healthy answer has `"ok": true`, `"db": "ok"`, the 
 ## The message form (version 4)
 
 - A message goes into the table `messages` and to you by mail; press Reply to answer. One of the two is enough, so it works before the migration, without the mail service and without the database. Only if both fail is the visitor told, and nothing they typed is lost.
-- **Against spam:** the human check, a hidden field only bots fill in (those go to the list as spam, without a mail), 5 messages an hour from one connection and 3 from one address. At most 30 mails a day come from the form; the rest wait in Admin → Messages.
+- **Against spam:** the human check, a hidden field only bots fill in (those go to the list as spam, without a mail), 5 messages an hour from one connection and 3 from one address. At most 30 mails a day come from the form and from new accounts together; the rest wait in Admin.
 - Kept for a year, spam for 30 days. Deleting a person's data deletes their messages too.
 
 ## Privacy and deleting data (step 6)
 
 - **The privacy page** is `privacy.html`, built from `PRIVACY` in `_build/build.py` (strings in `_build/i18n_privacy.py`). The footer links to it on every page, and so does the sign-in card. Change `PRIVACY_UPDATED` whenever the text changes. This is also the address for the Google sign-in consent screen: `https://theaamirsheikh.com/privacy.html`.
 - **Asking:** on the account page, "Your data" → "Ask to delete my data" (tap twice). A `deletion_requests` row is written, the page shows the date, and you get an email with a link to Admin → Deletions. "Keep my account" takes the request back while it is open. The page promises it is done within 30 days.
-- **Deleting someone's data:** Admin → Deletions → "Delete data" (tap twice). It refuses while a UPI reference from that person is waiting for a check, or while an order is paid or being made: finish those first. Your own account cannot be deleted there.
-- **What deleting does**, in one transaction: open requests and unpaid orders are cancelled and their unpaid parts voided; every order keeps its number, service, amounts, dates and status but loses the brief, your private note and the name, contact and WhatsApp number from the form; payments keep amount, date and UPI reference but lose notes; sessions, sign-in history and codes are removed; the audit log loses IP hashes; the `users` row becomes `deleted-<id>@deleted.invalid` with no name, no Google link and status `deleted`. Messages from that address are deleted. The person gets a "your data has been deleted" email right after (to the old address, in their language). If they sign in again later with the same email, they get a new, empty account.
+- **Deleting someone's data:** Admin → Deletions → "Delete data" (tap twice). It refuses while a UPI reference from that person is waiting for a check, or while an order is paid or being made: finish those first. A delivered order with something left to pay counts under "Open orders" but does not stop you: deleting gives that money up. Your own account cannot be deleted there.
+- **What deleting does**, in one transaction: open requests and unpaid orders are cancelled and their unpaid parts voided; every order keeps its number, service, amounts, dates and status but loses the brief, your private note and the name, contact, WhatsApp number, budget, films and language from the form; payments keep amount, date and UPI reference but lose notes; sessions, sign-in history and codes are removed; the audit log loses IP hashes; the `users` row becomes `deleted-<id>@deleted.invalid` with no name, no Google link and status `deleted`. Messages from that address are deleted. The person gets a "your data has been deleted" email right after (to the old address, in their language). If they sign in again later with the same email, they get a new, empty account.
 - **Kept automatically short:** sign-in history and scrambled IP addresses 90 days; ended sessions 30 days after they end; email codes 1 day after they expire; messages a year, spam 30 days. This runs at most once a day, the next time someone opens a page (from `/api/auth/me`), and needs no setup.
 - In Admin, a deleted account shows as "Deleted account" in every list.
 
@@ -191,7 +192,7 @@ Entered by hand in Cloudflare (Settings → Variables and Secrets), for Producti
 | `EMAIL_API_KEY` | secret | step 2 | API key of the email service (Resend) that sends codes and notices. |
 | `ADMIN_EMAIL` | text | step 3 | The one address allowed into the admin page: the address you sign in with. |
 | `NOTIFY_EMAIL` | text | step 3 | Optional. Where sign-up and order notices go. Leave it out to use `ak4418561@gmail.com`. |
-| `MAIL_PER_DAY` | text | version 4 | Optional. How many mails a day the plan at Resend allows. Leave it out on the free plan (100). Codes get 60% of it, the message form 30%. |
+| `MAIL_PER_DAY` | text | version 4 | Optional. How many mails a day the plan at Resend allows. Leave it out on the free plan (100). Codes get 60% of it, everything else that visitors and customers set off 40%. |
 | `MAIL_FROM` | text | step 2 | The sender, for example `THE AAMIR SHEIKH <login@theaamirsheikh.com>`. The domain must be verified at the email service. |
 | `UPI_ID` | text | step 5 | The main UPI ID, used by the pay button and the QR code. |
 | `UPI_ID_BACKUP` | text | step 5 | Optional. Other UPI IDs for the same account, comma-separated, shown under "If the payment fails". |

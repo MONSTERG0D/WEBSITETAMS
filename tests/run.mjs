@@ -1013,6 +1013,126 @@ test("later mails are in the language of the order, and Reply reaches a person",
   eq(w.mailsTo(INBOX, /New request/)[0].reply_to, ["customer@example.com"], "the owner's Reply goes to the customer");
 });
 
+/* ================================================================ found by attacking it */
+about("attacks");
+
+test("sixty new accounts in a day do not use up the day's mail", async () => {
+  const w = await world();
+  for (let i = 0; i < 60; i++) await w.visitor().signIn(`p${i}@example.com`);
+  ok(w.mails.length <= 90, `sixty sign-ups set off ${w.mails.length} mails (the mail service gives 100 a day)`);
+  eq(w.mailsTo(INBOX, /New sign-up/).length, 30, "the owner hears about the first thirty, the rest are in Admin");
+});
+
+test("customers who order and cancel all day do not stop sign-in codes and receipts", async () => {
+  const w = await world(), own = await w.owner(), many = [];
+  for (let i = 0; i < 6; i++) many.push(await w.customer(`c${i}@example.com`));
+  w.mails.length = 0;
+  const refs = [];
+  for (const v of many) for (let i = 0; i < 6; i++) refs.push((await askFor(v)).json.order.ref);
+  for (const [i, v] of many.entries()) for (let k = 0; k < 5; k++) await v.post("/api/account/order", { ref: refs[i * 6 + k], action: "cancel" });
+  eq(refs.length, 36, "every order is taken");
+  ok(w.mails.length <= 40, `their orders set off ${w.mails.length} mails within an hour`);
+  const o = (await own.get("/api/admin/order?ref=" + refs[35])).json.order;
+  ok(o.history.some((h) => h.action === "order.email" && !h.data.ok && /too many mails/.test(h.data.error)), "the history of an order says that its mail was held back");
+  await w.visitor().signIn("new@example.com");
+  eq((await admin(own, refs[35], { action: "price", parts: [500] })).json.email.ok, true, "what the owner sends is never held back");
+});
+
+test("one customer sets off fifteen mails a day, and everybody else's still go out", async () => {
+  const w = await world(), a = await w.customer("a@example.com"), b = await w.customer("b@example.com");
+  w.mails.length = 0;
+  for (let h = 0; h < 4; h++) {
+    for (let i = 0; i < 5; i++) { const r = await askFor(a); if (r.status === 201) await a.post("/api/account/order", { ref: r.json.order.ref, action: "cancel" }); }
+    w.forward(HOUR + 1);
+  }
+  await a.post("/api/account/deletion", { action: "request" });
+  eq(w.mails.length, 15, "mails from twenty orders, twenty cancels and a request to be deleted");
+  const ref = (await placeLogo(b)).json.order.ref; await pay(b, ref, 1);
+  eq(w.mails.length, 18, "the next customer: ready to pay, new order, payment to check");
+  w.forward(DAY); w.mails.length = 0; await askFor(a);
+  eq(w.mails.length, 2, "the first customer, a day later");
+});
+
+test("a mail that failed does not count against the customer", async () => {
+  const w = await world(), v = await w.customer();
+  w.mailMode = { status: 422 };
+  for (let i = 0; i < 6; i++) await askFor(v);
+  w.forward(HOUR + 1); await askFor(v); await askFor(v);
+  w.mailMode = "ok"; w.mails.length = 0; w.forward(HOUR + 1);
+  await placeLogo(v);
+  eq(w.mails.length, 2, "once the mail works again");
+});
+
+test("one inbox gets eight codes a day, however its address is spelled", async () => {
+  const w = await world(), ask = async (email) => (await w.visitor().post("/api/auth/email/start", { email, turnstile: w.human() })).status;
+  const spelled = (i) => ["stranger", "s.tranger", "str.anger", "s.t.r.a.n.g.e.r"][i % 4] + (i % 3 ? "+" + i : "") + (i % 5 ? "@gmail.com" : "@googlemail.com");
+  eq((await all(8, (i) => ask(spelled(i)))).filter((s) => s === 200).length, 1, "eight spellings at the same instant");
+  let sent = 1;
+  for (let i = 8; i < 60; i++) { w.forward(400); if (await ask(spelled(i)) === 200) sent++; }
+  eq(sent, 8, "codes in six hours for one Gmail inbox");
+  eq([await ask("a.b@example.com"), await ask("ab@example.com"), await ask("stranger2@gmail.com")], [200, 200, 200], "outside Gmail a dot makes another person, and other people are not held up");
+  eq([await ask("ab+x@example.com"), await ask("ab@example.com")], [429, 429], "a + never does");
+  const soon = await w.visitor().post("/api/auth/email/start", { email: "ab+y@example.com", turnstile: w.human() });
+  ok(soon.json.retry_after > 0 && soon.json.retry_after <= 60, "and it says how long to wait: " + soon.json.retry_after);
+});
+
+test("a code typed for a stranger's address does not put it into the sign-in history", async () => {
+  const w = await world(), v = w.visitor(), email = "never.was.here@example.com";
+  eq((await v.post("/api/auth/email/verify", { email, code: "123456" })).code, "code_invalid", "the answer");
+  eq(w.db.rows("SELECT event, email, reason FROM login_events"), [{ event: "failed", email: null, reason: "no_code" }], "what is written down");
+  await v.post("/api/auth/email/start", { email, turnstile: w.human() });
+  await v.post("/api/auth/email/verify", { email, code: w.lastCode(email) === "000000" ? "111111" : "000000" });
+  eq(w.db.value("SELECT email FROM login_events WHERE reason = 'bad_code'"), email, "with a code on its way, a wrong try belongs to its history");
+});
+
+const ticks = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };      // lets another request get a little ahead
+test("an account that is being deleted takes nothing new", async () => {
+  const w = await world(), own = await w.owner();
+  for (let k = 0; k < 14; k++) {
+    const email = `gone${k}@example.com`, v = await w.customer(email), x = await w.customer(`left${k}@example.com`);
+    for (const c of [v, x]) await c.post("/api/account/deletion", { action: "request" });
+    const ids = w.db.rows("SELECT id FROM deletion_requests WHERE status = 'requested'").map((r) => r.id);
+    await Promise.all([...ids.map((id) => ticks(k % 7).then(() => own.post("/api/admin/deletion", { id }))), ticks(k >> 1).then(() => placeLogo(v, { brief: "my secret brief", phone: "+91 90000 00000" })), w.visitor().google({ email: `left${k}@example.com`, name: "Real Name" })]);
+    w.forward(HOUR);
+  }
+  eq(w.db.value("SELECT COUNT(*) FROM users WHERE status = 'deleted'"), 28, "deleted accounts");
+  eq(w.db.value("SELECT COUNT(*) FROM orders o JOIN users u ON u.id = o.user_id WHERE u.status = 'deleted' AND (o.brief IS NOT NULL OR json_extract(o.form_json, '$.phone') IS NOT NULL)"), 0, "briefs and numbers of an order sent at that moment");
+  eq(w.db.value("SELECT COUNT(*) FROM users WHERE status = 'deleted' AND (name IS NOT NULL OR google_sub IS NOT NULL OR lang IS NOT NULL)"), 0, "names and Google ids of a sign-in at that moment");
+  eq(w.db.value("SELECT COUNT(*) FROM login_events e JOIN users u ON u.id = e.user_id WHERE u.status = 'deleted'"), 0, "and its line in the sign-in history");
+});
+
+test("after deleting, an order keeps only what the privacy page names", async () => {
+  const w = await world(), own = await w.owner(), v = await w.customer();
+  await v.post("/api/orders", { source: "form", services: ["logo", "reels"], likes: ["Drift"], budget: "₹2k–5k", timing: "week", brief: BRIEF, name: "Asha", contact: "asha@example.com", lang: "de" });
+  await v.post("/api/account/deletion", { action: "request" });
+  eq((await own.post("/api/admin/deletion", { id: w.db.value("SELECT id FROM deletion_requests") })).status, 200, "deleted");
+  eq(Object.keys(JSON.parse(w.db.value("SELECT form_json FROM orders"))).sort(), ["free", "instant", "services", "source", "timing", "v"], "what is left of the form");
+});
+
+test("the list of deletion requests counts a delivered order that is not paid up", async () => {
+  const w = await world(), own = await w.owner(), v = await w.customer(), ref = (await askFor(v)).json.order.ref;
+  await admin(own, ref, { action: "price", parts: [500, 5000] }); await admin(own, ref, { action: "mark_paid" }); await admin(own, ref, { action: "next_part" });
+  await admin(own, ref, { action: "status", status: "delivered" }); await v.post("/api/account/deletion", { action: "request" });
+  const open = async () => (await own.get("/api/admin/deletions")).json.rows[0].open_orders;
+  eq(await open(), 1, "₹5,000 still to pay");
+  await admin(own, ref, { action: "mark_paid" });
+  eq(await open(), 0, "once it is paid");
+});
+
+test("an old copy cannot be reached by writing a dot behind its address", async () => {
+  const w = await world(), v = w.visitor();
+  eq((await v.get("https://1a2b3c4d.websitetams.pages.dev./api/auth/me")).code, "old_address", "with a dot");
+  eq((await v.get("https://v4.websitetams.pages.dev./api/auth/me")).status, 200, "a branch");
+});
+
+test("an object where a number belongs is refused, it does not crash", async () => {
+  const w = await world(), v = await w.customer();
+  for (const units of [{ toString: "x" }, { valueOf: 1 }, [], null, true, "three", -1, 1e308]) {
+    const r = await v.post("/api/orders", { service: "youtube", units, timing: "month", brief: BRIEF });
+    eq([r.status, r.code], [400, "bad_units"], "units " + JSON.stringify(units));
+  }
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
