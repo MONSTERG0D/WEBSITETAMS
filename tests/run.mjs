@@ -1085,6 +1085,40 @@ test("a code typed for a stranger's address does not put it into the sign-in his
   eq(w.db.value("SELECT email FROM login_events WHERE reason = 'bad_code'"), email, "with a code on its way, a wrong try belongs to its history");
 });
 
+const ticks = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };      // lets another request get a little ahead
+test("an account that is being deleted takes nothing new", async () => {
+  const w = await world(), own = await w.owner();
+  for (let k = 0; k < 14; k++) {
+    const email = `gone${k}@example.com`, v = await w.customer(email), x = await w.customer(`left${k}@example.com`);
+    for (const c of [v, x]) await c.post("/api/account/deletion", { action: "request" });
+    const ids = w.db.rows("SELECT id FROM deletion_requests WHERE status = 'requested'").map((r) => r.id);
+    await Promise.all([...ids.map((id) => ticks(k % 7).then(() => own.post("/api/admin/deletion", { id }))), ticks(k >> 1).then(() => placeLogo(v, { brief: "my secret brief", phone: "+91 90000 00000" })), w.visitor().google({ email: `left${k}@example.com`, name: "Real Name" })]);
+    w.forward(HOUR);
+  }
+  eq(w.db.value("SELECT COUNT(*) FROM users WHERE status = 'deleted'"), 28, "deleted accounts");
+  eq(w.db.value("SELECT COUNT(*) FROM orders o JOIN users u ON u.id = o.user_id WHERE u.status = 'deleted' AND (o.brief IS NOT NULL OR json_extract(o.form_json, '$.phone') IS NOT NULL)"), 0, "briefs and numbers of an order sent at that moment");
+  eq(w.db.value("SELECT COUNT(*) FROM users WHERE status = 'deleted' AND (name IS NOT NULL OR google_sub IS NOT NULL OR lang IS NOT NULL)"), 0, "names and Google ids of a sign-in at that moment");
+  eq(w.db.value("SELECT COUNT(*) FROM login_events e JOIN users u ON u.id = e.user_id WHERE u.status = 'deleted'"), 0, "and its line in the sign-in history");
+});
+
+test("after deleting, an order keeps only what the privacy page names", async () => {
+  const w = await world(), own = await w.owner(), v = await w.customer();
+  await v.post("/api/orders", { source: "form", services: ["logo", "reels"], likes: ["Drift"], budget: "₹2k–5k", timing: "week", brief: BRIEF, name: "Asha", contact: "asha@example.com", lang: "de" });
+  await v.post("/api/account/deletion", { action: "request" });
+  eq((await own.post("/api/admin/deletion", { id: w.db.value("SELECT id FROM deletion_requests") })).status, 200, "deleted");
+  eq(Object.keys(JSON.parse(w.db.value("SELECT form_json FROM orders"))).sort(), ["free", "instant", "services", "source", "timing", "v"], "what is left of the form");
+});
+
+test("the list of deletion requests counts a delivered order that is not paid up", async () => {
+  const w = await world(), own = await w.owner(), v = await w.customer(), ref = (await askFor(v)).json.order.ref;
+  await admin(own, ref, { action: "price", parts: [500, 5000] }); await admin(own, ref, { action: "mark_paid" }); await admin(own, ref, { action: "next_part" });
+  await admin(own, ref, { action: "status", status: "delivered" }); await v.post("/api/account/deletion", { action: "request" });
+  const open = async () => (await own.get("/api/admin/deletions")).json.rows[0].open_orders;
+  eq(await open(), 1, "₹5,000 still to pay");
+  await admin(own, ref, { action: "mark_paid" });
+  eq(await open(), 0, "once it is paid");
+});
+
 /* ================================================================ _headers and _redirects */
 about("static files");
 const text = (name, dir = ROOT) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");

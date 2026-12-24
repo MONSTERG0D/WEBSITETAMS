@@ -1,8 +1,8 @@
 /* POST /api/admin/deletion  { id } — delete a person's data, as they asked. Owner only.
 
    What goes: name, email (replaced by a meaningless placeholder), Google account id, language, every
-   session, the sign-in history, email codes, and from their orders the brief, WhatsApp number, the
-   name and contact typed on the order form, and the owner's private note. Unpaid orders are cancelled.
+   session, the sign-in history, email codes, and from their orders the brief, WhatsApp number, what they
+   filled in on the order form, and the owner's private note. Unpaid orders are cancelled.
    What stays, for the owner's accounts: the users row (status 'deleted'), order numbers, services,
    amounts, dates and UPI references, so past payments still add up.
 
@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(session.user.id, user.id, user.id, meta.ipHash, t, id),
     step("UPDATE order_parts SET status = 'void', updated_at = ? WHERE status IN ('locked', 'due') AND order_id IN (SELECT id FROM orders WHERE user_id = ?)", t, user.id),
     step("UPDATE orders SET status = 'cancelled', closed_at = ?, updated_at = ? WHERE user_id = ? AND status IN ('requested', 'pending')", t, t, user.id),
-    step("UPDATE orders SET brief = NULL, admin_note = NULL, form_json = json_remove(COALESCE(form_json, '{}'), '$.phone', '$.name', '$.contact'), updated_at = ? WHERE user_id = ?", t, user.id),
+    step("UPDATE orders SET brief = NULL, admin_note = NULL, form_json = json_remove(COALESCE(form_json, '{}'), '$.phone', '$.name', '$.contact', '$.likes', '$.budget', '$.lang'), updated_at = ? WHERE user_id = ?", t, user.id),
     step("UPDATE payments SET note = NULL, updated_at = ? WHERE user_id = ?", t, user.id),
     step("DELETE FROM sessions WHERE user_id = ?", user.id),
     step("DELETE FROM login_events WHERE (user_id = ? OR email = ?)", user.id, user.email),

@@ -50,11 +50,13 @@ export function cleanPhone(v) {
 
 /* ---------------------------------------------------------------- limits */
 /* The same three limits twice: as a condition inside the statement that writes the order (so twelve orders sent together
-   can't all slip through), and as a question, to say which one it was. */
-export const limitsAllow = `(SELECT COUNT(*) FROM orders WHERE user_id = ? AND created_at > ?) < ${ORDER_LIMITS.perHour}
+   can't all slip through), and as a question, to say which one it was. The condition also holds only for an active account: an
+   order that arrives while the owner deletes the account must not leave a brief behind. */
+export const limitsAllow = `EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'active')
+  AND (SELECT COUNT(*) FROM orders WHERE user_id = ? AND created_at > ?) < ${ORDER_LIMITS.perHour}
   AND (SELECT COUNT(*) FROM orders WHERE user_id = ? AND created_at > ?) < ${ORDER_LIMITS.perDay}
   AND (SELECT COUNT(*) FROM orders WHERE user_id = ? AND status = 'requested') < ${ORDER_LIMITS.openRequests}`;
-export const limitArgs = (userId, t) => [userId, t - 3600, userId, t - 86400, userId];
+export const limitArgs = (userId, t) => [userId, userId, t - 3600, userId, t - 86400, userId];
 
 export async function checkOrderLimits(env, userId) {
   const t = now();

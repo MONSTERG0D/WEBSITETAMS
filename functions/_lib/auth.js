@@ -107,8 +107,10 @@ const EVENT_COLUMNS = "user_id, email, method, event, reason, ip_hash, country, 
 const eventValues = (meta, { userId = null, email = null, method, event, reason = null }, t) =>
   [userId, email, method, event, reason, meta.ipHash, meta.country, meta.ua, t];
 
+/* A line about an account, while it is active: a sign-in that is a moment late must not bring a deleted address back. */
 export function eventStatement(env, meta, e, t = now()) {
-  return env.DB.prepare(`INSERT INTO login_events (${EVENT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...eventValues(meta, e, t));
+  return env.DB.prepare(`INSERT INTO login_events (${EVENT_COLUMNS}) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'active')`)
+    .bind(...eventValues(meta, e, t), e.userId);
 }
 
 /* Writes a failed try down, but never more than the limit: past it, a flood of junk costs no more writes. */
@@ -230,14 +232,12 @@ export async function findOrCreateUser(env, { email, name = null, googleSub = nu
     user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
     if (!user) throw new Error("user row missing after insert");
   }
-  if (user.status !== "active") throw new HttpError(403, "account_blocked", "This account cannot sign in.");
-
-  if (!created) {
-    await env.DB.prepare(
-      "UPDATE users SET email_verified = 1, google_sub = COALESCE(google_sub, ?), name = COALESCE(name, ?), lang = ?, last_login_at = ?, updated_at = ? WHERE id = ?"
-    ).bind(googleSub, name, lang, t, t, user.id).run();
-    user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
+  if (!created) {                          // only while the account is active: nothing may be written into one that was just deleted
+    user = await env.DB.prepare(
+      "UPDATE users SET email_verified = 1, google_sub = COALESCE(google_sub, ?), name = COALESCE(name, ?), lang = ?, last_login_at = ?, updated_at = ? WHERE id = ? AND status = 'active' RETURNING *"
+    ).bind(googleSub, name, lang, t, t, user.id).first();
   }
+  if (!user) throw new HttpError(403, "account_blocked", "This account cannot sign in.");
   return { user, created };
 }
 
