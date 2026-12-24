@@ -6,10 +6,10 @@
 .hero-text { position: relative; z-index: 1; }
 
 /* one small line: two facts, a brass dot between them. When they wrap, the dot at the start of a line is cut off */
-.hero-k { display: flex; flex-wrap: wrap; overflow: hidden; margin-bottom: clamp(14px, 1.8vw, 26px); color: var(--fg-2); font-size: var(--fs-2); line-height: 1.5; }
-.hero-k span { position: relative; padding-inline-start: 23px; margin-inline-start: -23px; }
-.hero-k span + span { margin-inline-start: 0; }
-.hero-k span + span::before { content: ""; position: absolute; inset-inline-start: 9px; top: .75em; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--accent); }
+.hero-k { overflow: hidden; margin-bottom: clamp(14px, 1.8vw, 26px); color: var(--fg-2); font-size: var(--fs-2); line-height: 1.5; }
+.hero-ks { display: flex; flex-wrap: wrap; margin-inline-start: -23px; }
+.hero-ks > span { position: relative; padding-inline-start: 23px; }
+.hero-ks > span::before { content: ""; position: absolute; inset-inline-start: 9px; top: .75em; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--accent); }
 
 .hero-title { font-size: min(var(--fs-7), 21svh); line-height: .86; text-transform: uppercase; }
 .hero-title span { display: block; }
@@ -79,13 +79,52 @@
   .hero-title { font-size: var(--fs-7); }
   .ht-the { font-size: var(--fs-4); }
 }
+@media (max-width: 380px) { .hero-k { font-size: var(--fs-1); } }
 
 /* ---------- Arabic: the page is mirrored, the name still reads from left to right ---------- */
 [dir="rtl"] .ht-a { padding-right: .6em; }
 [dir="rtl"] .ht-b { padding-left: 0; }
 
-/* ---------- Riot: orange halo, embers, hard type ---------- */
+/* ---------- Riot: an orange halo behind the girl, embers, and the name cut in two ---------- */
 .halo, .ash { display: none; }
+[data-ui="riot"] .hero::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .5; background: radial-gradient(var(--accent) 1.2px, transparent 1.6px) 0 0 / 9px 9px;
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 42%); mask-image: linear-gradient(200deg, #000, transparent 42%); }
+[data-ui="riot"] .hero-title { line-height: 1; }
+[data-ui="riot"] .ht-a { margin-inline-start: 0; text-shadow: 4px 4px 0 var(--accent), -2px -2px 0 rgba(255, 43, 69, .75); }
+[data-ui="riot"] .ht-b { padding-left: 0; color: transparent; -webkit-text-stroke: 2px var(--fg); }
+[data-ui="riot"] .show-light { opacity: .6; }
+[data-ui="riot"] .halo { display: block; position: absolute; z-index: -1; bottom: 26%; inset-inline-end: 66%; width: 84%; aspect-ratio: 1; border: 2.5px solid var(--accent); border-left-color: transparent; border-radius: 50%; transform: rotate(-28deg);
+  filter: drop-shadow(0 0 10px rgba(255, 122, 26, .9)) drop-shadow(0 0 26px rgba(255, 122, 26, .45)); }
+[data-ui="riot"] .hc-riot { overflow: visible; inset-inline-end: 91%; filter: drop-shadow(0 0 2px rgba(255, 122, 26, .7)) drop-shadow(0 0 20px rgba(255, 122, 26, .4)); }
+[data-ui="riot"] .ash { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.ash i { position: absolute; bottom: -8px; left: calc(var(--x) * 1%); width: 3px; height: 3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); opacity: 0; }
+[data-ui="riot"] .ash i { animation: ash 10s linear infinite; }
+.ash i:nth-child(1) { --x: 6; animation-delay: -1s; } .ash i:nth-child(2) { --x: 22; animation-delay: -6s; } .ash i:nth-child(3) { --x: 39; animation-delay: -3s; }
+.ash i:nth-child(4) { --x: 55; animation-delay: -8s; } .ash i:nth-child(5) { --x: 74; animation-delay: -4.5s; } .ash i:nth-child(6) { --x: 93; animation-delay: -2s; }
+@keyframes ash { 12% { opacity: .9; } 70% { opacity: .55; } 100% { transform: translate(-46px, -74vh); opacity: 0; } }
+/* the girl: her scarf and hair in the wind, a blink, the light on her headphones, a glint on the blade */
+.rc-scarf, .rc-hair, .rc-eyes { transform-box: view-box; }
+.rc-scarf { transform-origin: 152px 190px; } .rc-hair { transform-origin: 182px 60px; } .rc-eyes { transform-origin: 180px 124px; } .rc-glint { opacity: 0; }
+[data-ui="riot"] .rc-scarf { animation: rcScarf 2.6s ease-in-out infinite; }
+[data-ui="riot"] .rc-hair { animation: rcHair 4.2s ease-in-out infinite; }
+[data-ui="riot"] .rc-eyes { animation: rcBlink 5.2s 2s infinite; }
+[data-ui="riot"] .rc-led { animation: rcLed 2.4s ease-in-out infinite; }
+[data-ui="riot"] .rc-glint { animation: rcGlint 4.5s 1.8s ease-in-out infinite; }
+@keyframes rcScarf { 30% { transform: rotate(-4deg) skewY(2deg); } 60% { transform: rotate(2deg) skewY(-1.5deg); } }
+@keyframes rcHair { 50% { transform: rotate(-1.4deg); } }
+@keyframes rcBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes rcLed { 0%, 100% { fill: #fff4e6; } 50% { fill: #ff7a1a; } }
+@keyframes rcGlint { 0% { stroke-dashoffset: 0; opacity: 0; } 8% { opacity: 1; } 40% { stroke-dashoffset: -260; opacity: 1; } 48%, 100% { stroke-dashoffset: -260; opacity: 0; } }
+.hero.off * { animation-play-state: paused !important; }                      /* the pause button stops these too */
+:root:is([data-motion="reduce"], [data-cvd="contrast"]) .ash { display: none; }
+@media (prefers-reduced-motion: reduce) { .ash { display: none !important; } }
+@media (max-width: 859px) { .halo { display: none !important; } }
+:root[data-cvd="contrast"] :is(.halo, .show-light, .hero::before) { display: none; }
 
-/* ---------- Village: paper hills ---------- */
+/* ---------- Village: she stands in the hills in the morning ---------- */
 [data-ui="village"] .show-light { display: none; }
+[data-ui="village"] .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: min(46%, 420px); background: url("../img/village-hills.svg") 50% 100% / cover no-repeat; }
+[data-ui="village"] :is(.show-a span, .show-pause) { color: var(--fg); }
+[data-ui="village"] .ht-b { color: var(--accent-2); }
+[data-ui="village"] .ht-the { font-family: var(--f-hand); text-transform: lowercase; }
+:root[data-cvd="contrast"] .hero::after { display: none; }

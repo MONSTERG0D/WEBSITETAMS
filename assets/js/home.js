@@ -14,7 +14,7 @@ TAS.ready(function () {
    The pause button stops everything that moves here. With TAS.calm() there are only pictures, and the dots change them. */
 TAS.ready(function () {
   var doc = TAS.doc, root = TAS.root, $ = TAS.$, $$ = TAS.$$, T = TAS.T;
-  var show = $("[data-show]"); if (!show) return;
+  var hero = $(".hero"), show = $("[data-show]"); if (!show) return;
   var slides = $$(".show-s", show), films = slides.map(function (s) { return $("video", s); }),
     links = $$(".show-a", show), dots = $$(".show-dot", show), lights = $$(".show-light i", show), button = $(".show-pause", show);
   var FADE = 900, now = 0, begun = false, paused = false, inView = true, held = false, changing = false;
@@ -77,7 +77,7 @@ TAS.ready(function () {
     if (!v.getAttribute("src")) start(now); else { var p = v.play(); if (p && p.then) p.then(function () { slides[now].classList.add("live"); }).catch(function () {}); }
   }
   function pause(on) {
-    paused = on; button.classList.toggle("off", on); button.setAttribute("aria-label", T(on ? "Play the films" : "Pause the films")); go();
+    paused = on; hero.classList.toggle("off", on); button.classList.toggle("off", on); button.setAttribute("aria-label", T(on ? "Play the films" : "Pause the films")); go();
   }
 
   button.addEventListener("click", function () { pause(!paused); });
