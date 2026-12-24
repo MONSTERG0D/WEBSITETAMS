@@ -1,4 +1,4 @@
-/* Admin, for the owner only: users, orders, payments, deletions, and the drawer for one order. The server refuses everyone else. */
+/* Admin, for the owner only: orders, messages, payments, users, deletions, and the drawer for one order. The server refuses everyone else. */
 TAS.ready(function () {
   var doc = TAS.doc, $ = TAS.$, $$ = TAS.$$, S = TAS.S, T = TAS.T, sfx = TAS.sfx, reduced = TAS.reduced, CAT = TAS.shop.CAT,
     inr = TAS.shop.inr, inrRange = TAS.shop.inrRange, estText = TAS.shop.estText, basePrice = TAS.shop.basePrice,
@@ -9,7 +9,7 @@ TAS.ready(function () {
   var box = $("[data-adm]"); if (!box) return;
   var status = $("[data-adm-status]", box), views = $$("[data-view]", box), q = $("[data-adm-q]", box), csv = $("[data-csv]", box);
   var thead = $("thead tr", box), tbody = $("tbody", box), shown = $("[data-adm-shown]", box), empty = $("[data-adm-empty]", box), region = $("[data-adm-region]", box);
-  var tab = "users", timer = null, seq = 0;
+  var msgs = $("[data-adm-msgs]", box), tab = "orders", timer = null, seq = 0;
   function show(name) { views.forEach(function (v) { v.hidden = v.getAttribute("data-view") !== name; }); }
   function note(t, cls) { status.className = "form-status acct-status" + (cls ? " " + cls : ""); status.textContent = t || ""; }
   function day(ts) { if (!ts) return "—"; try { return new Date(ts * 1000).toLocaleString(S.lang, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
@@ -33,7 +33,18 @@ TAS.ready(function () {
     orders: [["Order no.", "ref"], ["Title", "title"], ["Customer", who], ["Status", st(ORDER_ST)], ["When", function (r) { return timingName(r.timing) || "—"; }], ["Amount", function (r) { return money(r.amount_minor, r.currency); }], ["Created", function (r) { return day(r.created_at); }]],
     payments: [["Order no.", "ref"], ["UPI reference", function (r) { return r.reference || "—"; }], ["Customer", who], ["Status", st(PAY_ST)], ["Amount", function (r) { return money(r.amount_minor, r.currency); }], ["Created", function (r) { return day(r.created_at); }], ["Confirmed on", function (r) { return day(r.confirmed_at); }]]
   };
-  function get(path) { return apiCall(path); }
+  /* The owner is signed out after a while without use. Any answer can then be "signed_out": show the way back in. */
+  function call(path, body) {
+    return apiCall(path, body).then(function (j) {
+      if (j && j.error && j.error.code === "signed_out") {
+        var a = $("[data-adm-in]", box); if (a) a.href = "account.html?next=" + encodeURIComponent("/admin.html?tab=" + tab);
+        if (dsh && dsh.isOpen()) dsh.close();
+        note(""); show("out");
+      }
+      return j;
+    });
+  }
+  function get(path) { return call(path); }
   function url(kind, extra) { var v = q.value.trim(); return "admin/" + kind + "?" + (v ? "q=" + encodeURIComponent(v) + "&" : "") + (extra || ""); }
   /* a "Delete data" button for an open deletion request (tap twice) */
   function delButton(r) {
@@ -41,7 +52,7 @@ TAS.ready(function () {
     b.type = "button"; b.className = "btn btn--small btn--ghost"; sp.textContent = T("Delete data"); b.appendChild(sp);
     twoStep(b, "Delete data", "Tap again to confirm", function () {
       b.disabled = true;
-      apiCall("admin/deletion", { id: r.id }).then(function (j) {
+      call("admin/deletion", { id: r.id }).then(function (j) {
         b.disabled = false;
         if (!j.ok) return note(shopError(j), "err");
         var sent = j.email && j.email.ok;
@@ -52,7 +63,54 @@ TAS.ready(function () {
     });
     return b;
   }
+  /* ---------- messages: everything in them is typed by strangers, so it only ever goes on the page as text */
+  var KIND = { message: "Message", quote: "Price request", feedback: "Feedback" };
+  var MSG_ST = { "new": "New", done: "Done", spam: "Spam" };
+  function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  function waLink(n) { var d = String(n).replace(/\D/g, "").replace(/^0+/, ""); return d.length === 10 ? "91" + d : d; }   // ten digits: an Indian number without its country code
+  function drawMessage(m) {
+    var li = el("li", "adm-msg"), head = el("div", "adm-msg-h"), who2 = el("b", "", m.name || T("No name")); who2.dir = "auto";
+    li.setAttribute("data-s", m.status);
+    head.appendChild(who2); head.appendChild(el("span", "muted", T(KIND[m.kind] || m.kind) + " · " + day(m.created_at)));
+    if (m.status !== "new") head.appendChild(el("span", "adm-st", T(MSG_ST[m.status] || m.status)));
+    li.appendChild(head);
+    if (m.rating) { var st = el("p", "adm-stars", "★★★★★".slice(0, m.rating) + "☆☆☆☆☆".slice(m.rating)); st.setAttribute("role", "img"); st.setAttribute("aria-label", T("{n} of 5 stars").replace("{n}", m.rating)); li.appendChild(st); }
+    var facts = [["Topic", m.topic], ["Services", (m.services || []).map(function (x) { return TAS.shop.itemName(x); }).join(", ")], ["Liked", (m.likes || []).concat((m.liked || []).map(function (x) { return T(x); })).join(", ")],
+      ["Budget", m.budget ? T(m.budget) : ""], ["When", m.timing ? timingName(m.timing) : ""], ["Country", m.country]].filter(function (f) { return f[1]; });
+    if (m.body) { var b = el("p", "adm-msg-b", m.body); b.dir = "auto"; li.appendChild(b); }
+    if (facts.length) { var dl = el("dl", "ao-dl"); facts.forEach(function (f) { dl.appendChild(el("dt", "", T(f[0]))); var dd = el("dd", "", f[1]); dd.dir = "auto"; dl.appendChild(dd); }); li.appendChild(dl); }
+    if (!m.mailed && m.status !== "spam") li.appendChild(el("p", "mini ad-warn", T("No email went out for this one.")));
+    var row = el("div", "m-links");
+    function link(href, text, solid) { var a = el("a", "btn btn--small" + (solid ? " btn--solid" : ""), text); a.href = href; if (/^https/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } row.appendChild(a); }
+    if (m.email) link("mailto:" + encodeURIComponent(m.email).replace(/%40/g, "@") + "?subject=" + encodeURIComponent("THE AAMIR SHEIKH"), T("Reply by email"), m.status === "new");
+    if (m.contact && /\d{7}/.test(m.contact.replace(/\D/g, ""))) link("https://wa.me/" + waLink(m.contact), "WhatsApp " + m.contact, m.status === "new" && !m.email);
+    else if (m.contact) li.appendChild(el("p", "", m.contact));
+    function button(label, action, twice) {
+      var btn = el("button", "btn btn--small btn--ghost"), sp = el("span", "", T(label)); btn.type = "button"; btn.appendChild(sp);
+      var go = function () {
+        $$("button", li).forEach(function (x) { x.disabled = true; });
+        call("admin/messages", { id: m.id, action: action }).then(function (j) {
+          if (!j.ok) { $$("button", li).forEach(function (x) { x.disabled = false; }); return note(shopError(j), "err"); }
+          load().then(function () { sfx("switch"); });
+        });
+      };
+      if (twice) twoStep(btn, label, "Tap again to confirm", go); else btn.addEventListener("click", go);
+      row.appendChild(btn);
+    }
+    if (m.status === "new") { button("Done", "done"); button("Spam", "spam"); } else button("Mark as new", "reopen");
+    button("Delete", "delete", true);
+    li.appendChild(row);
+    return li;
+  }
+  function drawMessages(j, term) {
+    msgs.textContent = ""; msgs.hidden = !j.rows.length; region.hidden = true;
+    j.rows.forEach(function (m) { msgs.appendChild(drawMessage(m)); });
+    shown.textContent = j.total ? T("Showing {n} of {t}").replace("{n}", j.shown).replace("{t}", j.total) : "";
+    empty.textContent = T(j.setup ? "Messages arrive by mail for now. Run the new migration to keep them here." : term ? "Nothing matches that search." : "Nothing here yet."); empty.hidden = j.rows.length > 0;
+  }
   function draw(j, term) {
+    msgs.hidden = true;
+    if (tab === "messages") return drawMessages(j, term);
     var cols = COLS[tab];
     thead.textContent = ""; tbody.textContent = "";
     cols.forEach(function (c) { var th = doc.createElement("th"); th.scope = "col"; th.textContent = T(c[0]); thead.appendChild(th); });
@@ -75,12 +133,12 @@ TAS.ready(function () {
   function load() {
     var my = ++seq, term = q.value.trim();
     csv.href = "/api/" + url(tab, "format=csv");
-    region.setAttribute("aria-label", T({ users: "Users", orders: "Orders", payments: "Payments", deletions: "Deletions" }[tab]));
+    region.setAttribute("aria-label", T({ users: "Users", orders: "Orders", messages: "Messages", payments: "Payments", deletions: "Deletions" }[tab]));
     return get(url(tab)).then(function (j) {
       if (my !== seq) return;                       // a newer search already answered
-      if (!j.ok) { note(T("Couldn’t load this list."), "err"); return; }
+      if (!j.ok) { if (!j.error || j.error.code !== "signed_out") note(T("Couldn’t load this list."), "err"); return; }
       note(""); draw(j, term);
-      if (!term) { var n = $('[data-count="' + tab + '"]', box); if (n) n.textContent = j.waiting !== undefined ? j.waiting : j.total; }
+      if (!term) { var n = $('[data-count="' + tab + '"]', box); if (n) n.textContent = (j.waiting !== undefined ? j.waiting : j.total) || ""; }
     });
   }
   /* ---------- one order: details, price and parts, status, private note, history (v3.8) */
@@ -230,7 +288,7 @@ TAS.ready(function () {
   function act(body, okText) {
     if (dBusy || !dCur) return; dBusy = true; body.ref = dCur.ref;
     $$("button", dEl).forEach(function (b) { b.disabled = true; });
-    apiCall("admin/order", body).then(function (j) {
+    call("admin/order", body).then(function (j) {
       dBusy = false; $$("button", dEl).forEach(function (b) { b.disabled = false; });
       if (!j.ok) return dnote(shopError(j), "err");
       drawDrawer(j.order);
@@ -263,16 +321,12 @@ TAS.ready(function () {
     var r = b.getAttribute("data-ref") || ($("[data-ref]", b) && $("[data-ref]", b).getAttribute("data-ref")); if (r) openOrder(r);
   });
   function pickTab(b) {
-      tab = b.getAttribute("data-tab");
-      $$("[data-tab]", box).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      return load();
+    tab = b.getAttribute("data-tab");
+    $$("[data-tab]", box).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    return load();
   }
   $$("[data-tab]", box).forEach(function (b) {
-    b.addEventListener("click", function () {
-      tab = b.getAttribute("data-tab");
-      $$("[data-tab]", box).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      load();
-    });
+    b.addEventListener("click", function () { q.value = ""; pickTab(b); });
   });
   q.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(load, 250); });
   q.addEventListener("keydown", function (e) { if (e.key === "Escape" && q.value) { e.stopPropagation(); q.value = ""; load(); } });
@@ -280,10 +334,10 @@ TAS.ready(function () {
     if (!j.ok || !j.user) return show("out");
     if (!j.admin) return show("no");
     show("in");
-    var want = (new URLSearchParams(location.search).get("order") || "").toUpperCase();   // the link in an order email
+    var here = new URLSearchParams(location.search), want = (here.get("order") || "").toUpperCase();   // the link in an order email
+    var first = $('[data-tab="' + (here.get("tab") || "").replace(/[^a-z]/g, "") + '"]', box);           // the links in message and deletion emails
     if (/^TAS-[2-9A-HJ-NP-Z]{6}$/.test(want)) { pickTab($('[data-tab="orders"]', box)); openOrder(want); }
-    else if (new URLSearchParams(location.search).get("tab") === "deletions") pickTab($('[data-tab="deletions"]', box));   // the link in a deletion email
-    else load();
-    ["orders", "payments", "deletions"].forEach(function (k) { get("admin/" + k).then(function (r) { var n = $('[data-count="' + k + '"]', box); if (n && r.ok) n.textContent = r.waiting !== undefined ? r.waiting : r.total; }); });
+    else if (first) pickTab(first); else load();
+    ["orders", "messages", "payments", "deletions"].forEach(function (k) { if (k !== tab) get("admin/" + k).then(function (r) { var n = $('[data-count="' + k + '"]', box); if (n && r.ok) n.textContent = (r.waiting !== undefined ? r.waiting : r.total) || ""; }); });
   });
 });

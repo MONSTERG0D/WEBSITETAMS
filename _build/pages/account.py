@@ -14,53 +14,54 @@ def build_account():
     The page is one shell with four views; its script (_build/js/account/) shows the right one after asking /api/auth/me."""
     body = page_head("Your <em>account.</em>",
         "Sign in to order, and to see your orders in one place.")
-    body += f'''<section class="wrap acct" data-acct style="padding-bottom:clamp(48px,8vw,120px)">
+    body += f'''<section class="wrap section section--flush acct" data-acct>
   <noscript><p class="lead">Sign-in needs JavaScript.</p></noscript>
   <p class="form-status acct-status" role="status" aria-live="polite" data-acct-status></p>
 
-  <div class="acct-card" data-view="wait"><p class="label">{ico("clock")} Checking…</p></div>
+  <div class="acct-card" data-view="wait"><p class="muted">Checking…</p></div>
 
   <div class="acct-card" data-view="off" hidden><p>Sign-in is not switched on yet. Please come back soon.</p></div>
 
   <div class="acct-card" data-view="out" hidden>
     <a class="btn g-btn" href="/api/auth/google/start" data-google hidden>{G_LOGO}<span>Continue with Google</span></a>
-    <p class="label acct-or" data-or hidden><span>or</span></p>
+    <p class="acct-or muted" data-or hidden><span>or</span></p>
     <form class="acct-form" data-email-form novalidate hidden>
       <label class="fld"><span>Your email</span><input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" dir="ltr" required></label>
       <div class="acct-ts" data-ts></div>
-      <button type="submit" class="btn btn--solid">{ico("mail")} Email me a code</button>
+      <button type="submit" class="btn btn--solid">Email me a code</button>
       <p class="mini muted">No password. I email you a 6-digit code that works for 10 minutes.</p>
     </form>
     <form class="acct-form" data-code-form novalidate hidden>
       <label class="fld"><span>Enter the 6-digit code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" dir="ltr" required></label>
-      <button type="submit" class="btn btn--solid">{ico("check")} Sign in</button>
+      <button type="submit" class="btn btn--solid">Sign in</button>
       <button type="button" class="btn btn--ghost btn--small" data-code-back>Use a different email or send a new code</button>
     </form>
-    <p class="mini muted acct-prv">{ico("shield-check")} <a class="link" href="privacy.html">How I handle your data</a></p>
+    <p class="mini"><a class="link" href="privacy.html">How I handle your data</a></p>
   </div>
 
   <div class="acct-card" data-view="in" hidden>
     <div>
-      <p class="label">{ico("user-round")} Signed in as</p>
+      <p class="muted mini">Signed in as</p>
       <p class="h-m acct-name" data-user-name data-no-i18n></p>
       <p class="muted acct-mail" data-user-email data-no-i18n hidden></p>
     </div>
     <div>
-      <p class="label">{ico("shopping-bag")} Your orders</p>
+      <h2 class="acct-h">Your orders</h2>
       <ul class="acct-list" data-orders data-no-i18n></ul>
       <p class="muted mt-s" data-orders-none hidden>No orders yet.</p>
     </div>
     <div class="m-links">
-      <a class="btn btn--solid" href="order.html">{ico("shopping-bag")} Place an order</a>
-      <a class="btn" href="admin.html" data-admin-link hidden>{ico("lock")} Admin</a>
+      <a class="btn btn--solid" href="order.html">Start a project</a>
+      <a class="btn" href="admin.html" data-admin-link hidden>Admin</a>
       <button type="button" class="btn" data-signout>Sign out</button>
     </div>
     <div class="acct-del" data-del-box>
-      <p class="label">{ico("shield-check")} Your data</p>
+      <h2 class="acct-h">Your data</h2>
       <p class="mini muted">What I keep about you, and why: <a class="link" href="privacy.html">Privacy</a></p>
       <p class="mini acct-del-state" data-del-state data-no-i18n hidden></p>
       <div class="m-links">
-        <button type="button" class="btn btn--small btn--ghost" data-del-ask>{ico("trash-2")} <span data-del-ask-t data-no-i18n>Ask to delete my data</span></button>
+        <button type="button" class="btn btn--small btn--ghost" data-signout-all><span data-signout-all-t data-no-i18n>Sign out on all devices</span></button>
+        <button type="button" class="btn btn--small btn--ghost" data-del-ask><span data-del-ask-t data-no-i18n>Ask to delete my data</span></button>
         <button type="button" class="btn btn--small" data-del-keep hidden><span>Keep my account</span></button>
       </div>
     </div>
@@ -68,16 +69,16 @@ def build_account():
 
   <div class="acct-card ao" data-view="order" hidden>
     <a class="link mini ao-back" href="account.html" data-o-back>{ico("arrow-right", "flip")} All orders</a>
-    <div class="ao-head"><p class="label" data-o-ref data-no-i18n></p><span class="o-s" data-o-status data-no-i18n></span></div>
+    <div class="ao-head"><p class="muted" data-o-ref data-no-i18n></p><span class="o-s" data-o-status data-no-i18n></span></div>
     <h2 class="h-m ao-name" data-o-name data-no-i18n></h2>
     <dl class="ao-dl" data-o-facts data-no-i18n></dl>
     <div class="summary ao-pay" data-o-pay hidden>
-      <p class="label">{ico("credit-card")} Amount due now</p>
+      <p>Amount due now</p>
       <p class="os-total" data-o-due data-no-i18n></p>
       <p class="mini muted" data-o-part data-no-i18n hidden></p>
       <div class="ao-upi" data-o-upi hidden>
         <div class="ao-phone">
-          <a class="btn btn--solid ao-paybtn" data-o-paylink href="#">{ico("smartphone")} Pay with a UPI app</a>
+          <a class="btn btn--solid ao-paybtn" data-o-paylink href="#">Pay with a UPI app</a>
           <p class="ao-apps mini"><span>Or open:</span> <a class="link" data-o-app="gpay" href="#" data-no-i18n>Google Pay</a> · <a class="link" data-o-app="phonepe" href="#" data-no-i18n>PhonePe</a> · <a class="link" data-o-app="paytm" href="#" data-no-i18n>Paytm</a></p>
         </div>
         <div class="ao-desk">
@@ -96,15 +97,15 @@ def build_account():
         <form class="acct-form ao-ref" data-o-ref-form novalidate>
           <label class="fld"><span>After paying: the 12-digit UPI reference</span><input name="utr" inputmode="numeric" autocomplete="off" maxlength="16" dir="ltr" placeholder="123456789012"></label>
           <p class="mini muted">Your UPI app shows it on the receipt, as “UPI transaction ID”, “UPI Ref No.” or “UTR”.</p>
-          <button type="submit" class="btn btn--solid">{ico("check")} I’ve paid: send the reference</button>
+          <button type="submit" class="btn btn--solid">I’ve paid: send the reference</button>
         </form>
       </div>
       <p class="mini muted" data-o-upi-off hidden>UPI payment is not switched on yet. Please come back soon.</p>
       <p class="ao-checking" data-o-checking data-no-i18n hidden></p>
     </div>
-    <div data-o-plan-box hidden><p class="label">{ico("layers")} Payment plan</p><ul class="acct-list ao-plan" data-o-plan data-no-i18n></ul></div>
+    <div data-o-plan-box hidden><h3 class="acct-h">Payment plan</h3><ul class="acct-list ao-plan" data-o-plan data-no-i18n></ul></div>
     <p class="ao-state" data-o-state data-no-i18n></p>
-    <div data-o-brief-box hidden><p class="label">{ico("square-pen")} Your brief</p><p class="ao-brief" data-o-brief data-no-i18n dir="auto"></p></div>
+    <div data-o-brief-box hidden><h3 class="acct-h">Your brief</h3><p class="ao-brief" data-o-brief data-no-i18n dir="auto"></p></div>
     <div class="m-links"><button type="button" class="btn btn--ghost btn--small" data-o-cancel hidden><span data-o-cancel-t data-no-i18n>Cancel this order</span></button></div>
   </div>
 </section>'''

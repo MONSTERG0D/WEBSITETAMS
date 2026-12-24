@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="assets/js/boot.js?v=de23945cb9" data-root=""></script>
+<script src="assets/js/boot.js?v=cc2777c871" data-root=""></script>
 <meta name="robots" content="noindex">
 <title>Admin — THE AAMIR SHEIKH</title>
 <meta name="description" content="Owner-only admin page.">
@@ -18,13 +18,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/style.css?v=c218525810">
+<link rel="stylesheet" href="assets/css/style.css?v=95dc016f87">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif-italic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-var.woff2" crossorigin>
 <script src="assets/js/main.js?v=1d58dfb5cf" defer></script>
 <script src="assets/js/catalog.js?v=13bb68f2a0" defer></script>
 <script src="assets/js/shop.js?v=be3f5950a2" defer></script>
-<script src="assets/js/admin.js?v=5140298617" defer></script>
+<script src="assets/js/admin.js?v=2012eb1d80" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -47,22 +47,23 @@
 <main id="main" tabindex="-1">
 <section class="wrap page-head">
   <h1 class="h-xl slash-in">The <em>back office.</em></h1>
-  <p class="lead">Only you can see this page: everyone who signed up, every order and every payment.</p>
+  <p class="lead">Only you can see this page: every order, message and payment, and everyone who signed up.</p>
 </section>
-<section class="wrap acct adm" data-adm style="padding-bottom:clamp(48px,8vw,120px)">
+<section class="wrap section section--flush acct adm" data-adm>
   <noscript><p class="lead">This page needs JavaScript.</p></noscript>
   <p class="form-status acct-status" role="status" aria-live="polite" data-adm-status></p>
-  <div class="acct-card" data-view="wait"><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /> </svg> Checking…</p></div>
-  <div class="acct-card" data-view="out" hidden><p>Sign in first.</p><a class="btn btn--solid" href="account.html?next=/admin.html"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Sign in</a></div>
+  <div class="acct-card" data-view="wait"><p class="muted">Checking…</p></div>
+  <div class="acct-card" data-view="out" hidden><p>Sign in first.</p><p class="m-links"><a class="btn btn--solid" href="account.html?next=/admin.html" data-adm-in>Sign in</a></p></div>
   <div class="acct-card" data-view="no" hidden><p>This page is only for the site owner.</p></div>
   <div class="adm-in" data-view="in" hidden>
-    <div class="tabs adm-tabs"><button type="button" data-tab="users" aria-pressed="true"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Users <span class="adm-n" data-count="users"></span></button><button type="button" data-tab="orders" aria-pressed="false"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /> </svg> Orders <span class="adm-n" data-count="orders"></span></button><button type="button" data-tab="payments" aria-pressed="false"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Payments <span class="adm-n" data-count="payments"></span></button><button type="button" data-tab="deletions" aria-pressed="false"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /> </svg> Deletions <span class="adm-n" data-count="deletions"></span></button></div>
+    <div class="tabs adm-tabs"><button type="button" data-tab="orders" aria-pressed="true">Orders <span class="adm-n" data-count="orders"></span></button><button type="button" data-tab="messages" aria-pressed="false">Messages <span class="adm-n" data-count="messages"></span></button><button type="button" data-tab="payments" aria-pressed="false">Payments <span class="adm-n" data-count="payments"></span></button><button type="button" data-tab="users" aria-pressed="false">Users <span class="adm-n" data-count="users"></span></button><button type="button" data-tab="deletions" aria-pressed="false">Deletions <span class="adm-n" data-count="deletions"></span></button></div>
     <div class="adm-bar">
       <label class="fld adm-q"><span class="sr">Search</span><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="q" placeholder="Search" autocomplete="off" spellcheck="false" data-adm-q></label>
-      <a class="btn btn--small" href="/api/admin/users?format=csv" data-csv download><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Download CSV</a>
+      <a class="btn btn--small" href="/api/admin/orders?format=csv" data-csv download>Download CSV</a>
     </div>
     <p class="mini muted" data-adm-shown></p>
-    <div class="adm-scroll" tabindex="0" role="region" aria-label="Users" data-adm-region><table class="adm-t" data-no-i18n><thead><tr></tr></thead><tbody></tbody></table></div>
+    <ul class="adm-msgs" data-adm-msgs data-no-i18n hidden></ul>
+    <div class="adm-scroll" tabindex="0" role="region" aria-label="Orders" data-adm-region><table class="adm-t" data-no-i18n><thead><tr></tr></thead><tbody></tbody></table></div>
     <p class="muted" data-adm-empty hidden></p>
   </div>
 </section>
@@ -151,11 +152,11 @@
     <div class="panel-top"><h2 id="ad-h" data-ad-ref data-no-i18n>Order</h2><button type="button" class="pill icon-pill" data-ad-close aria-label="Close"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div>
     <p class="form-status acct-status" role="status" aria-live="polite" data-ad-status></p>
     <div class="ad-body" data-ad-body hidden>
-      <section><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /> </svg> <span data-ad-st data-no-i18n></span></p><p class="h-m ao-name" data-ad-name data-no-i18n></p><dl class="ao-dl" data-ad-facts data-no-i18n></dl></section>
-      <section><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Customer</p><p class="ad-cust" data-ad-cust data-no-i18n></p></section>
-      <section><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /> </svg> Brief</p><p class="ao-brief" data-ad-brief data-no-i18n dir="auto"></p></section>
+      <section><p class="adm-st"><span data-ad-st data-no-i18n></span></p><p class="h-m ao-name" data-ad-name data-no-i18n></p><dl class="ao-dl" data-ad-facts data-no-i18n></dl></section>
+      <section><h3 class="acct-h">Customer</h3><p class="ad-cust" data-ad-cust data-no-i18n></p></section>
+      <section><h3 class="acct-h">Brief</h3><p class="ao-brief" data-ad-brief data-no-i18n dir="auto"></p></section>
       <section class="ad-price" data-ad-price hidden>
-        <h3 class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Set the price</h3>
+        <h3 class="acct-h">Set the price</h3>
         <div class="ad-quick" data-ad-quick data-no-i18n></div>
         <label class="fld"><span>Price (₹)</span><input type="number" min="0" step="1" inputmode="numeric" dir="ltr" data-ad-total></label>
         <p class="mini">Split it into parts</p>
@@ -170,17 +171,17 @@
         <p class="mini ad-warn" data-ad-warn hidden>UPI apps usually allow about ₹1 lakh a day. Keep each part at or under that.</p>
         <button type="button" class="btn btn--solid" data-ad-send><span data-ad-send-t data-no-i18n>Send the price</span></button>
       </section>
-      <section data-ad-plan-box hidden><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /> </svg> Payment plan</p><ul class="acct-list ao-plan" data-ad-plan data-no-i18n></ul>
+      <section data-ad-plan-box hidden><h3 class="acct-h">Payment plan</h3><ul class="acct-list ao-plan" data-ad-plan data-no-i18n></ul>
         <div class="m-links"><button type="button" class="btn btn--small" data-ad-next hidden>Ask for the next part</button>
         <button type="button" class="btn btn--small" data-ad-resend hidden>Email the pay link again</button></div></section>
-      <section class="ad-pays" data-ad-pays hidden><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Payments</p><ul class="ad-paylist" data-ad-paylist data-no-i18n></ul></section>
-      <section data-ad-markpaid hidden><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg> Paid some other way?</p>
+      <section class="ad-pays" data-ad-pays hidden><h3 class="acct-h">Payments</h3><ul class="ad-paylist" data-ad-paylist data-no-i18n></ul></section>
+      <section data-ad-markpaid hidden><h3 class="acct-h">Paid some other way?</h3>
         <label class="fld"><span>UPI reference (optional)</span><input inputmode="numeric" maxlength="16" dir="ltr" autocomplete="off" data-ad-mp-ref></label>
         <button type="button" class="btn btn--small" data-ad-mp><span data-ad-mp-t data-no-i18n>Mark this part paid</span></button></section>
-      <section data-ad-moves hidden><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /> </svg> Status</p><div class="m-links" data-ad-move-btns data-no-i18n></div></section>
+      <section data-ad-moves hidden><h3 class="acct-h">Status</h3><div class="m-links" data-ad-move-btns data-no-i18n></div></section>
       <section><label class="fld"><span>Private note</span><textarea rows="3" maxlength="2000" data-ad-note></textarea></label>
         <p class="mini muted">Only you see this note.</p><button type="button" class="btn btn--small" data-ad-save-note>Save note</button></section>
-      <section><p class="label"><svg class="i " aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /> </svg> History</p><ul class="ad-hist" data-ad-hist data-no-i18n></ul></section>
+      <section><h3 class="acct-h">History</h3><ul class="ad-hist" data-ad-hist data-no-i18n></ul></section>
     </div>
   </div>
 </div>

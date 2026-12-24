@@ -1,89 +1,75 @@
-/* Account: sign in, the list of orders, one order, paying by UPI, your data. Admin reuses .acct-card, .acct-list and the .ao- rules. */
+/* Account: sign in, the list of orders, one order, paying by UPI, your data. Admin uses .acct-card, .acct-list and the .ao- rules too. */
 .acct { display: grid; gap: 16px; justify-items: start; }
 .acct [hidden] { display: none !important; }
-.acct-card { width: min(100%, 520px); display: grid; gap: 18px; padding: clamp(20px, 3vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
-[data-ui="noir"] .acct-card { border-radius: 20px; }
-.acct-status { width: min(100%, 520px); scroll-margin-top: 84px; }
+.acct-card { width: min(100%, 540px); display: grid; gap: 20px; padding: clamp(20px, 3vw, 32px); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r-card); }
+.acct-h { font-size: var(--fs-3); font-weight: 600; line-height: 1.3; }
+.acct-status { width: min(100%, 540px); scroll-margin-top: 84px; }
 .acct-status:empty { display: none; }
 .acct-form { display: grid; gap: 14px; }
 .acct-form > .btn, .acct .g-btn { width: 100%; }
 
 /* Google's own button colours, on every interface */
 .acct .g-btn { background: #fff; color: #1f1f1f; border-color: #747775; font-family: var(--f-body); font-weight: 500; text-transform: none; letter-spacing: 0; }
-.acct .g-btn:hover { background: #f2f2f2; }
+.acct .g-btn:hover { background: #f2f2f2; color: #1f1f1f; }
 .g-logo { width: 20px; height: 20px; flex: none; }
-.acct-or { display: flex; align-items: center; gap: 12px; width: 100%; }
+.acct-or { display: flex; align-items: center; gap: 12px; width: 100%; font-size: var(--fs-2); }
 .acct-or::before, .acct-or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .acct-ts { min-height: 65px; max-width: 100%; overflow: hidden; }
-.acct-form input[name="code"] { font-family: var(--f-mono); font-size: 1.5rem; letter-spacing: .35em; text-align: center; }
-.acct-name { overflow-wrap: anywhere; margin-top: 6px; }
-.acct-mail { overflow-wrap: anywhere; }
+.acct-form input[name="code"] { font-size: 1.5rem; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+.acct-name { overflow-wrap: anywhere; margin-top: 2px; }
+.acct-mail { overflow-wrap: anywhere; font-size: var(--fs-2); }
+
+/* ---------- The list of orders: each one is a link to its own view ---------- */
 .acct-list { display: grid; gap: 8px; margin-top: 12px; }
 .acct-list:empty { display: none; }
-.acct-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--rule); border-radius: calc(var(--radius) / 2); background: var(--bg); }
-[data-ui="noir"] .acct-list li { border-radius: 12px; }
-.acct-list .o-ref { grid-column: 1 / -1; font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; color: var(--fg-2); }
-.acct-list .o-t { font-weight: 600; overflow-wrap: anywhere; }
-.acct-list .o-s { justify-self: end; font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.acct-list .o-s[data-s="paid"], .acct-list .o-s[data-s="delivered"] { color: var(--accent-2); }
-.acct-list .o-s[data-s="cancelled"], .acct-list .o-s[data-s="refunded"] { color: var(--fg-3); }
-.acct-list .o-d { font-size: .85rem; color: var(--fg-2); }
-.acct-list .o-a { justify-self: end; font-weight: 600; }
-:root[lang="ar"] .acct-list .o-s { letter-spacing: 0; }
-
-/* ---------- Orders are links, and one order has its own view ---------- */
-/* account: orders are links, and one order has its own view */
+.acct-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); font-size: var(--fs-2); }
 .acct-list li.has-link { display: block; padding: 0; }
 .acct-list .o-link { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 12px 14px; color: inherit; border-radius: inherit; transition: background .2s; }
 .acct-list .o-link:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .acct-list .o-link:hover .o-t { color: var(--accent); }
-.acct-list .o-s[data-s="pending"] { color: var(--accent); font-weight: 700; }
-.ao { gap: 16px; }
-.ao-back { display: inline-flex; align-items: center; gap: .4em; justify-self: start; }
-.ao-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
-.ao-head .o-s { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.ao-head .o-s[data-s="paid"], .ao-head .o-s[data-s="delivered"] { color: var(--accent-2); }
-.ao-head .o-s[data-s="cancelled"], .ao-head .o-s[data-s="refunded"] { color: var(--fg-3); }
-.ao-name { overflow-wrap: anywhere; margin-top: -6px; }
-.ao-dl { display: grid; grid-template-columns: minmax(6.5em, auto) 1fr; gap: 6px 16px; margin: 0; }
-.ao-dl dt { font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); padding-top: .2em; }
+.acct-list .o-ref { grid-column: 1 / -1; font-size: var(--fs-1); color: var(--fg-2); }
+.acct-list .o-t { font-weight: 600; font-size: var(--fs-3); overflow-wrap: anywhere; }
+.acct-list .o-d { color: var(--fg-2); }
+.acct-list .o-a { justify-self: end; font-weight: 600; }
+.acct-list .o-s { justify-self: end; white-space: nowrap; }
+.o-s { font-size: var(--fs-2); font-weight: 600; color: var(--accent); }
+.o-s[data-s="paid"], .o-s[data-s="delivered"] { color: var(--ok); }
+.o-s[data-s="cancelled"], .o-s[data-s="refunded"], .o-s[data-s="locked"] { color: var(--fg-2); font-weight: 500; }
+
+/* ---------- One order ---------- */
+.ao { gap: 18px; }
+.ao-back { display: inline-flex; align-items: center; gap: .4em; justify-self: start; min-height: 44px; }
+.ao-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; font-size: var(--fs-2); }
+.ao-name { overflow-wrap: anywhere; margin-top: -8px; }
+.ao-dl { display: grid; grid-template-columns: minmax(6.5em, auto) 1fr; gap: 6px 18px; margin: 0; font-size: var(--fs-2); }
+.ao-dl dt { color: var(--fg-2); }
 .ao-dl dd { margin: 0; overflow-wrap: anywhere; }
-.ao-brief { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; padding: 12px 14px; border-inline-start: 3px solid var(--accent); background: var(--bg); font-size: .95rem; }
+.ao-brief { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; padding: 12px 14px; border-inline-start: 3px solid var(--accent); background: var(--bg); }
 .ao-plan li { grid-template-columns: 1fr auto auto; align-items: center; }
-.ao-plan .o-a { justify-self: end; }
-.ao-pay { display: grid; gap: 4px; }
 .ao-state { color: var(--fg-2); }
-.ao-state[hidden] { display: none; }
-:root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s { letter-spacing: 0; }
-[data-ui="noir"] .summary.ao-pay { border-radius: 18px; }
-@media (max-width: 420px) { .ao-dl { grid-template-columns: 1fr; gap: 2px 0; } .ao-dl dd { margin-bottom: 6px; } }
+@media (max-width: 420px) { .ao-dl { grid-template-columns: 1fr; gap: 0; } .ao-dl dd { margin-bottom: 8px; } }
 
 /* ---------- Paying with UPI ---------- */
-.ao-pay { gap: 10px; }
-.ao-upi { display: grid; gap: 16px; margin-top: 6px; }
-.ao-upi[hidden], .ao-pay [hidden] { display: none !important; }
+.ao-pay { display: grid; gap: 12px; }
+.ao-upi { display: grid; gap: 18px; margin-top: 6px; }
 .ao-phone { display: grid; gap: 10px; }
-.ao-paybtn { width: 100%; justify-content: center; }
-.ao-apps { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--fg-2); }
+.ao-paybtn { width: 100%; }
+.ao-apps { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--fg-2); }
+.ao-apps .link { display: inline-flex; align-items: center; min-height: 44px; }
 .ao-desk { display: none; justify-items: start; gap: 8px; }
 .ao-qr .qr { display: block; width: min(220px, 100%); height: auto; padding: 0; background: #fff; border: 6px solid #fff; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
-
 /* phones and tablets get the button (it opens the UPI app); computers get the QR code to scan with a phone */
 @media (hover: hover) and (pointer: fine) { .ao-desk { display: grid; } .ao-phone { display: none; } }
 .ao-upi-dl dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ao-upi-dl [data-o-vpa], .ao-upi-dl [data-o-note] { font-family: var(--f-mono); font-size: .92rem; overflow-wrap: anywhere; }
-.ao-copy { min-height: 32px; padding: 0 10px; }
-.ao-more summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
-.ao-more[open] summary { margin-bottom: 8px; }
-.ao-backups { display: grid; gap: 4px; margin-top: 8px; font-family: var(--f-mono); font-size: .9rem; }
-.ao-ref { gap: 8px; padding-top: 14px; border-top: 1px dashed var(--rule); }
-.ao-ref input { font-family: var(--f-mono); font-size: 1.2rem; letter-spacing: .12em; }
-.ao-checking { font-weight: 600; color: var(--accent-2); }
-[data-ui="village"] .ao-checking { color: var(--accent-2); }
-:root[lang="ar"] .ao-upi-dl [data-o-note] { font-family: var(--f-body); }
+.ao-more summary { cursor: pointer; font-weight: 600; font-size: var(--fs-2); min-height: 44px; display: flex; align-items: center; }
+.ao-more summary::before { content: "+"; margin-inline-end: .5em; color: var(--accent); }
+.ao-more[open] summary::before { content: "–"; }
+.ao-backups { display: grid; gap: 4px; margin-top: 8px; font-size: var(--fs-2); }
+.ao-ref { gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.ao-ref input { font-size: 1.2rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.ao-checking { font-weight: 600; color: var(--ok); }
 
-/* ---------- How your data is handled, and asking to delete it ---------- */
-.acct-prv { display: flex; gap: .5em; align-items: center; }
-.acct-del { display: grid; gap: 8px; padding-top: 16px; border-top: 1px dashed var(--rule); }
+/* ---------- Your data ---------- */
+.acct-del { display: grid; gap: 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
 .acct-del .m-links { margin-top: 4px; }
 .acct-del-state { font-weight: 600; color: var(--accent); }

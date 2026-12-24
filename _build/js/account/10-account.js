@@ -262,6 +262,15 @@ TAS.ready(function () {
     call("auth/logout", {}).then(function () { b.disabled = false; note(T("You are signed out."), "ok"); boot(); });
   });
 
+  var allB = $("[data-signout-all]", box);
+  if (allB) {
+    $("[data-signout-all-t]", box).textContent = T("Sign out on all devices");
+    twoStep(allB, "Sign out on all devices", "Tap again to confirm", function () {
+      allB.disabled = true;
+      call("auth/logout", { everywhere: true }).then(function (j) { allB.disabled = false; note(T(j.ok ? "You are signed out on all devices." : GEN), j.ok ? "ok" : "err"); boot(); });
+    });
+  }
+
   var err = q.get("error");
   if (err) {
     note(T(MSG[err] || GEN), "err");

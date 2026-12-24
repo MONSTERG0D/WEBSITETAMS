@@ -28,7 +28,7 @@
 :root[data-ui="riot"] {
   --bg: #09090d; --bg-2: #101018; --panel: #14141c; --panel-2: #1b1b25;
   --fg: #f1ece2; --fg-2: #b8b2a7; --fg-3: #7c776e;
-  --rule: rgba(201, 206, 216, .15);
+  --rule: rgba(201, 206, 216, .15); --ok: #7ddc9a; --bad: #ff7b7b;
   --accent: #ff7a1a; --accent-2: #ff2b45; --on-accent: #0b0b0f; --crimson: #ff2b45; --ember: #ffb36b;
   --blood: #9b0d1f; --steel: #c9ced8; --orn: color-mix(in srgb, var(--steel) 55%, transparent);
   --f-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
@@ -46,7 +46,7 @@
 :root[data-ui="noir"] {
   --bg: #0e1424; --bg-2: #131b30; --panel: #151d33; --panel-2: #1c2541;
   --fg: #f3e9d2; --fg-2: #c3b9a3; --fg-3: #8b846f;
-  --rule: rgba(212, 162, 76, .26);
+  --rule: rgba(212, 162, 76, .26); --ok: #8fd6a4; --bad: #ff8a8a;
   --accent: #d4a24c; --accent-2: #e07a8a; --on-accent: #0e1424;
   --f-display: var(--f-serif);
   --d-case: none; --d-track: -.015em; --d-weight: 400; --d-style: italic;
@@ -61,7 +61,7 @@
 :root[data-ui="village"] {
   --bg: #efe6d2; --bg-2: #e6dbc2; --panel: #f7f0e1; --panel-2: #fbf6ea;
   --fg: #2b2a26; --fg-2: #5a564c; --fg-3: #847e70;
-  --rule: rgba(43, 42, 38, .16);
+  --rule: rgba(43, 42, 38, .16); --ok: #3f6a34; --bad: #b3262e;
   --accent: #a84c26; --accent-2: #4a6a3a; --on-accent: #fbf6ea;
   --f-display: var(--f-serif);
   --d-case: none; --d-track: -.02em; --d-weight: 400; --d-style: normal;
@@ -80,7 +80,7 @@
 :root[data-ui="village"][data-cvd="tritan"] { --accent: #b3262e; --accent-2: #0f6e6e; --a-red: #b3262e; }
 :root[data-cvd="contrast"] {
   --bg: #000; --bg-2: #000; --panel: #000; --panel-2: #111; --fg: #fff; --fg-2: #fff; --fg-3: #e6e6e6;
-  --rule: #fff; --accent: #ffff00; --accent-2: #00ffff; --on-accent: #000; --tex-op: 0; --shadow: none;
+  --rule: #fff; --ok: #00ff7f; --bad: #ffb3b3; --accent: #ffff00; --accent-2: #00ffff; --on-accent: #000; --tex-op: 0; --shadow: none;
   --a-bg: #000; --a-ink: #fff; --a-mute: #fff; --a-grid: rgba(255,255,255,.2); --a-red: #ffff00; color-scheme: dark;
 }
 :root[data-cvd="mono"] { --gray: 1; }
