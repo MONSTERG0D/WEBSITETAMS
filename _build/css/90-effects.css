@@ -31,14 +31,8 @@
 .fx-leaf { position: fixed; z-index: 380; pointer-events: none; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #6f8a57; border-radius: 0 70% 0 70%; animation: fxLeaf 1.2s ease-in forwards; }
 @keyframes fxLeaf { to { transform: translate(var(--dx), 90px) rotate(260deg); opacity: 0; } }
 
-/* ---------- Riot: the screen edges flash crimson when a style meter reaches S ---------- */
-/* devil trigger: the screen edges flash crimson when a style meter reaches S */
-.dt-fx { position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; box-shadow: inset 0 0 160px 36px rgba(255, 43, 69, .5), inset 0 0 0 3px rgba(255, 43, 69, .75); }
-.dt-fx.on { animation: dtPulse .95s var(--ease) both; }
-@keyframes dtPulse { 0% { opacity: 0; } 16% { opacity: 1; } 34% { opacity: .55; } 48% { opacity: .85; } 100% { opacity: 0; } }
-
 /* focus rings arrive instead of blinking on */
 :focus-visible { transition: outline-offset .15s var(--ease); }
 
 /* forced colours (Windows high contrast) */
-@media (forced-colors: active) { .fx-tex, .hero-bg::after, .slash { display: none; } .btn, .chip > span, .pill { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .fx-tex { display: none; } .btn, .chip > span, .pill { border: 1px solid CanvasText; } }

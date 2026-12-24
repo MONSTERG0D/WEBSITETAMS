@@ -237,7 +237,14 @@ function applyVisual() {
   if (S.motion) root.setAttribute("data-motion", S.motion); else root.removeAttribute("data-motion");
   if (S.links) root.setAttribute("data-links", "1"); else root.removeAttribute("data-links");
   var m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", S.cvd === "contrast" ? "#000000" : UI[S.ui].color);
-  syncPanel();
+  drawings(); syncPanel();
+}
+/* The line drawings (robot, arm, bin) move by themselves and don't know "Reduce motion", so they are stopped and started here. */
+function drawings() {
+  $$("animate, animateTransform").forEach(function (a) {
+    var s = a.ownerSVGElement; if (!s || !s.pauseAnimations) return;
+    if (reduced()) { s.setCurrentTime(4.7); s.pauseAnimations(); } else s.unpauseAnimations();
+  });
 }
 
 function setUI(u, silent) {
@@ -510,14 +517,6 @@ $$("time[data-fmt-date]").forEach(function (t) {
 
 /* Small effects on every page: the soft light behind the pointer (Noir), a cut or a leaf where you click (Riot, Village),
    and the ink on a pressed button. Nothing here carries information; all of it stops with "Reduce motion". */
-/* Riot (v3.11): reaching S or above on a style meter flashes the screen edges crimson, once per new letter */
-function devilTrigger() {
-  if (reduced() || root.getAttribute("data-ui") !== "riot" || root.getAttribute("data-cvd") === "contrast") return;
-  var f = $(".dt-fx");
-  if (!f) { f = doc.createElement("div"); f.className = "dt-fx"; f.setAttribute("aria-hidden", "true"); doc.body.appendChild(f); }
-  f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
-}
-
 (function cursorFx() {
   if (!canHover) return;
   var spot = doc.createElement("div"); spot.className = "fx-spot"; spot.setAttribute("aria-hidden", "true"); doc.body.appendChild(spot);
@@ -652,7 +651,6 @@ var names = {
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
-  devilTrigger: devilTrigger,                  // the crimson flash at S rank (Riot only)
   signedInHint: signedInHint, paintAccount: paintAccount   // looks signed in (a cookie, only a hint); paintAccount(true | false) sets the header, menu and footer links
 };
 Object.keys(names).forEach(function (k) { TAS[k] = names[k]; });

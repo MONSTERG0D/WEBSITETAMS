@@ -1,13 +1,5 @@
 /* Small effects on every page: the soft light behind the pointer (Noir), a cut or a leaf where you click (Riot, Village),
    and the ink on a pressed button. Nothing here carries information; all of it stops with "Reduce motion". */
-/* Riot (v3.11): reaching S or above on a style meter flashes the screen edges crimson, once per new letter */
-function devilTrigger() {
-  if (reduced() || root.getAttribute("data-ui") !== "riot" || root.getAttribute("data-cvd") === "contrast") return;
-  var f = $(".dt-fx");
-  if (!f) { f = doc.createElement("div"); f.className = "dt-fx"; f.setAttribute("aria-hidden", "true"); doc.body.appendChild(f); }
-  f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
-}
-
 (function cursorFx() {
   if (!canHover) return;
   var spot = doc.createElement("div"); spot.className = "fx-spot"; spot.setAttribute("aria-hidden", "true"); doc.body.appendChild(spot);

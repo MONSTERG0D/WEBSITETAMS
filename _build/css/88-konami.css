@@ -13,8 +13,6 @@
 .kf-txt span { font-family: "Anton", Impact, sans-serif; font-size: clamp(1.4rem, 4vw, 3rem); letter-spacing: .04em; text-transform: uppercase; }
 .kf-txt em { font-family: var(--f-mono); font-style: normal; font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; color: #9eff00; }
 .kf-txt strong { font-family: "Caveat", cursive; font-size: clamp(2rem, 6vw, 4rem); color: #f3e6b6; transform: rotate(-4deg); }
-:root.konami .hero-rank b, :root.konami .rank b { animation: kRain 2.4s linear infinite; }
 :root.konami .hero-title .ht-a { text-shadow: 4px 4px 0 var(--accent), -3px -3px 0 var(--accent-2); }
-@keyframes kRain { to { filter: hue-rotate(360deg); } }
 :root.konami .wordmark::after { content: " ☾"; color: var(--accent-2); }
 :root[data-motion="reduce"] .konami-fx * { animation: none !important; }

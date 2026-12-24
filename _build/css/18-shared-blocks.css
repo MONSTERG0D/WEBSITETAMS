@@ -13,28 +13,15 @@
 [dir="rtl"] .index-list a:hover { padding-left: 4px; padding-right: 18px; }
 
 /* ---------- Quests (Story, Services) ---------- */
-.quests { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.quests li { display: grid; gap: 10px; padding: 24px; border: 1px solid var(--rule); background: var(--panel); border-radius: var(--radius); }
-[data-ui="noir"] .quests li { border-radius: 18px; }
-[data-ui="riot"] .quests li { box-shadow: var(--shadow); }
-.quests .i { width: 30px; height: 30px; color: var(--accent); }
-.quests h3 { font-size: 1.2rem; } .quests p { color: var(--fg-2); }
+ 
 
 /* ---------- Numbered steps (Services, the Android page) ---------- */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .steps > div { padding: 22px; border-top: 3px solid var(--accent); background: var(--panel); display: grid; gap: 6px; }
 .steps h3 { font-size: 1.3rem; } .steps p { color: var(--fg-2); }
-.steps .st-i .i { width: 26px; height: 26px; }
 @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
-.st-i .i { width: 26px; height: 26px; color: var(--accent-2); }
 
 /* ---------- Three-column kit (skill pages, Credits) ---------- */
-.kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.kit > div { padding: 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
-[data-ui="noir"] .kit > div { border-radius: 18px; }
-.kit ul { margin-top: 12px; display: grid; gap: 6px; }
-.kit li::before { content: "▸ "; color: var(--accent); }
-@media (max-width: 800px) { .kit { grid-template-columns: 1fr; } }
 
 /* ---------- Facts list and a row of buttons ---------- */
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin-top: 20px; }
@@ -46,9 +33,6 @@
 .tile-media img, .tile-media video, .tile-media svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tile-media video { opacity: 0; transition: opacity .4s; }
 .tile-media.playing video { opacity: 1; }
-.badge-live { color: var(--accent-2) !important; }
-.art-night { --a-bg: #0c0b0a; --a-ink: #ece6da; --a-mute: #a59e92; --a-grid: rgba(236,230,218,.08); }
-.art-day { --a-bg: #e5dfd2; --a-ink: #15130f; --a-mute: #5c564d; --a-grid: rgba(21,19,15,.12); --a-red: #b8231f; }
 
 /* ---------- The ninety-day grid ---------- */
 .days circle { fill: none; stroke: var(--a-mute); stroke-opacity: .5; }
@@ -56,10 +40,6 @@
 .days circle.today { fill: var(--a-red); stroke: none; }
 
 /* ---------- Film tiles, in their real shape on every device (Work and wherever a film is shown) ---------- */
-.reel-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(22px, 2.4vw, 34px) clamp(10px, 1.4vw, 18px); align-items: start; }
-.reel-grid > .clip { grid-column: span 4; }
-.reel-grid > .clip.h { grid-column: span 6; }
-.reel-grid > .clip.v { grid-column: span 3; grid-row: span 2; }
 .clip { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .clip-a { position: relative; display: block; overflow: hidden; background: #000; border-radius: var(--r-img); }
 .clip .tile-media { aspect-ratio: 16 / 9; }
@@ -75,8 +55,6 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 .want:hover { color: var(--accent); text-decoration-color: currentColor; }
 @media (pointer: coarse) { .want { display: inline-flex; align-items: center; min-height: 44px; } }
 [data-ui="riot"] .clip-a { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
-@media (max-width: 1000px) { .reel-grid > .clip, .reel-grid > .clip.v { grid-column: span 6; } .reel-grid > .clip.h { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .reel-grid > .clip, .reel-grid > .clip.h { grid-column: 1 / -1; } .reel-grid > .clip.v { grid-column: span 6; grid-row: auto; } }
 
 /* ---------- A picture that opens larger (its script is js/work/20-pictures.js); without JavaScript the file itself opens ---------- */
 .zoom { position: relative; display: block; overflow: hidden; border-radius: var(--r-img); background: #0f1628; cursor: zoom-in; }
@@ -84,12 +62,6 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 @media (hover: hover) { .zoom:hover img { transform: scale(1.02); } }
 
 /* ---------- Picture gallery ---------- */
-.bgal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.bgal figure { grid-column: span 2; position: relative; overflow: hidden; border-radius: var(--r-img); }
-.bgal figure.big { grid-column: span 4; grid-row: span 2; }
-.bgal img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 9; }
-.bgal figcaption { position: absolute; inset-inline-start: 10px; bottom: 10px; font-size: var(--fs-1); background: rgba(0,0,0,.6); color: #fff; padding: 3px 8px; border-radius: 6px; }
-@media (max-width: 760px) { .bgal { grid-template-columns: 1fr 1fr; } .bgal figure, .bgal figure.big { grid-column: span 1; grid-row: auto; } .bgal figure.big { grid-column: 1 / -1; } }
 
 /* ---------- What every box does. A new kind of box: add its class to these lists. ---------- */
 
@@ -98,7 +70,7 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
 @property --oc { syntax: "<color>"; inherits: false; initial-value: transparent; }
 
 /* gothic corner brackets on boxes; they reach further on hover */
-[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c) {
+[data-ui="riot"] :is(.svc, .og, .acct-card, .prv-s) {
   --oc: rgba(201, 206, 216, .5);
   background-image: linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)),
     linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc)), linear-gradient(var(--oc), var(--oc));
@@ -107,22 +79,22 @@ a:hover > .play-ico, a:focus-visible > .play-ico { background: var(--accent); co
   background-position: 6px 6px, 6px 6px, calc(100% - 6px) 6px, calc(100% - 6px) 6px, 6px calc(100% - 6px), 6px calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px);
   transition: --cl .4s var(--ease), --oc .3s, box-shadow .25s, transform .25s var(--ease), border-color .25s;
 }
-[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c):hover { --cl: 30px; --oc: var(--accent); }
-[data-ui="riot"] :is(.stats li, .id-card li, .quests li, .kit > div, .svc, .og, .ig-card, .acct-card, .tmg li, .prv-s, .feat-c):focus-within { --oc: var(--accent-2); }
+[data-ui="riot"] :is(.svc, .og, .acct-card, .prv-s):hover { --cl: 30px; --oc: var(--accent); }
+[data-ui="riot"] :is(.svc, .og, .acct-card, .prv-s):focus-within { --oc: var(--accent-2); }
 
 /* boxes lift a little under the pointer */
-:is(.svc, .prv-s, .tmg li, .stats li, .id-card li, .quests li, .kit > div) { transition: transform .3s var(--ease), box-shadow .3s, border-color .25s; }
-@media (hover: hover) { :is(.prv-s, .tmg li, .stats li, .id-card li, .quests li, .kit > div):hover { transform: translateY(-2px); } }
+:is(.svc, .prv-s) { transition: transform .3s var(--ease), box-shadow .3s, border-color .25s; }
+@media (hover: hover) { :is(.prv-s):hover { transform: translateY(-2px); } }
 
 /* hand-made touches: Village's paper cards sit a hair off-straight, like pinned notes */
 @media (hover: hover) {
-  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):nth-child(3n+1) { rotate: -.35deg; }
-  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):nth-child(3n+2) { rotate: .3deg; }
-  [data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li):hover { rotate: 0deg; }
+  [data-ui="village"] :is(.svc, .prv-s):nth-child(3n+1) { rotate: -.35deg; }
+  [data-ui="village"] :is(.svc, .prv-s):nth-child(3n+2) { rotate: .3deg; }
+  [data-ui="village"] :is(.svc, .prv-s):hover { rotate: 0deg; }
 }
-[data-ui="village"] :is(.svc, .prv-s, .tmg li, .quests li) { transition: transform .3s var(--ease), rotate .4s var(--ease), box-shadow .3s; }
+[data-ui="village"] :is(.svc, .prv-s) { transition: transform .3s var(--ease), rotate .4s var(--ease), box-shadow .3s; }
 
 /* Noir: a brass hairline runs along the top of a box on hover */
-[data-ui="noir"] :is(.svc, .prv-s, .tmg li, .feat-c) { background-image: linear-gradient(90deg, transparent, var(--accent), transparent); background-repeat: no-repeat; background-size: 0% 1px; background-position: 50% 0; transition: background-size .5s var(--ease), transform .3s var(--ease), border-color .25s; }
-[data-ui="noir"] :is(.svc, .prv-s, .tmg li, .feat-c):hover { background-size: 80% 1px; }
-:root[data-cvd="contrast"] :is(.svc, .prv-s, .tmg li, .feat-c, .stats li, .id-card li, .quests li, .kit > div, .og, .ig-card, .acct-card) { background-image: none !important; rotate: none !important; }
+[data-ui="noir"] :is(.svc, .prv-s) { background-image: linear-gradient(90deg, transparent, var(--accent), transparent); background-repeat: no-repeat; background-size: 0% 1px; background-position: 50% 0; transition: background-size .5s var(--ease), transform .3s var(--ease), border-color .25s; }
+[data-ui="noir"] :is(.svc, .prv-s):hover { background-size: 80% 1px; }
+:root[data-cvd="contrast"] :is(.svc, .prv-s, .og, .acct-card) { background-image: none !important; rotate: none !important; }

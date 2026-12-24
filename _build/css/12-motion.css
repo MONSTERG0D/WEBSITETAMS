@@ -11,7 +11,7 @@
 .js .split-words.in .w > span { transform: none; }
 .js .rv { opacity: 0; transform: translateY(22px); transition: opacity calc(.8s * var(--spd)) var(--ease), transform calc(.9s * var(--spd)) var(--ease); }
 .js .rv.in { opacity: 1; transform: none; }
-.rv-d1 { transition-delay: .08s !important; } .rv-d2 { transition-delay: .16s !important; } .rv-d3 { transition-delay: .24s !important; }
+  
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

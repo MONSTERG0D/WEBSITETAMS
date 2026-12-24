@@ -57,7 +57,6 @@
 .ao-apps { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--fg-2); }
 .ao-apps .link { display: inline-flex; align-items: center; min-height: 44px; }
 .ao-desk { display: none; justify-items: start; gap: 8px; }
-.ao-qr .qr { display: block; width: min(220px, 100%); height: auto; padding: 0; background: #fff; border: 6px solid #fff; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
 /* phones and tablets get the button (it opens the UPI app); computers get the QR code to scan with a phone */
 @media (hover: hover) and (pointer: fine) { .ao-desk { display: grid; } .ao-phone { display: none; } }
 .ao-upi-dl dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

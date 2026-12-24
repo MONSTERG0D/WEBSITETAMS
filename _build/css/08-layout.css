@@ -1,10 +1,9 @@
 /* Page layout: width, bands, background texture, page heads, section heads, cards, the arch, the closing band. */
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gut); }
 .section { padding-block: clamp(56px, 8vw, 120px); }
-.section--tight { padding-block: clamp(32px, 5vw, 64px); }
 .section--flush { padding-top: 0; }
 .cv { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-.mt-s { margin-top: 14px; } .mt-m { margin-top: clamp(20px, 3vw, 34px); } .mt-l { margin-top: clamp(48px, 7vw, 96px); }
+.mt-s { margin-top: 14px; }  
 
 /* ---------- Background texture of each interface (fixed, cheap, decorative) ---------- */
 .fx-tex { pointer-events: none; position: fixed; inset: 0; z-index: 90; opacity: var(--tex-op); mix-blend-mode: overlay; }
@@ -68,5 +67,3 @@
 @keyframes under { to { width: 40%; } }
 
 /* ---------- A smaller heading with a rule under it ---------- */
-.cat-head { display: flex; align-items: baseline; gap: 16px; margin: clamp(36px, 5vw, 64px) 0 clamp(16px, 2vw, 24px); border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-.cat-head h2, .cat-head h3 { font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); font-weight: 400; font-size: var(--fs-5); line-height: 1.05; }

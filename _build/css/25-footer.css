@@ -5,8 +5,8 @@
 .foot-me p { color: var(--fg-2); margin-top: 8px; max-width: 26em; }
 .foot-grid h2 { font-size: var(--fs-2); font-weight: 600; color: var(--fg); margin-bottom: 6px; }
 .foot-list { display: grid; }
-.foot-list a, .foot-btn { display: inline-flex; align-items: center; min-height: 36px; color: var(--fg-2); transition: color .2s; font-size: var(--fs-2); text-align: start; overflow-wrap: anywhere; }
-.foot-list a:hover, .foot-btn:hover { color: var(--accent); }
+.foot-list a { display: inline-flex; align-items: center; min-height: 36px; color: var(--fg-2); transition: color .2s; font-size: var(--fs-2); text-align: start; overflow-wrap: anywhere; }
+.foot-list a:hover { color: var(--accent); }
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: clamp(28px, 4vw, 48px); padding-top: 18px; border-top: 1px solid var(--rule); color: var(--fg-2); font-size: var(--fs-1); }
 @media (max-width: 860px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-me { grid-column: 1 / -1; } }
-@media (pointer: coarse) { .foot-list a, .foot-btn { min-height: 44px; } .foot-base { align-items: center; } .foot-base .link { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (pointer: coarse) { .foot-list a { min-height: 44px; } .foot-base { align-items: center; } .foot-base .link { display: inline-flex; align-items: center; min-height: 44px; } }

@@ -16,5 +16,4 @@
 .pause-more .i { color: var(--accent); }
 .pause-go { margin-top: 18px; }
 .pause-go .btn { width: 100%; }
-.pause-foot { margin-top: 14px; font-size: var(--fs-1); color: var(--fg-2); }
-@media (hover: none) { .pause-foot { display: none; } }
+

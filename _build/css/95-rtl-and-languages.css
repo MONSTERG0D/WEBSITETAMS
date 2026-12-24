@@ -26,14 +26,14 @@ html[data-lang]:not([data-lang="en"]):not(.i18n-done) body { opacity: 0; animati
 :root[lang="zh"] .label, :root[lang="ko"] .label { letter-spacing: .04em; }
 
 /* ---------- Right-to-left: the name stays left-to-right ---------- */
-[dir="rtl"] .hero-title, [dir="rtl"] .wordmark, [dir="rtl"] .giant { direction: ltr; text-align: right; }
+[dir="rtl"] .hero-title, [dir="rtl"] .wordmark { direction: ltr; text-align: right; }
 
 /* ---------- Arabic letters must join: no letter-spacing on text that can be Arabic ---------- */
 /* Arabic letters must join — no letter-spacing on any UI text that can hold Arabic */
-:root[lang="ar"] :is(.pill, .btn, .chip > span, .hero-tags li, .facts dt, .notches-lbl, .rank span, .hero-rank span, .pause-foot, .pause-list a, .lh-rank span, .q-badge, .bgal figcaption, .subnav-l a, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
+:root[lang="ar"] :is(.pill, .btn, .chip > span, .facts dt, .pause-list a, .lh-rank span, .at-hint, .foot-base, .tile-kind, .mini) { letter-spacing: 0; }
 
 /* Arabic: monospace fonts rarely join Arabic letters, so prices and labels in the new parts use the body font */
-:root[lang="ar"] .svc-p, :root[lang="ar"] .svc-tp, :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }
+ :root[lang="ar"] .os-bp, :root[lang="ar"] .ao-dl dt, :root[lang="ar"] .ao-head .o-s, :root[lang="ar"] .ad-h-t, :root[lang="ar"] .chip small { font-family: var(--f-body); letter-spacing: 0; }
 
 /* Scripts without real italics stay upright: no browser-made slant (Latin words beside them keep the true italic). */
 :root:is([lang="ja"], [lang="zh"], [lang="ko"], [lang="ar"]) { font-synthesis-style: none; }

@@ -27,7 +27,6 @@ var names = {
   trap: trap,                                  // trap(box, event) keeps Tab inside an open layer
   // smaller things
   loadVid: loadVid,                            // gives a <video data-src> its source
-  devilTrigger: devilTrigger,                  // the crimson flash at S rank (Riot only)
   signedInHint: signedInHint, paintAccount: paintAccount   // looks signed in (a cookie, only a hint); paintAccount(true | false) sets the header, menu and footer links
 };
 Object.keys(names).forEach(function (k) { TAS[k] = names[k]; });
