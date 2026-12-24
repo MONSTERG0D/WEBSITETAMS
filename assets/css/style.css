@@ -1269,7 +1269,7 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 
 /* ---------- The pack: a daylight photo, graded for each interface, melting into the page above and below ---------- */
 .in-wolves { position: relative; }
-.in-snow { --snow: #35507f; background: var(--snow); isolation: isolate; height: clamp(230px, 40vw, 620px); overflow: hidden;
+.in-snow { --snow: #2d446d; background: var(--snow); isolation: isolate; height: clamp(230px, 40vw, 620px); overflow: hidden;
   -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 74%, transparent); }
 .in-snow img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; mix-blend-mode: multiply; filter: saturate(.55) contrast(1.15); }
 [data-ui="riot"] .in-snow { --snow: #7a2316; }
@@ -1288,7 +1288,6 @@ input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
 .in-draw { width: min(100%, 300px); aspect-ratio: 3 / 4; margin: 9px 0 34px 9px; }
 
 /* ---------- And also: names only ---------- */
-.in-also { border-top: 1px solid var(--rule); }
 .in-also h2 { color: var(--fg-2); }
 .in-also dl { display: grid; gap: 14px; margin-top: 18px; }
 .in-also dl > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 2px 20px; align-items: baseline; }

@@ -84,7 +84,7 @@ def build():
         <div class="ab-words"><h3>Second model</h3><p>New tail, looser scarf.</p></div></li>
       <li class="ab-go"><div class="ab-stand"><div class="ab-run" role="img" aria-label="Safed running"></div></div>
         <div class="ab-words"><h3>Then he ran</h3><p>A skeleton and 17 moves, all in Blender.</p>
-          <a class="more" href="{M}safed-moves.mp4" {moves}>{ico("play")} Watch all 17 moves</a></div></li>
+          <a class="more" href="{M}safed-moves.mp4" {moves}>{ico("play")} Watch all 17 moves (test film)</a></div></li>
     </ol>
     <figure class="ab-ue">
       {picture(A + "safed-unreal", "Safed stands next to a brown chequered pillar with a pointed nose, in an empty grey test level", 1500, 1000, "(max-width: 760px) 100vw, 62vw")}

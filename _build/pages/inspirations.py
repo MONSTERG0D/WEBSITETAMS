@@ -70,7 +70,7 @@ def build():
   </div>
 </section>
 
-<section class="wrap section in-also">
+<section class="wrap section section--flush in-also">
   <h2 class="h-m">And also</h2>
   <dl>{also}</dl>
   <p class="in-small">Titles belong to their creators. The wolves are a photo from Unsplash.</p>
