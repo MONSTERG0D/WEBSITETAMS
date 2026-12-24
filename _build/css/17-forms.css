@@ -1,25 +1,52 @@
-/* Form pieces used on several pages: fields, tabs, summary box, status line. The order form itself is in 70-order.css. */
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.fld { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+/* Form pieces used on several pages: fields, groups, errors, the field for bots, tabs, summary box, status line, the thank-you.
+   The order form is in 70-order.css. */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fld { display: grid; gap: 7px; align-content: start; font-size: var(--fs-2); font-weight: 600; }
 .fld.wide { grid-column: 1 / -1; }
-.fld input, .fld textarea { width: 100%; padding: 13px 14px; background: var(--panel); border: 1.5px solid var(--rule); border-radius: calc(var(--radius) / 2); font-weight: 400; font-size: 1rem; }
-[data-ui="noir"] .fld input, [data-ui="noir"] .fld textarea { border-radius: 12px; }
-.fld input:focus, .fld textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
-.fld input[aria-invalid="true"] { border-color: #ff4b4b; }
+.fld input, .fld textarea, .fld select { width: 100%; min-height: 50px; padding: 12px 14px; background: var(--panel); color: var(--fg); border: 1.5px solid color-mix(in srgb, var(--fg) 26%, transparent); border-radius: min(var(--r-card), 12px); font: inherit; font-size: var(--fs-3); font-weight: 400; line-height: 1.45; transition: border-color .2s, box-shadow .2s; }
+.fld textarea { resize: vertical; }
+.fld ::placeholder { color: var(--fg-2); opacity: .8; }
+.fld :is(input, textarea, select):hover { border-color: color-mix(in srgb, var(--fg) 48%, transparent); }
+.fld :is(input, textarea, select):focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.fld :is(input, textarea)[aria-invalid="true"] { border-color: var(--bad); }
+.fld-e { color: var(--bad); font-size: var(--fs-2); font-weight: 600; }
 @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
-.fld select { width: 100%; padding: 12px 14px; background: var(--panel); color: var(--fg); border: 1.5px solid var(--rule); border-radius: calc(var(--radius) / 2); font: inherit; font-weight: 400; }
-[data-ui="noir"] .fld select { border-radius: 12px; }
-.fld select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
-.fld textarea[aria-invalid="true"] { border-color: #ff4b4b; }
 
-/* ---------- Tabs: Contact (Order, Feedback) and Admin ---------- */
+/* a group of choices with a name */
+.fset { min-width: 0; border: 0; padding: 0; }
+.fset legend { padding: 0; margin-bottom: 10px; font-size: var(--fs-2); font-weight: 600; }
+.fset .fld-e { margin-top: 10px; }
+
+/* the field only bots fill in: off the screen, not hidden, so that they find it */
+.trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+[dir="rtl"] .trap { left: auto; right: -9999px; }
+/* the "are you human" check takes no room until it asks for a click */
+.m-check:not(.ask) { position: absolute; height: 0; overflow: hidden; }
+.m-check.ask { min-height: 65px; }
+@media (scripting: none) { .needs-js { display: none !important; } }
+.m-off { max-width: 38em; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--panel); }
+
+/* ---------- Tabs (Admin) ---------- */
 .tabs { display: inline-flex; gap: 6px; padding: 6px; border: 1px solid var(--rule); border-radius: calc(var(--radius) + 6px); margin-bottom: clamp(24px, 4vw, 40px); background: var(--panel); }
-.tabs button { display: inline-flex; align-items: center; gap: .5em; padding: 10px 18px; font-weight: 600; border-radius: var(--radius); }
-.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
-.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tabs button { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 8px 18px; font-size: var(--fs-2); font-weight: 600; border-radius: var(--radius); }
+.tabs button[aria-selected="true"], .tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 /* ---------- Summary box and status line ---------- */
-.summary { padding: 18px; border: 1.5px dashed var(--accent); border-radius: var(--radius); background: var(--panel); }
-.summary pre { margin-top: 10px; white-space: pre-wrap; font-family: var(--f-mono); font-size: .86rem; line-height: 1.6; }
-.form-status { min-height: 1.4em; font-weight: 600; }
-.form-status.ok { color: var(--accent-2); } .form-status.err { color: #ff6b6b; }
+.summary { padding: clamp(16px, 2vw, 22px); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: var(--r-card); background: var(--panel); }
+.form-status { font-size: var(--fs-2); font-weight: 600; }
+.form-status:empty { display: none; }
+.form-status.ok { color: var(--ok); } .form-status.err { color: var(--bad); }
+
+/* ---------- Sent: Safed runs off with the message (13 pictures side by side, he looks to the left) ---------- */
+.done { display: grid; justify-items: start; gap: 12px; padding: clamp(22px, 3vw, 38px); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: var(--r-card); background: var(--panel); overflow: hidden; }
+.done[hidden], .done [hidden] { display: none !important; }
+.done h2:focus { outline: none; }
+.done p { max-width: 34em; }
+.done .m-links { margin-top: 8px; }
+.done-fox { width: min(62%, 250px); aspect-ratio: 440 / 317; background: url("../img/flood/safed-run.webp") 0 0 / 1300% 100%; transform: scaleX(-1); animation: foxRun .45s steps(13, jump-none) infinite, foxIn 1.1s var(--ease) both; }
+@keyframes foxRun { to { background-position: 100% 0; } }
+@keyframes foxIn { from { translate: -130% 0; } to { translate: 0 0; } }
+[dir="rtl"] .done-fox { transform: none; animation-name: foxRun, foxInR; }
+@keyframes foxInR { from { translate: 130% 0; } to { translate: 0 0; } }
+:root[data-motion="reduce"] .done-fox { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .done-fox { animation: none !important; } }

@@ -206,7 +206,7 @@ def build_floodgame():
     {ride("glide", "Glide", "Four wings that carry you.", "Safed in the air with four wide wings, a dark figure on his back")}
     {ride("sling", "Sling", "Hold to load, let go to shoot.", "Safed crouching, a dotted arc showing where he will fly")}
   </div>
-  <div class="moves"><a class="btn" href="{p}{M}safed-moves.mp4" {play_attrs("safed-moves", p)} data-plain>{ico("play")} Watch all his moves</a><p class="mini muted">These are animation tests. The dark shape stands in for the player.</p></div>
+  <div class="moves"><a class="btn" href="{p}{M}safed-moves.mp4" {play_attrs("safed-moves", p)}>{ico("play")} Watch all his moves</a><p class="mini muted">These are animation tests. The dark shape stands in for the player.</p></div>
 </section>
 <section class="wrap section section--flush" id="tests" aria-labelledby="tests-h">
   <div class="place-t"><h2 class="h-l" id="tests-h">Early tests in the engine</h2><p class="lead">Grey boxes and no art yet. This is where I find out if it’s fun to move. You can already ride, swim, dive and climb, and there is a first level, a flooded metro station.</p></div>

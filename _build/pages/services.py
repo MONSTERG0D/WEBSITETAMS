@@ -1,9 +1,38 @@
-"""Services: the price list, the order panel, and the price list written out as code (services.html, catalog.js twice).
-Prices are not here: they live in _build/catalog.py."""
+"""Services: five packages with a film or picture each, everything else with its price, the order panel (services.html),
+and the price list written out as code (catalog.js twice). Prices are not here: they live in _build/catalog.py."""
 import os, json
-from core import (CAT, CATD, ROOT, esc, ico, page, page_head, closing)
+from core import (CATD, M, SD, ROOT, CLIP, esc, ico, play_attrs, picture, page, page_head, closing)
 
-# ================================================================= SERVICES (v3.8: prices from _build/catalog.py)
+ITEMS = CATD["items"]
+UNITS = CATD["unitWords"]
+
+# ================================================================= WHAT IS SOLD
+# id        the anchor on services.html, and what order.html?want=<id> opens
+# order     the service that "Order this" opens. Its starting price is the "From ₹…" of the package
+# items     the single services inside, in the order they are listed
+# short     two or three words for the order form
+PACKAGES = [
+    {"id": "reels", "name": "Reels and ads", "order": "reels", "items": ["reels", "ads", "kinetic", "colour", "tracking"],
+     "say": "Vertical videos for Instagram, YouTube Shorts and ads. You send the clips and choose how much motion goes on top: none, a little or a lot."},
+    {"id": "youtube", "name": "YouTube edits", "order": "youtube", "items": ["youtube", "explainer", "titles", "thumb"],
+     "say": "Full edits, priced by the minute. Explainers, opening titles and thumbnails too. You send the recording, I cut it and build the graphics."},
+    {"id": "three-d", "name": "3D models and renders", "order": "model", "items": ["model", "render", "anim3d"],
+     "say": "Products, props and characters, modelled in Blender. You get still pictures, a short animation or the model itself."},
+    {"id": "websites", "name": "Websites", "order": "landing", "items": ["landing", "portfolio", "signin", "sitefix"],
+     "say": "One landing page, a whole portfolio, or a site with sign-in and a database. I also repair and speed up sites that already exist."},
+    {"id": "games", "name": "Games and game UI", "order": "gameui", "items": ["gameui", "proto"],
+     "say": "Menus and screens for your game, or a first version of your idea that people can play. My own western runs right in the browser."},
+]
+# Everything that is in no package, for the folded list
+REST = [
+    ("Design", ["logo", "logoanim", "poster", "social"]),
+    ("Simulation and robotics", ["sim", "simrender", "robotics", "arduino", "python"]),
+    ("Bigger builds", ["scale", "fullgame"]),
+]
+_listed = [i for p in PACKAGES for i in p["items"]] + [i for _, ids in REST for i in ids]
+assert sorted(_listed) == sorted(CATD["order"]), "a service in catalog.py is listed twice or nowhere: " + ", ".join(set(_listed) ^ set(CATD["order"]))
+
+# ================================================================= PRICES AS TEXT
 def inr(n):
     """1500000 -> 15,00,000 (Indian grouping), for the page as written. The page script re-formats
     every price in the visitor's language."""
@@ -15,12 +44,24 @@ def inr(n):
     if head_: parts.insert(0, head_)
     return ",".join(parts) + "," + tail
 
+def money(lo, hi=None):
+    """₹200 or ₹200–500, with the numbers for the page script beside it."""
+    hi = lo if hi is None else hi
+    return f'<span data-inr="{lo}-{hi}" data-no-i18n>₹{inr(lo)}{"" if hi == lo else "–" + inr(hi)}</span>'
+
 def price_text(it):
     k = it["kind"]
     if k == "quote": return "Price after talking"
     if k == "from": return f"From ₹{inr(it['min'])}"
     if k == "fixed": return f"₹{inr(it['min'])}"
     return f"₹{inr(it['min'])}–{inr(it['max'])}"
+
+def price(iid):
+    return f'<span data-price="{iid}" data-no-i18n>{price_text(ITEMS[iid])}</span>'
+
+def starts_at(iid):
+    """The "From ₹200" of a package: the lowest price of the service it opens."""
+    return f'<span data-from="{iid}" data-no-i18n>From ₹{inr(ITEMS[iid]["min"])}</span>'
 
 def write_catalog():
     """The price list as code: one copy for the page script, one for the server (functions/_lib)."""
@@ -33,91 +74,157 @@ def write_catalog():
         with open(os.path.join(ROOT, rel), "w", encoding="utf-8") as f: f.write(text)
         print("wrote", rel)
 
-def svc_row(iid, it):
-    subs = []
-    if it["unit"]: subs.append(CATD["unitWords"][str(it["unit"])])
-    if it["note"]: subs.append(it["note"])
-    sub = "".join(f'<span class="svc-u">{esc(x)}</span>' for x in subs)
-    tiers = ""
-    if it["tiers"]:
-        tiers = '<span class="svc-tiers">' + "".join(
-            f'<span class="svc-t"><span>{esc(t["name"])}</span><span class="svc-tp" data-tier-price="{t["min"]}-{t["max"]}" data-no-i18n>₹{inr(t["min"])}–{inr(t["max"])}</span></span>' for t in it["tiers"]) + "</span>"
-    return (f'<li><button type="button" class="svc-r" data-order="{iid}" aria-haspopup="dialog" aria-controls="osheet">'
-            f'<span class="svc-top"><span class="svc-n">{esc(it["name"])}</span><span class="svc-dots" aria-hidden="true"></span>'
-            f'<span class="svc-pg"><span class="svc-p" data-price="{iid}" data-no-i18n>{price_text(it)}</span><span class="svc-go" aria-hidden="true">{ico("arrow-right")}</span></span></span>'
-            f'{sub}{tiers}</button></li>')
+# ================================================================= ONE LINE OF THE PRICE LIST
+def order_attrs(iid):
+    """With JavaScript the link opens the order panel. Without it, it leads to the order form."""
+    return f'href="order.html?want={iid}" data-order="{iid}"'
 
+def line(iid, styles=False):
+    it = ITEMS[iid]
+    unit = f'<small class="pl-u">{esc(UNITS[str(it["unit"])])}</small>' if it["unit"] else ""
+    note = f'<small class="pl-o">{esc(it["note"])}</small>' if it["note"] else ""
+    out = (f'<li><a class="pl-a" {order_attrs(iid)}><span class="pl-n">{esc(it["name"])}</span><i class="pl-d" aria-hidden="true"></i>'
+           f'<span class="pl-p">{price(iid)}</span>{unit}{note}</a>')
+    if styles and it["tiers"]:
+        out += '<ul class="pl-s">' + "".join(f'<li><span>{esc(t["name"])}</span> {money(t["min"], t["max"])}</li>' for t in it["tiers"]) + "</ul>"
+    return out + "</li>"
+
+# ================================================================= THE FILM OR PICTURE OF EACH PACKAGE
+def loop(src, poster, w, h, cls=""):
+    """A silent loop that runs while it is on screen (_build/js/shop/40-loops.js). Before that, and with reduced motion, its poster shows."""
+    c = f" {cls}" if cls else ""
+    return (f'<span class="pkg-f{c}" data-loop><img src="{poster}" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">'
+            f'<video muted loop playsinline preload="none" data-src="{src}" width="{w}" height="{h}" aria-hidden="true" tabindex="-1"></video></span>')
+
+def film(slug, words, cls=""):
+    """One of his films: the loop on the page, and the whole film in the player."""
+    c, v = CLIP[slug], CLIP[slug][4] == "v"
+    w, h = (1080, 1920) if v else (1920, 1080)
+    return (f'<a class="pkg-play" href="{M}{slug}.mp4" {play_attrs(slug)} aria-label="{esc(words)}: {esc(c[1])}">{loop(f"{M}{slug}-loop.mp4", f"{M}{slug}.webp", w, h, cls)}'
+            f'<span class="pkg-go">{ico("play")}<span>{esc(words)}</span></span></a>')
+
+def media(pid):
+    if pid == "reels":
+        return f'<div class="arch">{film("money-follows", "Watch with sound")}</div>', "“Money Follows”, a vertical ad.", ""
+    if pid == "youtube":
+        return film("coca-cola-doc", "Watch the film", "pkg-f--bars"), "“How They Sell”, a practice piece of mine. Not a job for the brand.", ""
+    if pid == "three-d":
+        return loop(f"{M}turn-engine.mp4", f"{M}turn-engine.webp", 960, 720), "A steam engine from my game, modelled in Blender.", ("work/3d.html", "See more models")
+    if pid == "websites":
+        return picture("assets/img/order/this-site", "The first screen of this website, cut into its three looks: Noir, Riot and Village", 1600, 1000, "(max-width: 860px) 100vw, 55vw"), "This site: my own work, in three looks and nine languages.", ""
+    return picture(SD + "train", "Sundown Trail: a steam train waits at a desert station in front of a red rock", 1600, 900, "(max-width: 860px) 100vw, 55vw"), "Sundown Trail, my own western.", ("sundown-trail/", "Play it in your browser")
+
+def package(p):
+    pic, words, link = media(p["id"])
+    iid = p["order"]; it = ITEMS[iid]
+    unit = f'<small>{esc(UNITS[str(it["unit"])])}</small>' if it["unit"] else ""
+    lead = f' <a class="more" href="{link[0]}">{esc(link[1])} {ico("arrow-right")}</a>' if link else ""
+    rows = "".join(line(i, styles=(k == 0)) for k, i in enumerate(p["items"]))
+    return f'''<section class="wrap pkg pkg--{p["id"]}" id="{p["id"]}" aria-labelledby="h-{p["id"]}">
+  <div class="pkg-t">
+    <h2 class="h-l" id="h-{p["id"]}">{esc(p["name"])}</h2>
+    <p class="pkg-s">{esc(p["say"])}</p>
+    <p class="pkg-b"><span class="pkg-p">{starts_at(iid)}{unit}</span><a class="btn btn--solid" {order_attrs(iid)}>Order this</a></p>
+    <ul class="pl">{rows}</ul>
+  </div>
+  <figure class="pkg-m">{pic}<figcaption><span>{esc(words)}</span>{lead}</figcaption></figure>
+</section>
+'''
+
+# ================================================================= HOW IT WORKS, THE DEADLINE, PAYING
+STEPS = [
+    ("You tell me", "What it is for, who will see it, and when you need it."),
+    ("I show you the idea", "References and a direction, before I make anything."),
+    ("I make it", "You see it as it grows. Two rounds of changes are included."),
+    ("You get the files", "The finished files and the project files."),
+]
+
+def deadline_words(t):
+    """What a deadline does to the price, in words, from the percentages in catalog.py."""
+    lo, hi = t["lo"], t["hi"]
+    if t["id"] == "flex": return "We agree on it together."
+    if lo < hi: return f"The listed price, or up to {hi - 100}% more. I tell you first."
+    if lo == 100: return "The listed price."
+    return "Double the price." if lo == 200 else f"{100 - lo}% off." if lo < 100 else f"{lo - 100}% more."
+
+def deadline_table(iid="youtube"):
+    """Each deadline with what one minute of YouTube would cost: the same sum the server does."""
+    base = ITEMS[iid]["min"]; rows = ""
+    for t in CATD["timing"]:
+        lo, hi = round(base * t["lo"] / 100), round(base * t["hi"] / 100)
+        about = "≈ " if t["id"] == "flex" else ""
+        rows += f'<tr><th scope="row">{esc(t["name"])}</th><td>{esc(deadline_words(t))}</td><td class="dl-p">{about}{money(lo, hi)}</td></tr>'
+    return f'''<table class="dl"><thead><tr><th scope="col">When</th><th scope="col">The price</th><th scope="col">One minute of YouTube</th></tr></thead><tbody>{rows}</tbody></table>'''
+
+PAYING = [
+    "Prices are in Indian rupees, and you pay by UPI.",
+    "I read your request and send you the final price. You pay only after that.",
+    "Is it a fixed price, with ASAP or 2–4 weeks? Then you can order and pay at once.",
+    "Bigger jobs can be paid in up to three parts: an advance, a milestone and the rest.",
+]
+
+# ================================================================= THE ORDER PANEL
 TIMING_CHIP = {"asap": "×2", "week": None, "month": "−5%", "flex": None}
+
+def timing_chips(name):
+    """ASAP ×2 · 1 week · 2–4 weeks −5% · Flexible: the same four answers on the panel and on the order form."""
+    out = ""
+    for t in CATD["timing"]:
+        mark = TIMING_CHIP[t["id"]]
+        out += f'<label class="chip"><input type="radio" name="{name}" value="{t["id"]}"><span>{esc(t["name"])}{" <small>" + mark + "</small>" if mark else ""}</span></label>'
+    return out
 
 def order_sheet():
     """The order panel on the Services page. One panel, filled by _build/js/shop/20-order-panel.js for the service picked."""
-    chips = ""
-    for t in CATD["timing"]:
-        mark = TIMING_CHIP[t["id"]]
-        small = " <small>" + mark + "</small>" if mark else ""
-        chips += f'<label class="chip"><input type="radio" name="timing" value="{t["id"]}"><span>{esc(t["name"])}{small}</span></label>'
     return f'''<div class="panel-wrap osheet" id="osheet" role="dialog" aria-modal="true" aria-labelledby="os-h" aria-hidden="true" data-osheet>
   <div class="panel-card">
     <div class="panel-top"><h2 id="os-h" data-os-name data-no-i18n>Order</h2><button type="button" class="pill icon-pill" data-os-close aria-label="Close">{ico("x")}</button></div>
-    <p class="os-base"><span class="label" data-os-group data-no-i18n></span><span class="os-bp" data-os-base data-no-i18n></span></p>
+    <p class="os-base"><span class="os-bp" data-os-base data-no-i18n></span></p>
     <form class="os-form" data-os-form novalidate>
-      <fieldset class="os-f" data-os-tiers hidden><legend class="label">{ico("layers")} Style</legend><div class="chips" data-os-tier-list data-no-i18n></div></fieldset>
+      <fieldset class="fset" data-os-tiers hidden><legend>Style</legend><div class="chips" data-os-tier-list data-no-i18n></div></fieldset>
       <label class="fld" data-os-len hidden><span>Length (min:sec)</span><select name="units" data-os-units data-no-i18n></select></label>
-      <fieldset class="os-f"><legend class="label">{ico("clock")} When do you need it?</legend><div class="chips">{chips}</div></fieldset>
-      <label class="fld"><span>What do you need? *</span><textarea name="brief" rows="5" maxlength="3000" placeholder="Links to footage or examples, the style you like, where it will be posted…"></textarea></label>
+      <fieldset class="fset"><legend>When do you need it?</legend><div class="chips">{timing_chips("timing")}</div></fieldset>
+      <label class="fld"><span>What do you need?</span><textarea name="brief" rows="4" maxlength="3000" placeholder="Links to footage or examples, the style you like, where it will be posted…"></textarea></label>
       <label class="fld"><span>WhatsApp number (optional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" maxlength="24"></label>
-      <div class="summary os-sum" aria-live="polite"><p class="label">{ico("check")} <span data-os-total-k data-no-i18n>Price</span></p><p class="os-total" data-os-total data-no-i18n></p><p class="mini os-how" data-os-how data-no-i18n></p></div>
+      <div class="summary os-sum" aria-live="polite"><p class="os-k" data-os-total-k data-no-i18n>Price</p><p class="os-total" data-os-total data-no-i18n></p><p class="mini os-how" data-os-how data-no-i18n></p></div>
       <p class="form-status" role="status" aria-live="polite" data-os-status></p>
       <button type="submit" class="btn btn--solid os-go" data-os-submit><span data-os-submit-t data-no-i18n>Send request</span></button>
-      <p class="mini muted" data-os-out hidden>You need to sign in to order. What you typed here is kept.</p>
+      <div class="os-out" data-os-out hidden><button type="button" class="btn os-go" data-os-signin>Sign in and order here</button>
+        <p class="mini muted">With an account you see the price here and can pay online. What you typed is kept either way.</p></div>
     </form>
     <div class="os-done" data-os-done hidden>
       <p class="h-m" data-os-done-h data-no-i18n></p>
       <p data-os-done-p data-no-i18n></p>
-      <div class="m-links"><a class="btn btn--solid" data-os-see href="account.html">{ico("shopping-bag")} See your order</a><button type="button" class="btn" data-os-close>Close</button></div>
+      <div class="m-links"><a class="btn btn--solid" data-os-see href="account.html">See your order</a><button type="button" class="btn" data-os-close>Close</button></div>
     </div>
   </div>
 </div>
 '''
 
+# ================================================================= THE PAGE
 def build_services():
-    items = CATD["items"]
-    cards = ""
-    for gid, gname, icon in CAT.GROUPS:
-        rows = "".join(svc_row(iid, items[iid]) for iid in CATD["order"] if items[iid]["g"] == gid)
-        cards += (f'<li class="svc rv"><span class="svc-i">{ico(icon)}</span><h2>{esc(gname)}</h2><ul class="svc-l">{rows}</ul>'
-                  f'<a class="btn btn--small" href="order.html?want={gid}">{ico("shopping-bag")} Custom order</a></li>')
-    timing = [("ASAP", "×2", "Double the price."), ("1 week", "×1–1.5", "I confirm the price: the base price or up to ×1.5."),
-              ("2–4 weeks", "−5%", "5% off."), ("Flexible", "?", "We agree on it together.")]
-    thtml = "".join(f'<li class="rv"><span class="tmg-x" data-no-i18n>{x}</span><h3>{t}</h3><p>{d}</p></li>' for t, x, d in timing)
-    steps = [("message-circle", "Brief", "Goal, audience, deadline."), ("pen-tool", "Board", "References + direction."), ("zap", "Build", "Progress + 2 revisions."), ("send", "Deliver", "Final files + project files.")]
-    shtml = "".join(f'<div class="rv"><span class="st-i">{ico(i)}</span><p class="label">Step {k+1}</p><h3>{t}</h3><p>{d}</p></div>' for k, (i, t, d) in enumerate(steps))
-    body = page_head("Side quests <em>welcome.</em>",
-        "A few freelance projects alongside my studies.")
-    body += f'''<section class="wrap" style="padding-bottom:clamp(32px,5vw,72px)"><p class="mini muted svc-hint">{ico("mouse-pointer-click")} Tap a service to order it.</p><ul class="svcs">{cards}</ul></section>
-<section class="wrap section cv" style="padding-top:0">
-  <div class="s-head"><p class="label">{ico("clock")} Timing</p><h2 class="h-l split-words">The deadline sets the price.</h2></div>
-  <ul class="tmg">{thtml}</ul>
-  <ul class="svc-notes">
-    <li>{ico("check")} <span>Prices are in Indian rupees (₹).</span></li>
-    <li>{ico("check")} <span>Single-price services with ASAP or 2–4 weeks: order and pay at once.</span></li>
-    <li>{ico("check")} <span>Everything else: send a request, I reply with the final price, and you pay only after that.</span></li>
-    <li>{ico("check")} <span>Big projects can be paid in parts: an advance, then milestones.</span></li>
-  </ul>
+    rest = "".join(f'<div class="pl-g"><h3>{esc(n)}</h3><ul class="pl">{"".join(line(i) for i in ids)}</ul></div>' for n, ids in REST)
+    steps = "".join(f"<li><h3>{esc(t)}</h3><p>{esc(d)}</p></li>" for t, d in STEPS)
+    paying = "".join(f"<li>{esc(s)}</li>" for s in PAYING)
+    body = page_head("What I can make for you", "Here is what I do best, what it looks like and what it costs.",
+                     jump=[(p["id"], p["name"]) for p in PACKAGES] + [("more", "Everything else")])
+    body += '<div class="pkgs">\n' + "".join(package(p) for p in PACKAGES) + "</div>\n"
+    body += f'''<section class="wrap" id="more">
+  <details class="fold">
+    <summary><span class="fold-t">Everything else, with prices</span><span class="fold-s">Logos and posters, simulation and robotics, bigger builds</span></summary>
+    <div class="pl-gs">{rest}</div>
+  </details>
 </section>
-<section class="wrap section cv" style="padding-top:0">
-  <div class="s-head"><p class="label">{ico("layers")} How it works</p><h2 class="h-l split-words">Four steps. No surprises.</h2></div>
-  <div class="steps">{shtml}</div>
+<section class="wrap section" aria-labelledby="h-how">
+  <h2 class="h-l" id="h-how">How it works</h2>
+  <ol class="how">{steps}</ol>
 </section>
-<section class="wrap section cv" style="padding-top:0">
-  <ul class="quests">
-    <li class="rv">{ico("code-xml")}<h3>Design + code</h3><p>What you approve is what ships.</p></li>
-    <li class="rv">{ico("clock")}<h3>Obsessed with timing</h3><p>I sweat the frames.</p></li>
-    <li class="rv">{ico("check")}<h3>Honest</h3><p>Clear timelines, clear limits.</p></li>
-  </ul>
+<section class="wrap section section--flush terms">
+  <div><h2 class="h-l">The deadline sets the price.</h2>{deadline_table()}</div>
+  <div><h2 class="h-l">You pay when the price is clear.</h2><ul class="paying">{paying}</ul></div>
 </section>
-''' + closing("", "Let’s make something <em>worth watching</em>.")
-    page("services.html", "Services", "Prices and ordering: video editing, motion graphics, Blender 3D, design, web, games, simulation and robotics by THE AAMIR SHEIKH. Chapter VI.", body,
+''' + closing("", "Not sure what you <em>need</em>?")
+    page("services.html", "Services", "Video editing, YouTube edits, Blender 3D, websites and game UI by THE AAMIR SHEIKH: what you get, what it looks like and what it costs.", body,
          scripts=("catalog.js", "shop.js"), extra=order_sheet())
 
 def build():
