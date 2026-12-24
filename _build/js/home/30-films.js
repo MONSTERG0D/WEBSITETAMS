@@ -51,6 +51,7 @@ TAS.ready(function () {
       soon();
     }, { threshold: [0, .2, .6] });
     films.forEach(function (f) { io.observe(f.box); });
+    TAS.on("film", function () { films.forEach(function (f) { f.done = false; }); soon(); });
   }
 
   /* the row: arrow buttons, and the arrow keys while a film in it has the keyboard */

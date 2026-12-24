@@ -3,9 +3,8 @@
 TAS.ready(function () {
   var $ = TAS.$, $$ = TAS.$$, boxes = $$("[data-loop]");
   if (!boxes.length || !("IntersectionObserver" in window)) return;
-  var saving = navigator.connection && navigator.connection.saveData;
   function play(box) {
-    var v = $("video", box); if (saving || TAS.reduced()) return stop(box);
+    var v = $("video", box); if (TAS.calm()) return stop(box);
     TAS.loadVid(v); var p = v.play();
     if (p && p.then) p.then(function () { box.classList.add("on"); }, function () {});
   }
@@ -15,5 +14,6 @@ TAS.ready(function () {
   }, { threshold: .35 });
   boxes.forEach(function (b) { seen.observe(b); });
   // "Reduce motion" in Settings takes effect at once
-  new MutationObserver(function () { boxes.forEach(function (b) { if (b.tasSeen) play(b); }); }).observe(TAS.root, { attributes: true, attributeFilter: ["data-motion"] });
+  function again() { boxes.forEach(function (b) { if (b.tasSeen) play(b); }); }
+  new MutationObserver(again).observe(TAS.root, { attributes: true, attributeFilter: ["data-motion"] }); TAS.on("film", again);
 });

@@ -2,14 +2,17 @@
 TAS.ready(function () {
   var $ = TAS.$, $$ = TAS.$$, reduced = TAS.reduced;
 
-  /* A film of one full turn. Drag it, or use the slider below it (arrow keys work). Left alone, it goes on turning by itself. */
+  /* A film of one full turn. Drag it, or use the slider below it (arrow keys work). Left alone, it goes on turning by itself.
+     It is fetched whole (TAS.wholeFilm says why), a little before it comes into view, or when somebody takes hold of it. */
   $$("[data-turn]").forEach(function (fig) {
-    var m = $(".tile-media", fig), v = $("video", m), bar = $("input", fig), FPS = 24, N = 120, at = 0, want = null, from = null, idle = null;
-    bar.parentNode.hidden = false; fig.classList.add("can-turn");
+    var m = $(".tile-media", fig), v = $("video", m), bar = $("input", fig), file = v.dataset.src, FPS = 24, N = 120, at = 0, want = null, from = null, idle = null;
+    bar.parentNode.hidden = false; fig.classList.add("can-turn"); v.removeAttribute("data-src");
+    function fetchFilm() { if (!file) return; var f = file; file = ""; v.preload = "auto"; TAS.wholeFilm(v, f).catch(function () { file = f; }); }
+    if ("IntersectionObserver" in window) { var near = new IntersectionObserver(function (es) { if (!es[0].isIntersecting || TAS.calm()) return; near.disconnect(); fetchFilm(); }, { rootMargin: "150px 0px" }); near.observe(m); }
     function seek() { if (want === null || v.seeking || v.readyState < 1) return; var t = want; want = null; v.currentTime = t; }
-    function show(f) { at = ((f % N) + N) % N; want = (at + .5) / FPS; TAS.loadVid(v); if (v.preload === "none") { v.preload = "auto"; v.load(); } m.classList.add("playing"); bar.value = Math.round(at); seek(); }
+    function show(f) { at = ((f % N) + N) % N; want = (at + .5) / FPS; fetchFilm(); m.classList.add("playing"); bar.value = Math.round(at); seek(); }
     function hold() { clearTimeout(idle); if (!m.hasAttribute("data-held")) at = v.currentTime * FPS; m.setAttribute("data-held", ""); v.pause(); }
-    function letGo() { clearTimeout(idle); idle = setTimeout(function () { m.removeAttribute("data-held"); if (!reduced()) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }, 1800); }
+    function letGo() { clearTimeout(idle); idle = setTimeout(function () { m.removeAttribute("data-held"); if (!TAS.calm()) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }, 1800); }
     ["seeked", "loadedmetadata"].forEach(function (e) { v.addEventListener(e, seek); });
     v.addEventListener("timeupdate", function () { if (!m.hasAttribute("data-held")) bar.value = Math.round(v.currentTime * FPS) % N; });
     bar.addEventListener("input", function () { hold(); show(+bar.value); letGo(); });

@@ -17,3 +17,5 @@ if (!UI[S.ui]) S.ui = "noir";
 if (S.link || !UI[S.track]) S.track = S.ui;
 function save() { try { localStorage.setItem("tas", JSON.stringify(S)); } catch (e) {} }
 function reduced() { return sysReduce || S.motion === "reduce"; }
+/* Films stay pictures and nothing loads by itself: motion is switched off, the browser saves data, or the line is very slow. */
+function calm() { var net = navigator.connection || {}; return reduced() || net.saveData === true || /2g/.test(net.effectiveType || ""); }
