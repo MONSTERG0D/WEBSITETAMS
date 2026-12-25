@@ -336,7 +336,7 @@ TAS.ready(function () {
             size: window.innerWidth < 350 ? "compact" : "flexible", appearance: "interaction-only", callback: got,
             "before-interactive-callback": function () { host.classList.add("ask"); if (wait) onAsk(); },
             "after-interactive-callback": function () { host.classList.remove("ask"); },
-            "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; if (++errors > 2) { broken = true; lost(); } return true; }
+            "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; if (++errors > 2) { broken = true; lost("failed"); } return true; }
           });
         });
       });
@@ -347,7 +347,10 @@ TAS.ready(function () {
       token: function () {     // the token, now or as soon as the check is through
         return draw().then(function () {
           if (token) return token;
-          if (broken) return Promise.reject();
+          if (broken) {         // it failed before: every press is a new try, the form never closes for that
+            broken = false; errors = 0;
+            if (!host.classList.contains("ask")) { try { window.turnstile.reset(id); } catch (e) {} }
+          }
           return new Promise(function (ok, no) { wait = { ok: ok, no: no, timer: setTimeout(function () { lost("late"); }, 60000) }; if (host.classList.contains("ask")) onAsk(); });
         });
       },
@@ -407,7 +410,9 @@ TAS.ready(function () {
             elsewhere(["turnstile_missing", "turnstile_failed", "network"].indexOf(code) < 0);
           });
         }, function (why) {
-          if (why === "late") { lock(false); refuse("turnstile_missing"); } else close("no_check");
+          if (why === "late") { lock(false); refuse("turnstile_missing"); }
+          else if (why === "failed") { lock(false); refuse("turnstile_failed"); elsewhere(true); }   // the button stays, WhatsApp and email stand beside it
+          else close("no_check");
         });
       });
     });
