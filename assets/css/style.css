@@ -1200,7 +1200,7 @@ a.arch-in:not([data-zoom]) { cursor: pointer; }
 /* ---------- The part that usually gets cut: the trouble is small, the answer is large ---------- */
 .ab-cut { background: var(--bg-2); border-block: 1px solid var(--rule); }
 .ab-rest { color: var(--fg-2); margin-top: 4px; }
-.ab-troubles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(34px, 4.4vw, 68px) clamp(28px, 5vw, 80px); margin-top: clamp(34px, 4.4vw, 68px); }
+.ab-troubles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(34px, 4.4vw, 68px) clamp(28px, 4vw, 64px); margin-top: clamp(34px, 4.4vw, 68px); }
 .ab-trouble { color: var(--fg-2); }
 .ab-answer { margin-top: 8px; font-family: var(--f-display); font-style: var(--d-style); text-transform: var(--d-case); letter-spacing: var(--d-track); font-size: var(--fs-5); line-height: 1.08; text-wrap: balance; }
 
