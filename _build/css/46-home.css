@@ -67,6 +67,12 @@
 .me-t { grid-column: 7 / -1; display: grid; gap: 10px; justify-items: start; }
 .me-t p { max-width: 34em; color: var(--fg-2); text-wrap: pretty; }
 
+@media (min-width: 901px) {                          /* photo on the left, his words beside it */
+  .me:has(.me-p) { grid-template-rows: auto 1fr; }
+  .me:has(.me-p) .me-p { grid-row: 1 / span 2; }
+  .me:has(.me-p) :is(.me-q, .me-t) { grid-column: 5 / -1; }
+}
+
 /* ---------- Safed runs along the edge of the closing band, once each time it comes into view ---------- */
 .run { position: relative; z-index: 1; height: 0; overflow-x: clip; }
 .run i { position: absolute; bottom: 0; left: 0; display: none; width: clamp(110px, 10vw, 150px); aspect-ratio: 440 / 317; pointer-events: none; }

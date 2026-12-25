@@ -13,8 +13,8 @@ WHATSAPP = "918082285886"          # +91 80822 85886 (wa.me format, no +)
 GITHUB = "https://github.com/MONSTERG0D"
 INSTAGRAM = [("the_aamir_sheikh", "https://www.instagram.com/the_aamir_sheikh/"), ("stry.tas", "https://www.instagram.com/stry.tas/")]
 # Empty until there is one. Fill it in, run the build, and it shows in the footer, on About and on Contact.
-LINKEDIN = ""                      # the full address: "https://www.linkedin.com/in/..."
-CV = ""                            # the file, put in assets/ first: "assets/aamir-sheikh-cv.pdf"
+LINKEDIN = "https://www.linkedin.com/in/the-aamir-sheikh-3186b2366"                      # the full address: "https://www.linkedin.com/in/..."
+CV = "assets/aamir-sheikh-cv.pdf"                            # the file, put in assets/ first: "assets/aamir-sheikh-cv.pdf"
 
 def esc(s): return html.escape(s, quote=True)
 

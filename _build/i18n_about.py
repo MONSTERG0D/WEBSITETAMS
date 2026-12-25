@@ -407,4 +407,13 @@ P = [
  "ما أخذته من كل منها",
  "我从每一个里带走了什么",
  "각각에서 얻은 것"),
+("Portrait of THE AAMIR SHEIKH",
+ "Porträt von THE AAMIR SHEIKH",
+ "Portrait de THE AAMIR SHEIKH",
+ "THE AAMIR SHEIKH のポートレート",
+ "Retrato de THE AAMIR SHEIKH",
+ "Портрет THE AAMIR SHEIKH",
+ "صورة شخصية لـ THE AAMIR SHEIKH",
+ "THE AAMIR SHEIKH 的肖像",
+ "THE AAMIR SHEIKH의 인물 사진"),
 ]
